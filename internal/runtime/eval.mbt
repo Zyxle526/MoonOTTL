@@ -16,7 +16,7 @@ pub fn execute(
   ctx : @model.LogContext,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
   let log = { ..ctx.log, attrs: ctx.log.attrs.copy(), }
-  guard matches(stmt.condition, ctx) else {
+  guard matches(stmt.condition, op => read(op, ctx)) else {
     return Ok({ log, matched: false, })
   }
   guard read(stmt.value, ctx) is Some(v) else {

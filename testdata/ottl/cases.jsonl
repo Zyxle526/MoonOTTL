@@ -19,3 +19,12 @@
 {"id":"where-11","rules":["set(log.severity_text, \"INFO\") where log.body > \"abc\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"where-12","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"ok\"] == true"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"where-13","rules":["set(log.severity_text, \"INFO\") where \"😀\" > \"Ｚ\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-1","rules":["set(log.body, \"match\") where true or false and false"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-2","rules":["set(log.body, \"match\") where (true or false) and false"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-3","rules":["set(log.body, \"match\") where not false and false"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-4","rules":["set(log.body, \"match\") where not (false and false)"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-5","rules":["set(log.body, \"match\") where IsString(log.body)"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-6","rules":["set(log.body, \"match\") where IsString(log.attributes[\"ok\"])"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-7","rules":["set(log.body, \"match\") where not IsString(log.attributes[\"missing\"])"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-8","rules":["set(log.body, \"match\") where IsString(resource.attributes[\"service.name\"]) and log.body != \"\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"logic-9","rules":["set(log.body, \"match\") where log.attributes[\"count\"] <= 10 and (false or log.attributes[\"ok\"] == true)"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}

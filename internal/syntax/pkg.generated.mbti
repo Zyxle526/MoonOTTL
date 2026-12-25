@@ -13,6 +13,10 @@ pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 // Types and methods
 pub(all) enum Condition {
   Constant(Bool)
+  IsText(Operand)
+  Negate(Condition)
+  All(Array[Condition])
+  Any(Array[Condition])
   Compare(Operand, Operator, Operand)
 }
 

@@ -18,11 +18,18 @@ fn text_order(a : String, b : String) -> Int32 {
 }
 
 ///|
-fn matches(cond : @syntax.Condition, ctx : @model.LogContext) -> Bool {
+fn matches(
+  cond : @syntax.Condition,
+  resolve : (@syntax.Operand) -> @model.Value?,
+) -> Bool {
   match cond {
     Constant(b) => b
+    IsText(arg) => resolve(arg) is Some(Text(_))
+    Negate(child) => !matches(child, resolve)
+    All(parts) => parts.iter().all(child => matches(child, resolve))
+    Any(parts) => parts.iter().any(child => matches(child, resolve))
     Compare(left, op, right) => {
-      let order = match (read(left, ctx), read(right, ctx)) {
+      let order = match (resolve(left), resolve(right)) {
         (Some(Integer(a)), Some(Integer(b))) => a.compare(b)
         (Some(Text(a)), Some(Text(b))) => text_order(a, b)
         (Some(Flag(a)), Some(Flag(b))) =>

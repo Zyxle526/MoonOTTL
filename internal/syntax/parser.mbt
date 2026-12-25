@@ -26,6 +26,10 @@ pub(all) enum Operator {
 ///|
 pub(all) enum Condition {
   Constant(Bool)
+  IsText(Operand)
+  Negate(Condition)
+  All(Array[Condition])
+  Any(Array[Condition])
   Compare(Operand, Operator, Operand)
 }
 
@@ -113,7 +117,58 @@ fn Parser::argument(self : Parser) -> Operand raise Invalid {
 }
 
 ///|
-fn Parser::condition(self : Parser) -> Condition raise Invalid {
+fn Parser::condition(self : Parser, depth : Int32) -> Condition raise Invalid {
+  let first = self.conjunction(depth)
+  if !self.take("or") {
+    return first
+  }
+  let parts = [first, self.conjunction(depth)]
+  while self.take("or") {
+    parts.push(self.conjunction(depth))
+  }
+  Any(parts)
+}
+
+///|
+fn Parser::conjunction(self : Parser, depth : Int32) -> Condition raise Invalid {
+  let first = self.factor(depth)
+  if !self.take("and") {
+    return first
+  }
+  let parts = [first, self.factor(depth)]
+  while self.take("and") {
+    parts.push(self.factor(depth))
+  }
+  All(parts)
+}
+
+///|
+fn Parser::factor(self : Parser, depth : Int32) -> Condition raise Invalid {
+  guard depth < 64 else {
+    raise reject(self.rule, self.current().span, "condition too deep")
+  }
+  let negated = self.take("not")
+  let item = if self.take("(") {
+    let inner = self.condition(depth + 1)
+    self.expect(")")
+    inner
+  } else if self.take("IsString") {
+    self.expect("(")
+    let arg = self.argument()
+    self.expect(")")
+    IsText(arg)
+  } else {
+    self.comparison()
+  }
+  if negated {
+    Negate(item)
+  } else {
+    item
+  }
+}
+
+///|
+fn Parser::comparison(self : Parser) -> Condition raise Invalid {
   let left = self.argument()
   let op : Operator = match self.current().raw {
     "==" => Equal
@@ -143,7 +198,7 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   p.expect(",")
   let value = p.operand()
   p.expect(")")
-  let condition = if p.take("where") { p.condition() } else { Constant(true) }
+  let condition = if p.take("where") { p.condition(0) } else { Constant(true) }
   p.expect("")
   { condition, target, value, span, rule, }
 }
