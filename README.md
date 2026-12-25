@@ -4,7 +4,7 @@
 
 ## 本地运行
 
-需要 MoonBit 工具链。默认后端为 Wasm-GC。本地验证版本为 moon 0.1.20261207、moonc v1.0.0-rc2。进入模块根目录运行以下命令。
+需要 MoonBit 工具链。默认后端为 Wasm-GC。当前接口文件使用 moon 0.1.20261218、moonc v1.0.0-rc3 生成。使用 RC2 运行 `moon info` 会产生文件头注释差异。进入模块根目录运行以下命令。
 
 ```sh
 moon check --deny-warn
