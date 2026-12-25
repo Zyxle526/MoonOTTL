@@ -1,0 +1,128 @@
+///|
+priv struct Token {
+  raw : String
+  quoted : String?
+  span : @model.SourceSpan
+}
+
+///|
+priv suberror Invalid {
+  Invalid(@model.Diagnostic)
+}
+
+///|
+fn reject(rule : Int32, span : @model.SourceSpan, message : String) -> Invalid {
+  Invalid({ rule, span, message, })
+}
+
+///|
+fn word(c : Char) -> Bool {
+  (c >= 'A' && c <= 'Z') ||
+  (c >= 'a' && c <= 'z') ||
+  c == '_' ||
+  (c >= '0' && c <= '9')
+}
+
+// Keep offsets in Unicode scalar values, independent of backend string encoding.
+
+///|
+fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
+  let cs = src.to_array()
+  let out = []
+  let mut i = 0
+  let mut line = 1
+  let mut base = 0
+  while i < cs.length() {
+    let c = cs[i]
+    if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
+      i += 1
+      if c == '\n' {
+        line += 1
+        base = i
+      }
+      continue
+    }
+    let start = i
+    let column = start - base + 1
+    let point : @model.SourceSpan = {
+      line,
+      column,
+      end_line: line,
+      end_column: column + 1,
+    }
+    i += 1
+    let mut quoted = None
+    if c == '"' {
+      let mut closed = false
+      while i < cs.length() {
+        let ch = cs[i]
+        if ch == '\n' || ch == '\r' {
+          break
+        }
+        i += 1
+        if ch == '"' {
+          closed = true
+          break
+        }
+        if ch == '\\' && i < cs.length() {
+          i += 1
+        }
+      }
+      guard closed else { raise reject(rule, point, "unterminated string") }
+      let raw = String::from_array(cs[start:i])
+      let decoded = @json.parse(raw) catch {
+        _ => raise reject(rule, point, "invalid string escape")
+      }
+      if decoded is String(s) {
+        quoted = Some(s)
+      }
+    } else if word(c) {
+      while i < cs.length() && word(cs[i]) {
+        i += 1
+      }
+    }
+    out.push({
+      raw: String::from_array(cs[start:i]),
+      quoted,
+      span: { ..point, end_column: i - base + 1, },
+    })
+  }
+  let column = i - base + 1
+  out.push({
+    raw: "",
+    quoted: None,
+    span: { line, column, end_line: line, end_column: column, },
+  })
+  out
+}
+
+///|
+priv struct Parser {
+  tokens : Array[Token]
+  rule : Int32
+  mut pos : Int32
+}
+
+///|
+fn Parser::current(self : Parser) -> Token {
+  self.tokens[self.pos]
+}
+
+///|
+fn Parser::expect(self : Parser, raw : String) -> Unit raise Invalid {
+  guard self.current().raw == raw else {
+    raise reject(self.rule, self.current().span, "unexpected token")
+  }
+  if raw != "" {
+    self.pos += 1
+  }
+}
+
+///|
+fn Parser::quoted_text(self : Parser) -> String raise Invalid {
+  guard self.current().quoted is Some(s) else {
+    raise reject(self.rule, self.current().span, "string required")
+  }
+  self.pos += 1
+  s
+}

@@ -1,0 +1,18 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Zyxle526/MoonOTTL/internal/runtime"
+
+import {
+  "Zyxle526/MoonOTTL/internal/model",
+  "Zyxle526/MoonOTTL/internal/syntax",
+}
+
+// Values
+pub fn execute(@syntax.Statement, @model.LogContext) -> @model.RunReport
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

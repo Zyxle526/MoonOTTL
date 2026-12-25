@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Zyxle526/MoonOTTL"
+
+import {
+  "Zyxle526/MoonOTTL/internal/model",
+}
+
+// Values
+pub fn compile(Array[String]) -> Result[Program, @model.Diagnostic]
+
+// Errors
+
+// Types and methods
+pub struct Program {
+  // private fields
+}
+pub fn Program::run(Self, @model.LogContext) -> Result[@model.RunReport, @model.Diagnostic]
+
+// Type aliases
+pub using @model {type Diagnostic}
+
+pub using @model {type LogContext}
+
+pub using @model {type LogRecord}
+
+pub using @model {type RunReport}
+
+pub using @model {type SourceSpan}
+
+// Traits

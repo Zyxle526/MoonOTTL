@@ -1,0 +1,11 @@
+name = "Zyxle526/MoonOTTL"
+
+version = "0.1.0"
+
+license = "Apache-2.0"
+
+description = "Offline OTTL log rule evaluation and safe per-statement tracing"
+
+readme = "README.md"
+
+preferred_target = "wasm-gc"

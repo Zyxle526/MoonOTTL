@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Zyxle526/MoonOTTL/internal/syntax"
+
+import {
+  "Zyxle526/MoonOTTL/internal/model",
+}
+
+// Values
+pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
+
+// Errors
+
+// Types and methods
+pub(all) struct Statement {
+  body : String
+}
+
+// Type aliases
+
+// Traits
