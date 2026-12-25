@@ -11,9 +11,7 @@ pub fn compile(Array[String], max_rules? : Int32, max_chars? : Int32) -> Result[
 // Errors
 
 // Types and methods
-pub struct Program {
-  // private fields
-}
+type Program
 pub fn Program::run(Self, @model.LogContext, trace? : Bool) -> Result[@model.RunReport, @model.Diagnostic]
 
 // Type aliases

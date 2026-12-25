@@ -14,8 +14,8 @@ pub using @model {
 }
 
 ///|
-pub struct Program {
-  priv statements : Array[@syntax.Statement]
+struct Program {
+  statements : Array[@syntax.Statement]
 }
 
 ///|
