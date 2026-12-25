@@ -127,6 +127,42 @@ func main() {
 	if len(seen) == 0 {
 		panic("no fixtures")
 	}
+	negatives, err := os.Open("../../testdata/ottl/rejections.jsonl")
+	must(err)
+	defer negatives.Close()
+	fmt.Fprintln(&buf, "\n///|\nlet rejection_cases : String =")
+	rows := bufio.NewScanner(negatives)
+	invalid, unsupported := 0, 0
+	for rows.Scan() {
+		var f struct {
+			ID     string   `json:"id"`
+			Rules  []string `json:"rules"`
+			Reason string   `json:"reason"`
+		}
+		must(json.Unmarshal(rows.Bytes(), &f))
+		if len(f.Rules) == 0 || f.ID == "" || seen[f.ID] {
+			panic("invalid rejection fixture")
+		}
+		seen[f.ID] = true
+		for i, rule := range f.Rules {
+			_, e := parser.ParseStatement(rule)
+			shouldFail := i == len(f.Rules)-1 && f.Reason == "Invalid"
+			if (e != nil) != shouldFail {
+				panic(fmt.Sprintf("%s statement %d: unexpected parse result: %v", f.ID, i+1, e))
+			}
+		}
+		if f.Reason == "Invalid" {
+			invalid++
+		} else {
+			unsupported++
+		}
+		fmt.Fprintf(&buf, "  #|%s\n", rows.Bytes())
+	}
+	must(rows.Err())
+	valid := len(seen) - invalid - unsupported
+	if valid < 30 || multi < 8 || invalid+unsupported < 12 {
+		panic("insufficient coverage")
+	}
 	const path = "../../oracle_data_test.mbt"
 	if *check {
 		prev, err := os.ReadFile(path)
@@ -137,5 +173,6 @@ func main() {
 	} else {
 		must(os.WriteFile(path, buf.Bytes(), 0644))
 	}
-	fmt.Printf("OTTL v1.6.0: %d fixtures (%d multi-statement)\n", len(seen), multi)
+	fmt.Printf("OTTL v1.6.0: %d fixtures (%d multi-statement)\n", valid, multi)
+	fmt.Printf("Rejections: %d invalid, %d outside subset\n", invalid, unsupported)
 }

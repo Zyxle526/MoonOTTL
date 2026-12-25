@@ -125,11 +125,12 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
   guard !raw.is_empty() && raw.iter().all(c => c >= '0' && c <= '9') else {
     raise reject(self.rule, tok.span, "expected scalar or path")
   }
-  let n = @string.parse_int64(sign + raw, radix=10) catch {
+  // OTTL v1.6 parses the unsigned token as a signed magnitude before negation.
+  let magnitude = @string.parse_int64(raw, radix=10) catch {
     _ => raise reject(self.rule, tok.span, "integer out of range")
   }
   self.pos += 1
-  Literal(Integer(n))
+  Literal(Integer(if sign == "-" { -magnitude } else { magnitude }))
 }
 
 ///|
