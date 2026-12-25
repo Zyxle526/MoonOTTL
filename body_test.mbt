@@ -1,7 +1,7 @@
 ///|
 test "write escaped quotes without mutating input" {
   let program = @MoonOTTL.compile(["set(log.body, \"say \\\"hi\\\"\")"]).unwrap()
-  let ctx : @MoonOTTL.LogContext = { log: { body: "untouched", }, }
+  let ctx : @MoonOTTL.LogContext = @MoonOTTL.LogContext::new("untouched")
   assert_true(program.run(ctx).unwrap().log.body == "say \"hi\"")
   assert_true(ctx.log.body == "untouched")
 }

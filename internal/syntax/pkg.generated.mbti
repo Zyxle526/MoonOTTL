@@ -11,8 +11,22 @@ pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 // Errors
 
 // Types and methods
+pub(all) enum Operand {
+  Literal(@model.Value)
+  Read(Path)
+}
+
+pub(all) enum Path {
+  Body
+  Attr(String)
+  Resource(String)
+}
+
 pub(all) struct Statement {
-  body : String
+  target : Path
+  value : Operand
+  span : @model.SourceSpan
+  rule : Int32
 }
 
 // Type aliases

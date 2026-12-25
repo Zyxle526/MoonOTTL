@@ -1,12 +1,31 @@
 ///|
 #derive(Eq, Debug)
+pub(all) enum Value {
+  Text(String)
+  Integer(Int64)
+  Flag(Bool)
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct LogRecord {
   body : String
+  attrs : Map[String, Value]
 }
 
 ///|
 pub(all) struct LogContext {
   log : LogRecord
+  resource : Map[String, Value]
+}
+
+///|
+pub fn LogContext::new(
+  body : String,
+  attrs~ : Map[String, Value] = Map([]),
+  resource~ : Map[String, Value] = Map([]),
+) -> LogContext {
+  { log: { body, attrs, }, resource, }
 }
 
 ///|

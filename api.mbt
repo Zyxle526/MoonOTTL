@@ -1,5 +1,6 @@
 ///|
 pub using @model {
+  type Value,
   type LogRecord,
   type LogContext,
   type SourceSpan,
@@ -32,5 +33,5 @@ pub fn Program::run(
   self : Program,
   ctx : LogContext,
 ) -> Result[RunReport, Diagnostic] {
-  Ok(@runtime.execute(self.stmt, ctx))
+  @runtime.execute(self.stmt, ctx)
 }

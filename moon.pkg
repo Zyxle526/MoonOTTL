@@ -3,3 +3,8 @@ import {
   "Zyxle526/MoonOTTL/internal/syntax",
   "Zyxle526/MoonOTTL/internal/runtime",
 }
+
+import {
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+} for "test"

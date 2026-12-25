@@ -27,4 +27,6 @@ pub using @model {type RunReport}
 
 pub using @model {type SourceSpan}
 
+pub using @model {type Value}
+
 // Traits

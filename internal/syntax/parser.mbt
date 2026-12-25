@@ -1,21 +1,98 @@
 ///|
+pub(all) enum Path {
+  Body
+  Attr(String)
+  Resource(String)
+}
+
+///|
+pub(all) enum Operand {
+  Literal(@model.Value)
+  Read(Path)
+}
+
+///|
 pub(all) struct Statement {
-  body : String
+  target : Path
+  value : Operand
+  span : @model.SourceSpan
+  rule : Int32
+}
+
+///|
+fn Parser::take(self : Parser, s : String) -> Bool {
+  if self.current().raw == s {
+    self.pos += 1
+    true
+  } else {
+    false
+  }
+}
+
+///|
+fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
+  let point = self.current().span
+  let resource = self.take("resource")
+  if resource && writable {
+    raise reject(self.rule, point, "resource is read-only")
+  }
+  if !resource {
+    self.expect("log")
+  }
+  self.expect(".")
+  if !resource && self.take("body") {
+    return Body
+  }
+  self.expect("attributes")
+  self.expect("[")
+  let key = self.quoted_text()
+  self.expect("]")
+  if resource {
+    Resource(key)
+  } else {
+    Attr(key)
+  }
+}
+
+///|
+fn Parser::operand(self : Parser) -> Operand raise Invalid {
+  let tok = self.current()
+  if tok.quoted is Some(_) {
+    return Literal(Text(self.quoted_text()))
+  }
+  if self.take("true") {
+    return Literal(Flag(true))
+  }
+  if self.take("false") {
+    return Literal(Flag(false))
+  }
+  if tok.raw == "log" || tok.raw == "resource" {
+    return Read(self.path(false))
+  }
+  let sign = if self.take("-") { "-" } else { "" }
+  let raw = self.current().raw
+  guard !raw.is_empty() && raw.iter().all(c => c >= '0' && c <= '9') else {
+    raise reject(self.rule, tok.span, "expected scalar or path")
+  }
+  let n = @string.parse_int64(sign + raw, radix=10) catch {
+    _ => raise reject(self.rule, tok.span, "integer out of range")
+  }
+  self.pos += 1
+  Literal(Integer(n))
 }
 
 ///|
 fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, }
+  let span = p.current().span
   p.expect("set")
   p.expect("(")
-  p.expect("log")
-  p.expect(".")
-  p.expect("body")
+  let target = p.path(true)
   p.expect(",")
-  let body = p.quoted_text()
+  let value = p.operand()
   p.expect(")")
   p.expect("")
-  { body, }
+  { target, value, span, rule, }
 }
 
 ///|
