@@ -6,3 +6,16 @@
 {"id":"utf","rules":["set(log.attributes[\"标签\"], \"月亮\")"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"flag","rules":["set(log.attributes[\"ok\"], false)"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"copy-body","rules":["set(log.attributes[\"text\"], log.body)"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-1","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"missing\"] == nil"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-2","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"missing\"] != nil"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-3","rules":["set(log.severity_text, \"INFO\") where log.body == \"\""],"log":{"body":"","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-4","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"count\"] >= 7"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-5","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"count\"] < 7"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-6","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"count\"] != \"7\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-7","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"count\"] > \"1\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-8","rules":["set(log.severity_text, \"INFO\") where false < true"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-9","rules":["set(log.severity_text, \"INFO\") where nil <= nil"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-10","rules":["set(log.severity_text, \"INFO\") where log.severity_text == \"\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-11","rules":["set(log.severity_text, \"INFO\") where log.body > \"abc\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-12","rules":["set(log.severity_text, \"INFO\") where log.attributes[\"ok\"] == true"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"where-13","rules":["set(log.severity_text, \"INFO\") where \"😀\" > \"Ｚ\""],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}

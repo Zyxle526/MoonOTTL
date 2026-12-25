@@ -1,6 +1,7 @@
 ///|
 pub(all) enum Path {
   Body
+  Severity
   Attr(String)
   Resource(String)
 }
@@ -9,10 +10,28 @@ pub(all) enum Path {
 pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
+  Missing
+}
+
+///|
+pub(all) enum Operator {
+  Equal
+  Different
+  Less
+  Greater
+  AtMost
+  AtLeast
+}
+
+///|
+pub(all) enum Condition {
+  Constant(Bool)
+  Compare(Operand, Operator, Operand)
 }
 
 ///|
 pub(all) struct Statement {
+  condition : Condition
   target : Path
   value : Operand
   span : @model.SourceSpan
@@ -42,6 +61,9 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
   self.expect(".")
   if !resource && self.take("body") {
     return Body
+  }
+  if !resource && self.take("severity_text") {
+    return Severity
   }
   self.expect("attributes")
   self.expect("[")
@@ -82,6 +104,36 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
 }
 
 ///|
+fn Parser::argument(self : Parser) -> Operand raise Invalid {
+  if self.take("nil") {
+    Missing
+  } else {
+    self.operand()
+  }
+}
+
+///|
+fn Parser::condition(self : Parser) -> Condition raise Invalid {
+  let left = self.argument()
+  let op : Operator = match self.current().raw {
+    "==" => Equal
+    "!=" => Different
+    "<" => Less
+    ">" => Greater
+    "<=" => AtMost
+    ">=" => AtLeast
+    _ => {
+      if left is Literal(Flag(b)) {
+        return Constant(b)
+      }
+      raise reject(self.rule, self.current().span, "comparison required")
+    }
+  }
+  self.pos += 1
+  Compare(left, op, self.argument())
+}
+
+///|
 fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, }
   let span = p.current().span
@@ -91,8 +143,9 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   p.expect(",")
   let value = p.operand()
   p.expect(")")
+  let condition = if p.take("where") { p.condition() } else { Constant(true) }
   p.expect("")
-  { target, value, span, rule, }
+  { condition, target, value, span, rule, }
 }
 
 ///|

@@ -10,6 +10,7 @@ pub(all) enum Value {
 #derive(Eq, Debug)
 pub(all) struct LogRecord {
   body : String
+  severity : String
   attrs : Map[String, Value]
 }
 
@@ -22,10 +23,11 @@ pub(all) struct LogContext {
 ///|
 pub fn LogContext::new(
   body : String,
+  severity~ : String = "",
   attrs~ : Map[String, Value] = Map([]),
   resource~ : Map[String, Value] = Map([]),
 ) -> LogContext {
-  { log: { body, attrs, }, resource, }
+  { log: { body, severity, attrs, }, resource, }
 }
 
 ///|
@@ -47,5 +49,6 @@ pub(all) struct Diagnostic {
 
 ///|
 pub(all) struct RunReport {
+  matched : Bool
   log : LogRecord
 }

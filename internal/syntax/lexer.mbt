@@ -76,6 +76,9 @@ fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
       if decoded is String(s) {
         quoted = Some(s)
       }
+    } else if (c == '=' || c == '!' || c == '<' || c == '>') &&
+      cs.get(i) == Some('=') {
+      i += 1
     } else if word(c) {
       while i < cs.length() && word(cs[i]) {
         i += 1

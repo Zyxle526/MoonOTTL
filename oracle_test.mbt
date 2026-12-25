@@ -2,6 +2,7 @@
 #derive(FromJson)
 priv struct WireLog {
   body : String
+  severity : String
   attrs : Map[String, String]
 }
 
@@ -39,7 +40,7 @@ fn values(src : Map[String, String]) -> Map[String, @MoonOTTL.Value] raise {
 
 ///|
 fn WireLog::record(self : WireLog) -> @MoonOTTL.LogRecord raise {
-  { body: self.body, attrs: values(self.attrs), }
+  { body: self.body, severity: self.severity, attrs: values(self.attrs), }
 }
 
 ///|
@@ -52,7 +53,7 @@ test "replay official OTTL fixtures" {
     }
     let result = @MoonOTTL.compile(f.rules).unwrap().run(ctx).unwrap()
     assert_true(result.log == f.steps[0].log.record(), msg=f.id)
-    assert_true(f.steps[0].matched)
+    assert_true(result.matched == f.steps[0].matched, msg=f.id)
     assert_true(ctx.log == f.log.record())
   }
 }

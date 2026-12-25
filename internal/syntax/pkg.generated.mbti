@@ -11,18 +11,35 @@ pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 // Errors
 
 // Types and methods
+pub(all) enum Condition {
+  Constant(Bool)
+  Compare(Operand, Operator, Operand)
+}
+
 pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
+  Missing
+}
+
+pub(all) enum Operator {
+  Equal
+  Different
+  Less
+  Greater
+  AtMost
+  AtLeast
 }
 
 pub(all) enum Path {
   Body
+  Severity
   Attr(String)
   Resource(String)
 }
 
 pub(all) struct Statement {
+  condition : Condition
   target : Path
   value : Operand
   span : @model.SourceSpan

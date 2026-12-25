@@ -21,15 +21,17 @@ pub(all) struct LogContext {
   log : LogRecord
   resource : Map[String, Value]
 }
-pub fn LogContext::new(String, attrs? : Map[String, Value], resource? : Map[String, Value]) -> Self
+pub fn LogContext::new(String, severity? : String, attrs? : Map[String, Value], resource? : Map[String, Value]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LogRecord {
   body : String
+  severity : String
   attrs : Map[String, Value]
 }
 
 pub(all) struct RunReport {
+  matched : Bool
   log : LogRecord
 }
 
