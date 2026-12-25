@@ -10,8 +10,18 @@ import {
 // Errors
 
 // Types and methods
-#derive(@debug.Debug)
+#derive(Eq, @debug.Debug)
+pub(all) enum ChangePath {
+  Body
+  Severity
+  Attribute(String)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Diagnostic {
+  phase : Phase
+  problem : Problem
+  trace : Array[TraceStep]
   rule : Int32
   span : SourceSpan
   message : String
@@ -30,8 +40,24 @@ pub(all) struct LogRecord {
   attrs : Map[String, Value]
 }
 
+#derive(Eq, @debug.Debug)
+pub(all) enum Phase {
+  Compile
+  Execute
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Problem {
+  Syntax
+  Unsupported
+  ReadOnly
+  Limit
+  MissingSource
+  TypeMismatch
+}
+
 pub(all) struct RunReport {
-  matched : Array[Bool]
+  trace : Array[TraceStep]
   log : LogRecord
 }
 
@@ -41,6 +67,21 @@ pub(all) struct SourceSpan {
   column : Int32
   end_line : Int32
   end_column : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Status {
+  Skipped
+  Unchanged
+  Changed(ChangePath)
+  Failed
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TraceStep {
+  rule : Int32
+  span : SourceSpan
+  status : Status
 }
 
 #derive(Eq, @debug.Debug)

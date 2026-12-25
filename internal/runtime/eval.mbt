@@ -10,58 +10,115 @@ fn read(op : @syntax.Operand, ctx : @model.LogContext) -> @model.Value? {
   }
 }
 
-// Only the private working copy is modified. Read each rule against the
-// previous rule's output, including attribute deletions.
+///|
+fn apply_edit(
+  stmt : @syntax.Statement,
+  current : @model.LogContext,
+) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] {
+  let log = current.log
+  if !matches(stmt.condition, op => read(op, current)) {
+    return Ok((log, Skipped))
+  }
+  match stmt.action {
+    Delete(key) => {
+      let removed = log.attrs.remove_and_get(key)
+      Ok(
+        (log, if removed is None { Unchanged } else { Changed(Attribute(key)) }),
+      )
+    }
+    Assign(path, src, span) => {
+      guard read(src, current) is Some(v) else {
+        return Err({
+          phase: Execute,
+          problem: MissingSource,
+          rule: stmt.rule,
+          span,
+          message: "missing source",
+          trace: [],
+        })
+      }
+      match path {
+        Body | Severity => {
+          guard v is Text(body) else {
+            return Err({
+              phase: Execute,
+              problem: TypeMismatch,
+              rule: stmt.rule,
+              span,
+              message: "string required",
+              trace: [],
+            })
+          }
+          if path is Body {
+            Ok(
+              (
+                { ..log, body, },
+                if body == log.body {
+                  Unchanged
+                } else {
+                  Changed(Body)
+                },
+              ),
+            )
+          } else {
+            Ok(
+              (
+                { ..log, severity: body, },
+                if body == log.severity {
+                  Unchanged
+                } else {
+                  Changed(Severity)
+                },
+              ),
+            )
+          }
+        }
+        Attr(k) => {
+          if log.attrs.get(k) == Some(v) {
+            return Ok((log, Unchanged))
+          }
+          log.attrs[k] = v
+          Ok((log, Changed(Attribute(k))))
+        }
+        Resource(_) =>
+          Err({
+            phase: Execute,
+            problem: ReadOnly,
+            rule: stmt.rule,
+            span,
+            message: "resource is read-only",
+            trace: [],
+          })
+      }
+    }
+  }
+}
+
+// Mutation is restricted to one private working copy per call.
 
 ///|
 pub fn execute(
   statements : Array[@syntax.Statement],
   ctx : @model.LogContext,
+  trace_enabled : Bool,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
   let mut log = { ..ctx.log, attrs: ctx.log.attrs.copy(), }
-  let matched = []
+  let trace : Array[@model.TraceStep] = []
   for stmt in statements {
-    let current = { ..ctx, log, }
-    let hit = matches(stmt.condition, op => read(op, current))
-    matched.push(hit)
-    if !hit {
-      continue
-    }
-    match stmt.action {
-      Delete(key) => log.attrs.remove(key)
-      Assign(path, src) => {
-        guard read(src, current) is Some(v) else {
-          return Err({
-            rule: stmt.rule,
-            span: stmt.span,
-            message: "missing source",
-          })
+    match apply_edit(stmt, { ..ctx, log, }) {
+      Ok((next, status)) => {
+        if trace_enabled {
+          trace.push({ rule: stmt.rule, span: stmt.span, status, })
         }
-        match path {
-          Body | Severity => {
-            guard v is Text(body) else {
-              return Err({
-                rule: stmt.rule,
-                span: stmt.span,
-                message: "string required",
-              })
-            }
-            log = if path is Body {
-              { ..log, body, }
-            } else {
-              { ..log, severity: body, }
-            }
-          }
-          Attr(k) => log.attrs[k] = v
-          Resource(_) =>
-            return Err({
-              rule: stmt.rule,
-              span: stmt.span,
-              message: "resource is read-only",
-            })
+        log = next
+      }
+      Err(d) => {
+        if trace_enabled {
+          trace.push({ rule: stmt.rule, span: stmt.span, status: Failed, })
         }
+        return Err({ ..d, trace, })
       }
     }
   }
-  Ok({ log, matched, })
+  Ok({ log, trace, })
 }

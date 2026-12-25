@@ -11,8 +11,13 @@ priv suberror Invalid {
 }
 
 ///|
-fn reject(rule : Int32, span : @model.SourceSpan, message : String) -> Invalid {
-  Invalid({ rule, span, message, })
+fn reject(
+  rule : Int32,
+  span : @model.SourceSpan,
+  message : String,
+  problem~ : @model.Problem = Syntax,
+) -> Invalid {
+  Invalid({ rule, span, message, phase: Compile, problem, trace: [], })
 }
 
 ///|
@@ -114,7 +119,18 @@ fn Parser::current(self : Parser) -> Token {
 ///|
 fn Parser::expect(self : Parser, raw : String) -> Unit raise Invalid {
   guard self.current().raw == raw else {
-    raise reject(self.rule, self.current().span, "unexpected token")
+    let token = self.current()
+    let unsupported = token.raw == "[" ||
+      token.raw == "." ||
+      token.raw == "+" ||
+      token.raw == "*" ||
+      token.raw == "/"
+    raise reject(
+      self.rule,
+      token.span,
+      "unexpected token",
+      problem=if unsupported { Unsupported } else { Syntax },
+    )
   }
   if raw != "" {
     self.pos += 1

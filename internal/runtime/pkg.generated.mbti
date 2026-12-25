@@ -7,7 +7,7 @@ import {
 }
 
 // Values
-pub fn execute(Array[@syntax.Statement], @model.LogContext) -> Result[@model.RunReport, @model.Diagnostic]
+pub fn execute(Array[@syntax.Statement], @model.LogContext, Bool) -> Result[@model.RunReport, @model.Diagnostic]
 
 // Errors
 

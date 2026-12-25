@@ -43,6 +43,36 @@ fn WireLog::record(self : WireLog) -> @MoonOTTL.LogRecord raise {
   { body: self.body, severity: self.severity, attrs: values(self.attrs), }
 }
 
+// Infer changed paths from the official snapshots, independently of the AST.
+
+///|
+fn expected(
+  before : @MoonOTTL.LogRecord,
+  after : @MoonOTTL.LogRecord,
+  matched : Bool,
+) -> @MoonOTTL.Status {
+  if !matched {
+    return Skipped
+  }
+  if before.body != after.body {
+    return Changed(Body)
+  }
+  if before.severity != after.severity {
+    return Changed(Severity)
+  }
+  for k, v in before.attrs {
+    if after.attrs.get(k) != Some(v) {
+      return Changed(Attribute(k))
+    }
+  }
+  for k, _ in after.attrs {
+    if before.attrs.get(k) is None {
+      return Changed(Attribute(k))
+    }
+  }
+  Unchanged
+}
+
 ///|
 test "replay official OTTL fixtures" {
   for line in oracle_cases.split("\n") {
@@ -52,14 +82,24 @@ test "replay official OTTL fixtures" {
       resource: values(f.resource),
     }
     assert_true(f.rules.length() == f.steps.length())
+    let program = @MoonOTTL.compile(f.rules).unwrap()
+    let traced = program.run(ctx, trace=true).unwrap()
+    let plain = program.run(ctx).unwrap()
+    assert_true(plain.log == traced.log && plain.trace.is_empty())
+    assert_true(traced.trace.length() == f.steps.length())
+    let mut before = ctx.log
     let prefix = []
     for i, step in f.steps {
       prefix.push(f.rules[i])
       let result = @MoonOTTL.compile(prefix).unwrap().run(ctx).unwrap()
       assert_true(result.log == step.log.record(), msg=f.id)
-      assert_true(result.matched[i] == step.matched, msg=f.id)
+      assert_true(
+        traced.trace[i].status == expected(before, result.log, step.matched),
+        msg=f.id,
+      )
+      before = result.log
     }
-    assert_true(ctx.log == f.log.record())
+    assert_true(before == traced.log && ctx.log == f.log.record())
   }
 }
 

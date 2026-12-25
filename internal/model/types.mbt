@@ -40,8 +40,54 @@ pub(all) struct SourceSpan {
 }
 
 ///|
-#derive(Debug)
+#derive(Eq, Debug)
+pub(all) enum Phase {
+  Compile
+  Execute
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum Problem {
+  Syntax
+  Unsupported
+  ReadOnly
+  Limit
+  MissingSource
+  TypeMismatch
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum ChangePath {
+  Body
+  Severity
+  Attribute(String)
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) enum Status {
+  Skipped
+  Unchanged
+  Changed(ChangePath)
+  Failed
+}
+
+///|
+#derive(Eq, Debug)
+pub(all) struct TraceStep {
+  rule : Int32
+  span : SourceSpan
+  status : Status
+}
+
+///|
+#derive(Eq, Debug)
 pub(all) struct Diagnostic {
+  phase : Phase
+  problem : Problem
+  trace : Array[TraceStep]
   rule : Int32
   span : SourceSpan
   message : String
@@ -49,6 +95,6 @@ pub(all) struct Diagnostic {
 
 ///|
 pub(all) struct RunReport {
-  matched : Array[Bool]
+  trace : Array[TraceStep]
   log : LogRecord
 }

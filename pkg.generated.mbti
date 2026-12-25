@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn compile(Array[String]) -> Result[Program, @model.Diagnostic]
+pub fn compile(Array[String], max_rules? : Int32, max_chars? : Int32) -> Result[Program, @model.Diagnostic]
 
 // Errors
 
@@ -14,18 +14,28 @@ pub fn compile(Array[String]) -> Result[Program, @model.Diagnostic]
 pub struct Program {
   // private fields
 }
-pub fn Program::run(Self, @model.LogContext) -> Result[@model.RunReport, @model.Diagnostic]
+pub fn Program::run(Self, @model.LogContext, trace? : Bool) -> Result[@model.RunReport, @model.Diagnostic]
 
 // Type aliases
+pub using @model {type ChangePath}
+
 pub using @model {type Diagnostic}
 
 pub using @model {type LogContext}
 
 pub using @model {type LogRecord}
 
+pub using @model {type Phase}
+
+pub using @model {type Problem}
+
 pub using @model {type RunReport}
 
 pub using @model {type SourceSpan}
+
+pub using @model {type Status}
+
+pub using @model {type TraceStep}
 
 pub using @model {type Value}
 

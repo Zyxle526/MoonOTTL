@@ -35,7 +35,7 @@ pub(all) enum Condition {
 
 ///|
 pub(all) enum Action {
-  Assign(Path, Operand)
+  Assign(Path, Operand, @model.SourceSpan)
   Delete(String)
 }
 
@@ -62,7 +62,7 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
   let point = self.current().span
   let resource = self.take("resource")
   if resource && writable {
-    raise reject(self.rule, point, "resource is read-only")
+    raise reject(self.rule, point, "resource is read-only", problem=ReadOnly)
   }
   if !resource {
     self.expect("log")
@@ -74,8 +74,24 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
   if !resource && self.take("severity_text") {
     return Severity
   }
+  if self.current().raw != "attributes" {
+    raise reject(
+      self.rule,
+      self.current().span,
+      "unsupported path",
+      problem=Unsupported,
+    )
+  }
   self.expect("attributes")
   self.expect("[")
+  if self.current().quoted is None {
+    raise reject(
+      self.rule,
+      self.current().span,
+      "static key required",
+      problem=Unsupported,
+    )
+  }
   let key = self.quoted_text()
   self.expect("]")
   if resource {
@@ -99,6 +115,10 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
   }
   if tok.raw == "log" || tok.raw == "resource" {
     return Read(self.path(false))
+  }
+  if tok.raw == "nil" ||
+    (self.tokens.get(self.pos + 1) is Some(t) && t.raw == "(") {
+    raise reject(self.rule, tok.span, "unsupported value", problem=Unsupported)
   }
   let sign = if self.take("-") { "-" } else { "" }
   let raw = self.current().raw
@@ -150,7 +170,12 @@ fn Parser::conjunction(self : Parser, depth : Int32) -> Condition raise Invalid 
 ///|
 fn Parser::factor(self : Parser, depth : Int32) -> Condition raise Invalid {
   guard depth < 64 else {
-    raise reject(self.rule, self.current().span, "condition too deep")
+    raise reject(
+      self.rule,
+      self.current().span,
+      "condition too deep",
+      problem=Limit,
+    )
   }
   let negated = self.take("not")
   let item = if self.take("(") {
@@ -194,6 +219,15 @@ fn Parser::comparison(self : Parser) -> Condition raise Invalid {
 }
 
 ///|
+fn Parser::extent(
+  self : Parser,
+  start : @model.SourceSpan,
+) -> @model.SourceSpan {
+  let last = self.tokens[self.pos - 1].span
+  { ..start, end_line: last.end_line, end_column: last.end_column, }
+}
+
+///|
 fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, }
   let span = p.current().span
@@ -201,8 +235,14 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
     p.expect("(")
     let target = p.path(true)
     p.expect(",")
+    let begin = p.current().span
     let value = p.operand()
-    Assign(target, value)
+    if (target is Body || target is Severity) &&
+      value is Literal(v) &&
+      !(v is Text(_)) {
+      raise reject(rule, begin, "string required", problem=TypeMismatch)
+    }
+    Assign(target, value, p.extent(begin))
   } else if p.take("delete_key") {
     p.expect("(")
     p.expect("log")
@@ -211,12 +251,12 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
     p.expect(",")
     Delete(p.quoted_text())
   } else {
-    raise reject(rule, span, "unsupported editor")
+    raise reject(rule, span, "unsupported editor", problem=Unsupported)
   }
   p.expect(")")
   let condition = if p.take("where") { p.condition(0) } else { Constant(true) }
   p.expect("")
-  { condition, action, span, rule, }
+  { condition, action, span: p.extent(span), rule, }
 }
 
 ///|

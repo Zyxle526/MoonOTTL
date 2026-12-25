@@ -1,5 +1,10 @@
 ///|
 pub using @model {
+  type Phase,
+  type Problem,
+  type ChangePath,
+  type Status,
+  type TraceStep,
   type Value,
   type LogRecord,
   type LogContext,
@@ -14,16 +19,34 @@ pub struct Program {
 }
 
 ///|
-pub fn compile(rules : Array[String]) -> Result[Program, Diagnostic] {
+/// Compile once. Rule numbers and Unicode source coordinates start at one.
+pub fn compile(
+  rules : Array[String],
+  max_rules~ : Int32 = 1024,
+  max_chars~ : Int32 = 65536,
+) -> Result[Program, Diagnostic] {
   guard !rules.is_empty() else {
     return Err({
       rule: 1,
       span: { line: 1, column: 1, end_line: 1, end_column: 1, },
       message: "empty rule list",
+      phase: Compile,
+      problem: Syntax,
+      trace: [],
     })
   }
   let statements = []
   for i, src in rules {
+    if i >= max_rules || src.char_length() > max_chars {
+      return Err({
+        rule: i + 1,
+        span: { line: 1, column: 1, end_line: 1, end_column: 1, },
+        message: "rule limit exceeded",
+        phase: Compile,
+        problem: Limit,
+        trace: [],
+      })
+    }
     match @syntax.bind(src, i + 1) {
       Ok(stmt) => statements.push(stmt)
       Err(d) => return Err(d)
@@ -33,9 +56,11 @@ pub fn compile(rules : Array[String]) -> Result[Program, Diagnostic] {
 }
 
 ///|
+/// Evaluate on an isolated copy. Traces never include payload values.
 pub fn Program::run(
   self : Program,
   ctx : LogContext,
+  trace~ : Bool = false,
 ) -> Result[RunReport, Diagnostic] {
-  @runtime.execute(self.statements, ctx)
+  @runtime.execute(self.statements, ctx, trace)
 }
