@@ -31,7 +31,7 @@ pub(all) struct LogRecord {
 }
 
 pub(all) struct RunReport {
-  matched : Bool
+  matched : Array[Bool]
   log : LogRecord
 }
 

@@ -11,6 +11,11 @@ pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 // Errors
 
 // Types and methods
+pub(all) enum Action {
+  Assign(Path, Operand)
+  Delete(String)
+}
+
 pub(all) enum Condition {
   Constant(Bool)
   IsText(Operand)
@@ -44,8 +49,7 @@ pub(all) enum Path {
 
 pub(all) struct Statement {
   condition : Condition
-  target : Path
-  value : Operand
+  action : Action
   span : @model.SourceSpan
   rule : Int32
 }

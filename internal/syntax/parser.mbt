@@ -34,10 +34,15 @@ pub(all) enum Condition {
 }
 
 ///|
+pub(all) enum Action {
+  Assign(Path, Operand)
+  Delete(String)
+}
+
+///|
 pub(all) struct Statement {
   condition : Condition
-  target : Path
-  value : Operand
+  action : Action
   span : @model.SourceSpan
   rule : Int32
 }
@@ -192,15 +197,26 @@ fn Parser::comparison(self : Parser) -> Condition raise Invalid {
 fn parse(src : String, rule : Int32) -> Statement raise Invalid {
   let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, }
   let span = p.current().span
-  p.expect("set")
-  p.expect("(")
-  let target = p.path(true)
-  p.expect(",")
-  let value = p.operand()
+  let action : Action = if p.take("set") {
+    p.expect("(")
+    let target = p.path(true)
+    p.expect(",")
+    let value = p.operand()
+    Assign(target, value)
+  } else if p.take("delete_key") {
+    p.expect("(")
+    p.expect("log")
+    p.expect(".")
+    p.expect("attributes")
+    p.expect(",")
+    Delete(p.quoted_text())
+  } else {
+    raise reject(rule, span, "unsupported editor")
+  }
   p.expect(")")
   let condition = if p.take("where") { p.condition(0) } else { Constant(true) }
   p.expect("")
-  { condition, target, value, span, rule, }
+  { condition, action, span, rule, }
 }
 
 ///|

@@ -10,43 +10,58 @@ fn read(op : @syntax.Operand, ctx : @model.LogContext) -> @model.Value? {
   }
 }
 
+// Only the private working copy is modified. Read each rule against the
+// previous rule's output, including attribute deletions.
+
 ///|
 pub fn execute(
-  stmt : @syntax.Statement,
+  statements : Array[@syntax.Statement],
   ctx : @model.LogContext,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
-  let log = { ..ctx.log, attrs: ctx.log.attrs.copy(), }
-  guard matches(stmt.condition, op => read(op, ctx)) else {
-    return Ok({ log, matched: false, })
-  }
-  guard read(stmt.value, ctx) is Some(v) else {
-    return Err({ rule: stmt.rule, span: stmt.span, message: "missing source", })
-  }
-  match stmt.target {
-    Body | Severity => {
-      guard v is Text(body) else {
-        return Err({
-          rule: stmt.rule,
-          span: stmt.span,
-          message: "string required",
-        })
-      }
-      let next = if stmt.target is Body {
-        { ..log, body, }
-      } else {
-        { ..log, severity: body, }
-      }
-      Ok({ log: next, matched: true, })
+  let mut log = { ..ctx.log, attrs: ctx.log.attrs.copy(), }
+  let matched = []
+  for stmt in statements {
+    let current = { ..ctx, log, }
+    let hit = matches(stmt.condition, op => read(op, current))
+    matched.push(hit)
+    if !hit {
+      continue
     }
-    Attr(k) => {
-      log.attrs[k] = v
-      Ok({ log, matched: true, })
+    match stmt.action {
+      Delete(key) => log.attrs.remove(key)
+      Assign(path, src) => {
+        guard read(src, current) is Some(v) else {
+          return Err({
+            rule: stmt.rule,
+            span: stmt.span,
+            message: "missing source",
+          })
+        }
+        match path {
+          Body | Severity => {
+            guard v is Text(body) else {
+              return Err({
+                rule: stmt.rule,
+                span: stmt.span,
+                message: "string required",
+              })
+            }
+            log = if path is Body {
+              { ..log, body, }
+            } else {
+              { ..log, severity: body, }
+            }
+          }
+          Attr(k) => log.attrs[k] = v
+          Resource(_) =>
+            return Err({
+              rule: stmt.rule,
+              span: stmt.span,
+              message: "resource is read-only",
+            })
+        }
+      }
     }
-    Resource(_) =>
-      Err({
-        rule: stmt.rule,
-        span: stmt.span,
-        message: "resource is read-only",
-      })
   }
+  Ok({ log, matched, })
 }

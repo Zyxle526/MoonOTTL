@@ -49,6 +49,6 @@ pub(all) struct Diagnostic {
 
 ///|
 pub(all) struct RunReport {
-  matched : Bool
+  matched : Array[Bool]
   log : LogRecord
 }

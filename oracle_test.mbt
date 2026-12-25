@@ -51,9 +51,14 @@ test "replay official OTTL fixtures" {
       log: f.log.record(),
       resource: values(f.resource),
     }
-    let result = @MoonOTTL.compile(f.rules).unwrap().run(ctx).unwrap()
-    assert_true(result.log == f.steps[0].log.record(), msg=f.id)
-    assert_true(result.matched == f.steps[0].matched, msg=f.id)
+    assert_true(f.rules.length() == f.steps.length())
+    let prefix = []
+    for i, step in f.steps {
+      prefix.push(f.rules[i])
+      let result = @MoonOTTL.compile(prefix).unwrap().run(ctx).unwrap()
+      assert_true(result.log == step.log.record(), msg=f.id)
+      assert_true(result.matched[i] == step.matched, msg=f.id)
+    }
     assert_true(ctx.log == f.log.record())
   }
 }
