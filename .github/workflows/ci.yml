@@ -64,5 +64,6 @@ jobs:
         run: |
           go mod download
           go mod verify
+          go test -mod=readonly -count=1 -v .
           go run -mod=readonly . -check
           git diff --exit-code -- go.mod go.sum

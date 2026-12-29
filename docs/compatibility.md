@@ -1,0 +1,56 @@
+# MoonOTTL 日志上下文兼容范围
+
+终验目标是完整实现 **OpenTelemetry OTTL v1.6.0 在 Log Context、显式路径、默认功能开关下的语言和标准函数语义**。当前 MoonBit 版本仅实现[现有子集](../README.md#支持矩阵)。下表是交付与测试依据，每一行都要核对，不能用用例总数代替语法覆盖。
+
+## 如何确定版本
+
+- [Collector Contrib v0.167.0](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/12e6ffebc669eb1ff62351328dc39b0fd1816791/pkg/ottl) 与 [Go 模块 pkg/ottl v1.6.0](https://proxy.golang.org/github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl/@v/v1.6.0.info) 对应同一提交。依赖见 [go.mod](../tools/oracle/go.mod)。
+- 按 [LANGUAGE.md](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/LANGUAGE.md)、[grammar.go](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/grammar.go)、[Log Context](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/contexts/ottllog/README.md) 和[标准函数](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/ottlfuncs/README.md)核对。以 `ottllog.NewParser`、`EnablePathContextNames`、`StandardFuncs` 的实际解析和执行结果为准。
+- [功能开关](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/documentation.md)保持上游默认值。包含默认启用的动态列表参数。动态下标与动态映射字面量键分开处理，前者要支持，后者随默认关闭的实验开关一起拒绝。
+
+## 交付矩阵
+
+| 类别 | 现有 MoonBit 行为 | 终验交付与验收重点 |
+|---|---|---|
+| 语句与条件 | 按序编辑，支持 `where`、比较、布尔短路与括号 | 完整编辑器调用、独立条件、转换器及返回值索引。核对优先级、短路与前序写入对后续语句的影响 |
+| 调用参数 | 三个函数的限定位置参数 | 按函数签名支持位置、命名、可选参数、函数引用、嵌套调用及动态列表参数。核对错误参数顺序、重复参数与类型 |
+| 字面量与类型 | 字符串、布尔、十进制整数，缺失值可与 `nil` 比较 | 对齐转义、正负数、浮点、十六进制字节串、枚举、`nil`、列表和映射。核对缺失、空值、空容器及赋值语义 |
+| 路径和下标 | 字符串正文、严重级别文本、单层属性键，资源属性只读 | 覆盖官方日志字段，包括结构化正文、时间、标识符、标志、事件名、严重级别枚举与丢弃计数。支持静态键、动态键、列表索引、多层路径及越界处理 |
+| 上下文与副作用 | 修改日志副本，原输入保持不变 | 在隔离副本中按上游权限读写 `log`、`resource`、`scope` 及别名 `instrumentation_scope`。同一记录的 `log.cache` 在语句间共享，跨记录清空。核对各层最终状态和只读路径错误 |
+| 运算与比较 | 六种比较符和 `not/and/or` | 补齐正负号、四则运算、括号、时间与时长运算及跨类型比较，核对整数除法、混合数值和除零错误 |
+| 函数库 | `set`、`delete_key`、`IsString` 的限定用法 | [固定版本注册表中的 112 个名称](standard-functions.txt)逐个核对签名、返回值和副作用，包含正则、时间、集合与格式转换。按上游对当前上下文的限制处理 |
+| 错误与回放 | 单条记录首错停止，可选追踪 | 单独核对编译失败、条件失败和编辑失败，记录首错序号及失败前状态。另提供批量回放、逐条诊断及追踪开销评测 |
+
+**不纳入终验**：不启用 Alpha 版 Lambda、动态映射字面量键、实验函数和 Collector 自身遥测资源路径。无前缀旧式路径、其他信号的独立上下文、自定义 Go 扩展、Collector YAML、网络采集、OTLP 传输均在范围外。目标限于上述日志环境，不宣称覆盖全部 Collector。
+
+## 可复现案例
+
+当前 MoonBit 示例见 [log_preview](../examples/log_preview/main.mbt)。对已有 `service=billing` 的日志，即使资源中写着 `checkout`，也会保留 billing 和 WARN，删除授权属性。对清洗后的 checkout 日志重跑，三步依次为 `skipped, unchanged, unchanged`。
+
+以下结果来自 [Go 参考测试](../tools/oracle/compatibility_test.go)，尚未计入 MoonBit 已通过的对拍数量。各例独立，初始正文为 `id=123`，属性 `x` 为 `before`。
+
+| 参考用例 | 规则或输入 | v1.6.0 实测结果 |
+|---|---|---|
+| ordered | 先 `set(log.cache["total"], 2 + 3 * 4)`，再 `set(log.body, Concat(["checkout", "slow"], "-")) where log.cache["total"] > 10` | 缓存值 14，第二条命中，正文为 `checkout-slow` |
+| nested | 正文设为 `{"a":{"b":["first","second"]}}`，再读取 `log.body["a"]["b"][1]` | `second` |
+| dynamic | 属性 key 为 region，region 为 east，读取 `log.attributes[log.attributes["key"]]` | `east` |
+| mixed | `set(log.body, 1 + 1.5)` | 浮点数 `2.5`。该版本语言说明与实现有差异，此处按实测保留回归 |
+| regex | `replace_pattern(log.body, "id=[0-9]+", "id=***")` | `id=***` |
+| enum | 把 `SEVERITY_NUMBER_WARN` 写入 `log.severity_number` 并读回 | 整数 `13` |
+| 失败阶段 | `set(log.body, 1 + )` 与 `set(log.body, 1 / 0)` | 前者解析失败，后者能解析，执行时报错 |
+
+在仓库根目录运行以下命令。前两行运行 MoonBit，后两行进入独立的官方 Go 测试模块，需 Go 1.26.x。
+
+```sh
+moon run examples/log_preview
+moon test --deny-warn
+cd tools/oracle
+go test -mod=readonly -count=1 -v .
+go run -mod=readonly . -check
+```
+
+## 如何判定完成
+
+当前 `go test` 校验官方注册表、14 组正向执行案例及独立条件、失败阶段与实验语法边界。`go run . -check` 独立复核已有快照，`moon test` 回放 50 组正例及 21 组拒绝用例。现有 8 组“上游能解析、本库尚未支持”的用例保留在[拒绝清单](../testdata/ottl/rejections.jsonl)，实现时须移到正向或运行错误对拍，不能直接删去。
+
+终验时每条默认语法分支及每个注册函数都要有 MoonBit 侧对应测试，列明用例编号和差异。固定输入比较解析接受性、逐步命中、类型、值、修改路径及首错阶段。随机标识符和当前时间按格式、版本或调用时间区间断言。增补的 Go 参考测试单独通过只说明基准可用。矩阵仍有未覆盖项或未解释差异时，不能标记为完整兼容。

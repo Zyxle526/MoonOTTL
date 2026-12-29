@@ -2,6 +2,10 @@
 
 纯 MoonBit 的 OpenTelemetry 日志规则解释器。可以在本地预览属性清洗、字段补齐和严重级别调整。库本身不需要 Go、Collector 或网络，当前支持 OTTL 日志语句的一个子集。
 
+## 兼容目标与实测案例
+
+终验目标为 OpenTelemetry `pkg/ottl v1.6.0` 默认开关下的完整日志上下文，使用显式路径。当前版本只实现下方支持矩阵中的子集。可查阅[逐项交付范围与案例](docs/compatibility.md)、[上游标准函数清单](docs/standard-functions.txt)和[官方解释器测试](tools/oracle/compatibility_test.go)。清单记录的是目标，Go 测试只验证参考行为。
+
 ## 本地运行
 
 需要 MoonBit 工具链。默认后端为 Wasm-GC。当前接口文件使用 moon 0.1.20261218、moonc v1.0.0-rc3 生成。使用 RC2 运行 `moon info` 会产生文件头注释差异。进入模块根目录运行以下命令。
