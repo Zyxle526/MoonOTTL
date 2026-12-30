@@ -76,3 +76,12 @@ let rejection_cases : String =
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
   #|{"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
+
+///|
+let boundary_cases : String =
+  #|{"id":"condition-true","condition":"IsString(log.body)","matched":true}
+  #|{"id":"condition-false","condition":"log.body == \"other\"","matched":false}
+  #|{"id":"condition-missing","condition":"log.attributes[\"absent\"] == nil","matched":true}
+  #|{"id":"failure-0","rules":["set(log.body, \"ok\")","set(log.body, 1 + )","set(log.body, 2 / 0)"],"stage":"compile","rule":2}
+  #|{"id":"failure-1","rules":["set(log.body, \"ok\")","set(log.body, \"x\") where 1 / 0 > 1","set(log.body, 2 / 0)"],"stage":"condition","rule":2}
+  #|{"id":"failure-2","rules":["set(log.body, \"ok\")","set(log.body, 1 / 0)","set(log.body, 2 / 0)"],"stage":"editor","rule":2}

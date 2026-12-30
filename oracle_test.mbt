@@ -109,3 +109,37 @@ test "resource fields are read-only" {
     @MoonOTTL.compile(["set(resource.attributes[\"x\"], 42)"]) is Err(_),
   )
 }
+
+///|
+#derive(FromJson)
+priv struct Boundary {
+  id : String
+  condition : String?
+  matched : Bool?
+  rules : Array[String]?
+  stage : String?
+  rule : Int32?
+}
+
+///|
+/// Arithmetic runtime failures are still reference-only.
+test "compare condition snapshots via where and verify first compile failure" {
+  let ctx = @MoonOTTL.LogContext::new("abc")
+  let mut compared = 0
+  for line in boundary_cases.split("\n") {
+    let f : Boundary = @json.from_json(@json.parse(line))
+    if f.condition is Some(src) {
+      let p = @MoonOTTL.compile(["set(log.body, \"hit\") where " + src]).unwrap()
+      assert_true(
+        (p.run(ctx).unwrap().log.body == "hit") == f.matched.unwrap(),
+        msg=f.id,
+      )
+      compared += 1
+    } else if f.stage == Some("compile") {
+      guard @MoonOTTL.compile(f.rules.unwrap()) is Err(d) else { fail(f.id) }
+      assert_true(d.phase == Compile && d.rule == f.rule.unwrap(), msg=f.id)
+      compared += 1
+    }
+  }
+  assert_true(compared == 4)
+}

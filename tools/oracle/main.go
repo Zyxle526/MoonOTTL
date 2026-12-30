@@ -163,6 +163,7 @@ func main() {
 	if valid < 30 || multi < 8 || invalid+unsupported < 12 {
 		panic("insufficient coverage")
 	}
+	boundaries(&buf, seen)
 	const path = "../../oracle_data_test.mbt"
 	if *check {
 		prev, err := os.ReadFile(path)
