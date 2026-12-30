@@ -12,7 +12,6 @@
 {"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
 {"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
 {"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"reason":"Unsupported"}
-{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"reason":"Unsupported"}
 {"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
 {"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
 {"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
@@ -34,3 +33,5 @@
 {"id":"bad-exponent","rules":["set(log.body,1e3)"],"reason":"Invalid"}
 {"id":"bad-isdouble","rules":["set(log.body,IsDouble(\"x\"))"],"reason":"Invalid"}
 {"id":"bad-frac","rules":["set(log.body,1.0e+)"],"reason":"Invalid"}
+{"id":"bad-group","rules":["set(log.body,(1+2)"],"reason":"Invalid"}
+{"id":"bad-product","rules":["set(log.body,1*true)"],"reason":"Invalid"}

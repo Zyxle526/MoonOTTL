@@ -69,3 +69,18 @@ test "independent condition" {
 
 Assigning `nil` to an attribute preserves its key with an `Empty` value.
 Use `delete_key` to remove it. Both read as `nil` in a comparison.
+
+## Locate a failed rule
+
+```mbt check
+///|
+test "failed condition" {
+  let p = @MoonOTTL.compile([
+    "set(log.attributes[\"total\"], 2 + 3 * 4)", "set(log.body, \"ok\") where log.attributes[\"total\"] / 0 > 2",
+  ]).unwrap()
+  guard p.run(@MoonOTTL.LogContext::new("slow"), trace=true) is Err(d) else {
+    fail("division by zero")
+  }
+  assert_true(d.phase == Evaluate && d.rule == 2 && d.trace[1].status == Failed)
+}
+```

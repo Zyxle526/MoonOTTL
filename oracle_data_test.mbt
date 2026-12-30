@@ -71,6 +71,17 @@ let oracle_cases : String =
   #|{"id":"auto-base","rules":["set(log.attributes[\"n\"], ParseInt(\"0b10_10\",0))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:10","token":"s:abc"}}}]}
   #|{"id":"double-int","rules":["set(log.attributes[\"n\"],Int(-3.75))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:-3","token":"s:abc"}}}]}
   #|{"id":"double-missing","rules":["set(log.attributes[\"n\"],Double(log.attributes[\"none\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"n:","token":"s:abc"}}}]}
+  #|{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:3"}}}]}
+  #|{"id":"arithmetic-1","rules":["set(log.attributes[\"x\"], 2 + 3 * 4)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:14"}}}]}
+  #|{"id":"arithmetic-2","rules":["set(log.attributes[\"x\"], 1 + 1.5)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"f:2.5"}}}]}
+  #|{"id":"arithmetic-3","rules":["set(log.attributes[\"x\"], -7 / 2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:-3"}}}]}
+  #|{"id":"arithmetic-4","rules":["set(log.attributes[\"x\"], (2 + 3) * 4)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:20"}}}]}
+  #|{"id":"arithmetic-5","rules":["set(log.attributes[\"x\"], -(1 + 2))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:-3"}}}]}
+  #|{"id":"arithmetic-6","rules":["set(log.attributes[\"x\"], 9223372036854775807 + 1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:-9223372036854775808"}}}]}
+  #|{"id":"arithmetic-7","rules":["set(log.attributes[\"x\"], 8 / 2 * 3)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:12"}}}]}
+  #|{"id":"arithmetic-8","rules":["set(log.attributes[\"x\"], 7 - 2 - 1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"i:4"}}}]}
+  #|{"id":"math-condition","rules":["set(log.body, \"ok\") where (2 + 3) * 4 == 20"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"ok","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"skip-zero","rules":["set(log.attributes[\"n\"],1/0) where false"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":false,"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -88,7 +99,6 @@ let rejection_cases : String =
   #|{"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
   #|{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
   #|{"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"reason":"Unsupported"}
-  #|{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"reason":"Unsupported"}
   #|{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
@@ -110,6 +120,8 @@ let rejection_cases : String =
   #|{"id":"bad-exponent","rules":["set(log.body,1e3)"],"reason":"Invalid"}
   #|{"id":"bad-isdouble","rules":["set(log.body,IsDouble(\"x\"))"],"reason":"Invalid"}
   #|{"id":"bad-frac","rules":["set(log.body,1.0e+)"],"reason":"Invalid"}
+  #|{"id":"bad-group","rules":["set(log.body,(1+2)"],"reason":"Invalid"}
+  #|{"id":"bad-product","rules":["set(log.body,1*true)"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -119,3 +131,7 @@ let boundary_cases : String =
   #|{"id":"failure-0","rules":["set(log.body, \"ok\")","set(log.body, 1 + )","set(log.body, 2 / 0)"],"stage":"compile","rule":2}
   #|{"id":"failure-1","rules":["set(log.body, \"ok\")","set(log.body, \"x\") where 1 / 0 > 1","set(log.body, 2 / 0)"],"stage":"condition","rule":2}
   #|{"id":"failure-2","rules":["set(log.body, \"ok\")","set(log.body, 1 / 0)","set(log.body, 2 / 0)"],"stage":"editor","rule":2}
+  #|{"id":"runtime-0","rules":["set(log.attributes[\"v\"],1 / 0.0)"],"stage":"editor","rule":1}
+  #|{"id":"runtime-1","rules":["set(log.attributes[\"v\"],ParseInt(\"z\",10))"],"stage":"editor","rule":1}
+  #|{"id":"runtime-2","rules":["set(log.body,\"x\") where Bool(log.body)"],"stage":"condition","rule":1}
+  #|{"id":"runtime-3","rules":["set(log.attributes[\"v\"],Int(log.body))"],"stage":"editor","rule":1}

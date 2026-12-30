@@ -11,6 +11,7 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
+  Arithmetic(Operand, Array[(String, Operand)])
   ParseInteger(Operand, Operand)
   Convert(String, Operand)
   Coalesce(Array[Operand])
@@ -105,7 +106,7 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
 }
 
 ///|
-fn Parser::operand(self : Parser) -> Operand raise Invalid {
+fn Parser::primary(self : Parser) -> Operand raise Invalid {
   let tok = self.current()
   if self.take("nil") {
     return Missing
@@ -196,15 +197,9 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
       problem=classify_function(tok.raw),
     )
   }
-  let sign = if self.take("-") {
-    "-"
-  } else {
-    ignore(self.take("+"))
-    ""
-  }
   let raw = self.current().raw
   if raw.contains(".") && raw != "." {
-    let f = @string.parse_double(sign + raw) catch {
+    let f = @string.parse_double(raw) catch {
       _ => raise reject(self.rule, tok.span, "invalid float")
     }
     self.pos += 1
@@ -218,16 +213,12 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
     _ => raise reject(self.rule, tok.span, "integer out of range")
   }
   self.pos += 1
-  Literal(Integer(if sign == "-" { -magnitude } else { magnitude }))
+  Literal(Integer(magnitude))
 }
 
 ///|
 fn Parser::argument(self : Parser) -> Operand raise Invalid {
-  if self.take("nil") {
-    Missing
-  } else {
-    self.operand()
-  }
+  self.operand()
 }
 
 ///|
@@ -267,7 +258,9 @@ fn Parser::factor(self : Parser, depth : Int32) -> Condition raise Invalid {
     )
   }
   let negated = self.take("not")
-  let item = if self.take("(") {
+  let item = if self.current().raw == "(" &&
+    self.boolean_group() &&
+    self.take("(") {
     let inner = self.condition(depth + 1)
     self.expect(")")
     inner

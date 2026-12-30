@@ -33,6 +33,7 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
+  Arithmetic(Operand, Array[(String, Operand)])
   ParseInteger(Operand, Operand)
   Convert(String, Operand)
   Coalesce(Array[Operand])

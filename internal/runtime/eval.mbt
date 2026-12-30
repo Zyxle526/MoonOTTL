@@ -30,6 +30,15 @@ fn read(
 ) -> @model.Value? raise Fault {
   match op {
     Literal(v) => Some(v)
+    Arithmetic(first, rest) => {
+      guard read(first, ctx) is Some(v) else { raise Fault }
+      let mut value = v
+      for (op, right) in rest {
+        guard read(right, ctx) is Some(b) else { raise Fault }
+        value = calculate(value, b, op)
+      }
+      Some(value)
+    }
     Convert(name, x) =>
       match @syntax.convert(name, read(x, ctx)) {
         Ok(v) => v

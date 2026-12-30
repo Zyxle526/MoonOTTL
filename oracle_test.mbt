@@ -124,8 +124,7 @@ priv struct Boundary {
 }
 
 ///|
-/// Arithmetic runtime failures are still reference-only.
-test "compare condition snapshots directly and verify first compile failure" {
+test "compare condition snapshots directly and verify first failure stage" {
   let ctx = @MoonOTTL.LogContext::new("abc")
   let mut compared = 0
   for line in boundary_cases.split("\n") {
@@ -138,9 +137,24 @@ test "compare condition snapshots directly and verify first compile failure" {
       guard @MoonOTTL.compile(f.rules.unwrap()) is Err(d) else { fail(f.id) }
       assert_true(d.phase == Compile && d.rule == f.rule.unwrap(), msg=f.id)
       compared += 1
+    } else {
+      let p = @MoonOTTL.compile(f.rules.unwrap()).unwrap()
+      guard p.run(ctx, trace=true) is Err(d) else { fail(f.id) }
+      assert_true(
+        d.rule == f.rule.unwrap() &&
+        d.trace.length() == d.rule &&
+        d.trace[d.rule - 1].status == Failed,
+        msg=f.id,
+      )
+      assert_true(
+        (d.phase == Evaluate && f.stage == Some("condition")) ||
+        (d.phase == Execute && f.stage == Some("editor")),
+        msg=f.id,
+      )
+      compared += 1
     }
   }
-  assert_true(compared == 4)
+  assert_true(compared >= 6)
 }
 
 ///|

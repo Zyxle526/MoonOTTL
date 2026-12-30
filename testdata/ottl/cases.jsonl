@@ -67,3 +67,14 @@
 {"id":"auto-base","rules":["set(log.attributes[\"n\"], ParseInt(\"0b10_10\",0))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"double-int","rules":["set(log.attributes[\"n\"],Int(-3.75))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"double-missing","rules":["set(log.attributes[\"n\"],Double(log.attributes[\"none\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-1","rules":["set(log.attributes[\"x\"], 2 + 3 * 4)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-2","rules":["set(log.attributes[\"x\"], 1 + 1.5)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-3","rules":["set(log.attributes[\"x\"], -7 / 2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-4","rules":["set(log.attributes[\"x\"], (2 + 3) * 4)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-5","rules":["set(log.attributes[\"x\"], -(1 + 2))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-6","rules":["set(log.attributes[\"x\"], 9223372036854775807 + 1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-7","rules":["set(log.attributes[\"x\"], 8 / 2 * 3)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"arithmetic-8","rules":["set(log.attributes[\"x\"], 7 - 2 - 1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"math-condition","rules":["set(log.body, \"ok\") where (2 + 3) * 4 == 20"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"skip-zero","rules":["set(log.attributes[\"n\"],1/0) where false"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
