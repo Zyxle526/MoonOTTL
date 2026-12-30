@@ -58,3 +58,12 @@
 {"id":"fallback","rules":["set(log.body, Coalesce([log.attributes[\"missing\"], \"fallback\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"fallback-zero","rules":["set(log.attributes[\"n\"], Coalesce([0, 42]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"short-circuit","rules":["set(log.body,\"ok\") where true or Bool(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"float","rules":["set(log.attributes[\"x\"], 1.5)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"signs","rules":["set(log.attributes[\"x\"], +.5)","set(log.attributes[\"y\"], -1.25e+2) where IsDouble(log.attributes[\"x\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"to-double","rules":["set(log.attributes[\"x\"], Double(\"2.5\")) where 1 < 1.5"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"mixed-comparison","rules":["set(log.body,\"equal\") where 9007199254740993 == 9007199254740992.0"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"precise-integers","rules":["set(log.body,\"distinct\") where 9007199254740993 != 9007199254740992"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"parse-base","rules":["set(log.attributes[\"n\"], ParseInt(base=16,target=\"-ff\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"auto-base","rules":["set(log.attributes[\"n\"], ParseInt(\"0b10_10\",0))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"double-int","rules":["set(log.attributes[\"n\"],Int(-3.75))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"double-missing","rules":["set(log.attributes[\"n\"],Double(log.attributes[\"none\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

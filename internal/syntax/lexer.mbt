@@ -84,6 +84,30 @@ fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
     } else if (c == '=' || c == '!' || c == '<' || c == '>') &&
       cs.get(i) == Some('=') {
       i += 1
+    } else if digit(c) || (c == '.' && i < cs.length() && digit(cs[i])) {
+      while i < cs.length() && digit(cs[i]) {
+        i += 1
+      }
+      if c == '.' || cs.get(i) == Some('.') {
+        if c != '.' {
+          i += 1
+        }
+        while i < cs.length() && digit(cs[i]) {
+          i += 1
+        }
+        if cs.get(i) == Some('e') || cs.get(i) == Some('E') {
+          i += 1
+          if cs.get(i) == Some('+') || cs.get(i) == Some('-') {
+            i += 1
+          }
+          guard i < cs.length() && digit(cs[i]) else {
+            raise reject(rule, point, "invalid exponent")
+          }
+          while i < cs.length() && digit(cs[i]) {
+            i += 1
+          }
+        }
+      }
     } else if word(c) {
       while i < cs.length() && word(cs[i]) {
         i += 1
@@ -145,4 +169,9 @@ fn Parser::quoted_text(self : Parser) -> String raise Invalid {
   }
   self.pos += 1
   s
+}
+
+///|
+fn digit(c : Char) -> Bool {
+  c >= '0' && c <= '9'
 }

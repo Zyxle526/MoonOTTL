@@ -62,6 +62,15 @@ let oracle_cases : String =
   #|{"id":"fallback","rules":["set(log.body, Coalesce([log.attributes[\"missing\"], \"fallback\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"fallback","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"fallback-zero","rules":["set(log.attributes[\"n\"], Coalesce([0, 42]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:0","token":"s:abc"}}}]}
   #|{"id":"short-circuit","rules":["set(log.body,\"ok\") where true or Bool(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"ok","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"float","rules":["set(log.attributes[\"x\"], 1.5)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"f:1.5"}}}]}
+  #|{"id":"signs","rules":["set(log.attributes[\"x\"], +.5)","set(log.attributes[\"y\"], -1.25e+2) where IsDouble(log.attributes[\"x\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"f:0.5"}}},{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"f:0.5","y":"f:-125"}}}]}
+  #|{"id":"to-double","rules":["set(log.attributes[\"x\"], Double(\"2.5\")) where 1 \u003c 1.5"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"f:2.5"}}}]}
+  #|{"id":"mixed-comparison","rules":["set(log.body,\"equal\") where 9007199254740993 == 9007199254740992.0"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"equal","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"precise-integers","rules":["set(log.body,\"distinct\") where 9007199254740993 != 9007199254740992"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"distinct","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"parse-base","rules":["set(log.attributes[\"n\"], ParseInt(base=16,target=\"-ff\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:-255","token":"s:abc"}}}]}
+  #|{"id":"auto-base","rules":["set(log.attributes[\"n\"], ParseInt(\"0b10_10\",0))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:10","token":"s:abc"}}}]}
+  #|{"id":"double-int","rules":["set(log.attributes[\"n\"],Int(-3.75))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:-3","token":"s:abc"}}}]}
+  #|{"id":"double-missing","rules":["set(log.attributes[\"n\"],Double(log.attributes[\"none\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"n:","token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -80,7 +89,6 @@ let rejection_cases : String =
   #|{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
   #|{"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"reason":"Unsupported"}
   #|{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"reason":"Unsupported"}
-  #|{"id":"float","rules":["set(log.attributes[\"x\"], 1.5)"],"reason":"Unsupported"}
   #|{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
@@ -96,6 +104,12 @@ let rejection_cases : String =
   #|{"id":"bad-isbool","rules":["set(log.body,IsBool(1))"],"reason":"Invalid"}
   #|{"id":"bad-isstring","rules":["set(log.body,IsString(nil))"],"reason":"Invalid"}
   #|{"id":"empty-fallback","rules":["set(log.body,Coalesce([]))"],"reason":"Invalid"}
+  #|{"id":"bad-double","rules":["set(log.body,Double(\"oops\"))"],"reason":"Invalid"}
+  #|{"id":"bad-base","rules":["set(log.body,ParseInt(\"2\",\"2\"))"],"reason":"Invalid"}
+  #|{"id":"bad-parse-target","rules":["set(log.body,ParseInt(1,2))"],"reason":"Invalid"}
+  #|{"id":"bad-exponent","rules":["set(log.body,1e3)"],"reason":"Invalid"}
+  #|{"id":"bad-isdouble","rules":["set(log.body,IsDouble(\"x\"))"],"reason":"Invalid"}
+  #|{"id":"bad-frac","rules":["set(log.body,1.0e+)"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =

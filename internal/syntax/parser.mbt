@@ -11,6 +11,7 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
+  ParseInteger(Operand, Operand)
   Convert(String, Operand)
   Coalesce(Array[Operand])
 }
@@ -109,6 +110,30 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
   if self.take("nil") {
     return Missing
   }
+  if self.take("ParseInt") {
+    let args = [Missing, Missing]
+    self.slots(["target", "base"], i => {
+      let v = self.argument()
+      if v is Missing ||
+        (
+          v is Literal(_) &&
+          (if i == 0 {
+            !(v is Literal(Text(_)))
+          } else {
+            !(v is Literal(Integer(_)))
+          })
+        ) {
+        raise reject(
+          self.rule,
+          tok.span,
+          "expected text and base",
+          problem=Signature,
+        )
+      }
+      args[i] = v
+    })
+    return ParseInteger(args[0], args[1])
+  }
   if self.take("Coalesce") {
     let items = []
     self.slots(["values"], _ => {
@@ -122,12 +147,20 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
     return Coalesce(items)
   }
   match tok.raw {
-    "IsBool" | "IsInt" | "IsString" | "Bool" | "Int" | "String" => {
+    "Double"
+    | "IsDouble"
+    | "IsBool"
+    | "IsInt"
+    | "IsString"
+    | "Bool"
+    | "Int"
+    | "String" => {
       self.pos += 1
       let arg = self.predicate_arg()
       if arg is Literal(_) || arg is Missing {
         let v = if arg is Literal(v) { Some(v) } else { None }
-        if (tok.raw == "IsInt" && !(v is Some(Integer(_)))) ||
+        if (tok.raw == "IsDouble" && !(v is Some(Real(_)))) ||
+          (tok.raw == "IsInt" && !(v is Some(Integer(_)))) ||
           (tok.raw == "IsString" && !(v is Some(Text(_)))) ||
           (tok.raw == "IsBool" && !(v is Some(Flag(_)))) ||
           convert(tok.raw, v) is Err(_) {
@@ -163,8 +196,20 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
       problem=classify_function(tok.raw),
     )
   }
-  let sign = if self.take("-") { "-" } else { "" }
+  let sign = if self.take("-") {
+    "-"
+  } else {
+    ignore(self.take("+"))
+    ""
+  }
   let raw = self.current().raw
+  if raw.contains(".") && raw != "." {
+    let f = @string.parse_double(sign + raw) catch {
+      _ => raise reject(self.rule, tok.span, "invalid float")
+    }
+    self.pos += 1
+    return Literal(Real(f))
+  }
   guard !raw.is_empty() && raw.iter().all(c => c >= '0' && c <= '9') else {
     raise reject(self.rule, tok.span, "expected scalar or path")
   }

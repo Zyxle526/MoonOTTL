@@ -29,6 +29,7 @@ fn values(src : Map[String, String]) -> Map[String, @MoonOTTL.Value] raise {
   for k, v in src {
     let (tag, s) = v.split_at(2)
     out[k] = match tag {
+      "f:" => Real(@string.parse_double(s))
       "n:" => Empty
       "s:" => Text(s.to_owned())
       "i:" => Integer(@string.parse_int64(s))
@@ -160,4 +161,17 @@ test "standalone predicates require booleans and respect short circuit" {
     .eval(ctx)
     .unwrap(),
   )
+}
+
+///|
+test "ParseInt rejects illegal bases, empty digits and overflow during evaluation" {
+  for
+    expr in [
+      "ParseInt(\"x\",1)", "ParseInt(\"\",10)", "ParseInt(\"9223372036854775808\",10)",
+      "ParseInt(\"1_0\",10)",
+    ] {
+    let p = @MoonOTTL.compile(["set(log.attributes[\"x\"], " + expr + ")"]).unwrap()
+    guard p.run(@MoonOTTL.LogContext::new("")) is Err(d) else { fail(expr) }
+    assert_true(d.phase == Execute)
+  }
 }

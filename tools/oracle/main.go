@@ -50,6 +50,10 @@ func fill(dst pcommon.Map, src fields) {
 			dst.PutEmpty(key)
 		case "s:":
 			dst.PutStr(key, v[2:])
+		case "f:":
+			n, err := strconv.ParseFloat(v[2:], 64)
+			must(err)
+			dst.PutDouble(key, n)
 		case "i:":
 			n, err := strconv.ParseInt(v[2:], 10, 64)
 			must(err)
@@ -71,6 +75,8 @@ func snapshot(l plog.LogRecord) record {
 			out[k] = "n:"
 		case string:
 			out[k] = "s:" + x
+		case float64:
+			out[k] = "f:" + strconv.FormatFloat(x, 'g', -1, 64)
 		case int64:
 			out[k] = "i:" + strconv.FormatInt(x, 10)
 		case bool:

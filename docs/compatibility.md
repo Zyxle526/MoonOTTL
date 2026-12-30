@@ -62,3 +62,9 @@ arguments. The v1.6.0 parser accepts duplicate bindings such as
 `set(log.body, target=log.body)`, leaving the value slot unset. MoonOTTL
 rejects these at compile time with `Signature`. They are excluded from the
 shared invalid count. Unknown names report `UnknownFunction`.
+
+## 数值比较
+
+整数之间保留 Int64 精度。混合比较按上游行为把整数提升为 Double，
+因此 `9007199254740993 == 9007199254740992.0` 成立，而去掉小数点后不成立。
+快照分别用 `i:`、`f:`、`n:` 表示整数、浮点数和存在但为空的属性。

@@ -5,6 +5,16 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
     ("IsString", _) => Ok(Some(Flag(v is Some(Text(_)))))
     ("IsBool", _) => Ok(Some(Flag(v is Some(Flag(_)))))
     ("IsInt", _) => Ok(Some(Flag(v is Some(Integer(_)))))
+    ("IsDouble", _) => Ok(Some(Flag(v is Some(Real(_)))))
+    ("Double", Some(Integer(n))) => Ok(Some(Real(n.to_double())))
+    ("Double", Some(Flag(b))) => Ok(Some(Real(if b { 1.0 } else { 0.0 })))
+    ("Double", Some(Text(s))) => {
+      let f = @string.parse_double(s) catch { _ => return Err(()) }
+      Ok(Some(Real(f)))
+    }
+    ("Int", Some(Real(f))) => Ok(Some(Integer(f.to_int64())))
+    ("Bool", Some(Real(f))) => Ok(Some(Flag(f != 0.0)))
+    ("String", Some(Real(f))) => Ok(Some(Text(f.to_string())))
     (_, None) => Ok(None)
     ("Bool", Some(Integer(n))) => Ok(Some(Flag(n != 0L)))
     ("Bool", Some(Text(s))) =>

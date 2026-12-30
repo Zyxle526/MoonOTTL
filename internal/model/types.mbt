@@ -4,6 +4,7 @@ pub(all) enum Value {
   Empty
   Text(String)
   Integer(Int64)
+  Real(Double)
   Flag(Bool)
 }
 

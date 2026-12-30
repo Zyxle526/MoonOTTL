@@ -49,6 +49,9 @@ fn matches(
     Compare(left, op, right) => {
       let order = match (resolve(left), resolve(right)) {
         (Some(Integer(a)), Some(Integer(b))) => a.compare(b)
+        (Some(Real(a)), Some(Real(b))) => a.compare(b)
+        (Some(Integer(a)), Some(Real(b))) => a.to_double().compare(b)
+        (Some(Real(a)), Some(Integer(b))) => a.compare(b.to_double())
         (Some(Text(a)), Some(Text(b))) => text_order(a, b)
         (Some(Flag(a)), Some(Flag(b))) =>
           if a == b {

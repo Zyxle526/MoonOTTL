@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/string",
   "Zyxle526/MoonOTTL/internal/model",
   "Zyxle526/MoonOTTL/internal/syntax",
 }

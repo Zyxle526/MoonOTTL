@@ -35,6 +35,16 @@ fn read(
         Ok(v) => v
         Err(_) => raise Fault
       }
+    ParseInteger(src, base) => {
+      guard read(src, ctx) is Some(Text(s)) else { raise Fault }
+      guard read(base, ctx) is Some(Integer(n)) &&
+        n >= 0L &&
+        n <= 36L &&
+        n != 1L else {
+        raise Fault
+      }
+      Some(Integer(parse_base(s, n.to_int())))
+    }
     Coalesce(args) => {
       for arg in args {
         if read(arg, ctx) is Some(v) {
@@ -220,5 +230,50 @@ fn present(value : @model.Value?) -> @model.Value? {
     None
   } else {
     value
+  }
+}
+
+///|
+fn parse_base(s : String, base : Int32) -> Int64 raise Fault {
+  let neg = s.has_prefix("-")
+  let mut digits = if neg || s.has_prefix("+") { s[1:].to_owned() } else { s }
+  let mut radix = base
+  let mut prefix = false
+  if base == 0 {
+    radix = 10
+    if digits.has_prefix("0") {
+      radix = 8
+      for
+        (tag, n) in [
+          ("0x", 16),
+          ("0X", 16),
+          ("0b", 2),
+          ("0B", 2),
+          ("0o", 8),
+          ("0O", 8),
+        ] {
+        if digits.has_prefix(tag) {
+          prefix = true
+          radix = n
+          digits = digits[2:].to_owned()
+          break
+        }
+      }
+    }
+  }
+  if digits.is_empty() || digits.contains("-") || digits.contains("+") {
+    raise Fault
+  }
+  if digits.contains("_") {
+    if base != 0 ||
+      (!prefix && digits.has_prefix("_")) ||
+      digits.has_suffix("_") ||
+      digits.contains("__") {
+      raise Fault
+    }
+    digits = digits.replace_all(old="_", new="")
+  }
+  @string.parse_int64(if neg { "-" + digits } else { digits }, radix~) catch {
+    _ => raise Fault
   }
 }
