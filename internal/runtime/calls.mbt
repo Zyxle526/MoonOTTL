@@ -11,6 +11,28 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "ToKeyValueString" => Some(Text(key_values(args, ctx)))
+    "ConvertCase" | "ToCamelCase" | "ToSnakeCase" => {
+      let mode = match name {
+        "ToCamelCase" => "camel"
+        "ToSnakeCase" => "snake"
+        _ => text_arg(args[1], ctx)
+      }
+      if mode == "upper" || mode == "lower" {
+        return Some(
+          string_call(
+            if mode == "upper" {
+              "ToUpperCase"
+            } else {
+              "ToLowerCase"
+            },
+            args,
+            ctx,
+          ),
+        )
+      }
+      Some(Text(case_name(text_arg(args[0], ctx), mode == "camel")))
+    }
     "Index"
     | "Substring"
     | "Trim"

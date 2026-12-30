@@ -193,6 +193,14 @@ let oracle_cases : String =
   #|{"id":"format-width","rules":["set(log.body,Format(\"%04d\",[12]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:0012","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"format-mismatch","rules":["set(log.body,Format(\"%d\",[\"x\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:%!d(string=x)","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"format-missing","rules":["set(log.body,Format(\"%s\",[]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:%!s(MISSING)","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-0","rules":["set(log.body,ToCamelCase(\"HTTPServer_2x\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:Httpserver2X","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-1","rules":["set(log.body,ToSnakeCase(\"HTTPServer_2x\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:http_server_2_x","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-2","rules":["set(log.body,ConvertCase(\"a..B  C\",\"snake\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a__b__c","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-3","rules":["set(log.body,ConvertCase(\"月_Élan\",\"camel\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:lan","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-4","rules":["set(log.body,ConvertCase(\"élan\",\"upper\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:ÉLAN","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-5","rules":["set(log.body,ConvertCase(\"ABC\",\"lower\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-6","rules":["set(log.body,ToKeyValueString({\"z\":\"a b\",\"a\":\"x=y\"},sort_output=true))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a=\"x=y\" z=\"a b\"","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"case-7","rules":["set(log.body,ToKeyValueString({\"key\":\"x,y\"},\":\",\",\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:key:\"x,y\"","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -245,6 +253,8 @@ let rejection_cases : String =
   #|{"id":"bad-encoding","rules":["set(log.body,Decode(\"x\",\"bogus\"))"],"reason":"Invalid"}
   #|{"id":"empty-format","rules":["set(log.body,Time(\"x\",\"\"))"],"reason":"Invalid"}
   #|{"id":"bad-zone","rules":["set(log.body,Time(\"2024\",\"%Y\",\"Invalid/Location\"))"],"reason":"Invalid"}
+  #|{"id":"invalid-case","rules":["set(log.body, ConvertCase(\"a\",\"bad\"))"],"reason":"Invalid"}
+  #|{"id":"equal-delimiters","rules":["set(log.body,ToKeyValueString(log.attributes,\",\",\",\"))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =

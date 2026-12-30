@@ -199,6 +199,48 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "ConvertCase" | "ToCamelCase" | "ToSnakeCase" => {
+      self.pos += 1
+      let args = self.arguments(
+        if tok.raw == "ConvertCase" {
+          ["target", "to_case"]
+        } else {
+          ["target"]
+        },
+      )
+      self.require_string(args[0])
+      if args.length() == 2 {
+        guard args[1] is Literal(Text(mode)) &&
+          ["upper", "lower", "snake", "camel"].contains(mode) else {
+          raise reject(self.rule, tok.span, "unknown case", problem=Signature)
+        }
+      }
+      return Call(tok.raw, args)
+    }
+    "ToKeyValueString" => {
+      self.pos += 1
+      let args = self.arguments(
+        ["target", "delimiter", "pair_delimiter", "sort_output"],
+        required=1,
+      )
+      let d = match args[1] {
+        Missing => "="
+        Literal(Text(x)) => x
+        _ => raise reject(self.rule, tok.span, "invalid delimiter")
+      }
+      let p = match args[2] {
+        Missing => " "
+        Literal(Text(x)) => x
+        _ => raise reject(self.rule, tok.span, "invalid separator")
+      }
+      if d == p ||
+        d.is_empty() ||
+        p.is_empty() ||
+        !(args[3] is Missing || args[3] is Literal(Flag(_))) {
+        raise reject(self.rule, tok.span, "invalid key-value arguments")
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

@@ -47,3 +47,5 @@
 {"id":"bad-encoding","rules":["set(log.body,Decode(\"x\",\"bogus\"))"],"reason":"Invalid"}
 {"id":"empty-format","rules":["set(log.body,Time(\"x\",\"\"))"],"reason":"Invalid"}
 {"id":"bad-zone","rules":["set(log.body,Time(\"2024\",\"%Y\",\"Invalid/Location\"))"],"reason":"Invalid"}
+{"id":"invalid-case","rules":["set(log.body, ConvertCase(\"a\",\"bad\"))"],"reason":"Invalid"}
+{"id":"equal-delimiters","rules":["set(log.body,ToKeyValueString(log.attributes,\",\",\",\"))"],"reason":"Invalid"}

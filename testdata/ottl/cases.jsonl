@@ -189,3 +189,11 @@
 {"id":"format-width","rules":["set(log.body,Format(\"%04d\",[12]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"format-mismatch","rules":["set(log.body,Format(\"%d\",[\"x\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"format-missing","rules":["set(log.body,Format(\"%s\",[]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-0","rules":["set(log.body,ToCamelCase(\"HTTPServer_2x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-1","rules":["set(log.body,ToSnakeCase(\"HTTPServer_2x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-2","rules":["set(log.body,ConvertCase(\"a..B  C\",\"snake\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-3","rules":["set(log.body,ConvertCase(\"月_Élan\",\"camel\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-4","rules":["set(log.body,ConvertCase(\"élan\",\"upper\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-5","rules":["set(log.body,ConvertCase(\"ABC\",\"lower\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-6","rules":["set(log.body,ToKeyValueString({\"z\":\"a b\",\"a\":\"x=y\"},sort_output=true))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"case-7","rules":["set(log.body,ToKeyValueString({\"key\":\"x,y\"},\":\",\",\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
