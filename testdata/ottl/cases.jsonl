@@ -48,3 +48,6 @@
 {"id":"no-coercion","rules":["set(log.body,\"x\") where log.attributes[\"ok\"] != 1"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"signed","rules":["set(log.body,\"negative\") where -10 < -2"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
 {"id":"literal","rules":["set(log.body, \"say \\\"hi\\\"\")"],"log":{"body":"start","severity":"","attrs":{"ok":"b:true","count":"i:7"}},"resource":{"service.name":"s:store"}}
+{"id":"named","rules":["set(value=\"ok\", target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"named-delete","rules":["delete_key(key=log.body, target=log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"mixed-args","rules":["set(log.attributes[\"ok\"], value=IsString(target=log.body)) where IsString(target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

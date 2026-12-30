@@ -50,6 +50,8 @@ pub(all) enum Phase {
 #derive(Eq, Debug)
 pub(all) enum Problem {
   Syntax
+  Signature
+  UnknownFunction
   Unsupported
   ReadOnly
   Limit

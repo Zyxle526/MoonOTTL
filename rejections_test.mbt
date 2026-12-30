@@ -23,3 +23,18 @@ test "reject invalid OTTL and mark valid constructs outside our subset" {
   }
   assert_true(count >= 12)
 }
+
+///|
+test "distinguish unknown names from incomplete signatures" {
+  for
+    rule in [
+      "set(target=log.body,target=log.body)", "set(log.body,target=log.body)", "set(value=\"a\",value=\"b\")",
+    ] {
+    guard @MoonOTTL.compile([rule]) is Err(d) else { fail(rule) }
+    assert_true(d.problem == Signature)
+  }
+  guard @MoonOTTL.compile(["mystery(log.body)"]) is Err(d) else {
+    fail("unknown")
+  }
+  assert_true(d.problem == UnknownFunction)
+}

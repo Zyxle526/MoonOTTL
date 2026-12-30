@@ -2,6 +2,7 @@
 fn read(op : @syntax.Operand, ctx : @model.LogContext) -> @model.Value? {
   match op {
     Literal(v) => Some(v)
+    IsString(x) => Some(Flag(read(x, ctx) is Some(Text(_))))
     Missing => None
     Read(Severity) => Some(Text(ctx.log.severity))
     Read(Body) => Some(Text(ctx.log.body))
@@ -20,7 +21,17 @@ fn apply_edit(
     return Ok((log, Skipped))
   }
   match stmt.action {
-    Delete(key) => {
+    Delete(src) => {
+      guard read(src, current) is Some(Text(key)) else {
+        return Err({
+          phase: Execute,
+          rule: stmt.rule,
+          span: stmt.span,
+          problem: TypeMismatch,
+          message: "string key required",
+          trace: [],
+        })
+      }
       let removed = log.attrs.remove_and_get(key)
       Ok(
         (log, if removed is None { Unchanged } else { Changed(Attribute(key)) }),

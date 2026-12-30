@@ -11,6 +11,7 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
+  IsString(Operand)
 }
 
 ///|
@@ -36,7 +37,7 @@ pub(all) enum Condition {
 ///|
 pub(all) enum Action {
   Assign(Path, Operand, @model.SourceSpan)
-  Delete(String)
+  Delete(Operand)
 }
 
 ///|
@@ -104,6 +105,9 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
 ///|
 fn Parser::operand(self : Parser) -> Operand raise Invalid {
   let tok = self.current()
+  if self.take("IsString") {
+    return IsString(self.predicate_arg())
+  }
   if tok.quoted is Some(_) {
     return Literal(Text(self.quoted_text()))
   }
@@ -118,7 +122,16 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
   }
   if tok.raw == "nil" ||
     (self.tokens.get(self.pos + 1) is Some(t) && t.raw == "(") {
-    raise reject(self.rule, tok.span, "unsupported value", problem=Unsupported)
+    raise reject(
+      self.rule,
+      tok.span,
+      "unsupported value",
+      problem=if tok.raw == "nil" {
+        Unsupported
+      } else {
+        classify_function(tok.raw)
+      },
+    )
   }
   let sign = if self.take("-") { "-" } else { "" }
   let raw = self.current().raw
@@ -184,10 +197,7 @@ fn Parser::factor(self : Parser, depth : Int32) -> Condition raise Invalid {
     self.expect(")")
     inner
   } else if self.take("IsString") {
-    self.expect("(")
-    let arg = self.argument()
-    self.expect(")")
-    IsText(arg)
+    IsText(self.predicate_arg())
   } else {
     self.comparison()
   }
@@ -229,32 +239,130 @@ fn Parser::extent(
 }
 
 ///|
+fn Parser::slots(
+  self : Parser,
+  names : Array[String],
+  consume : (Int32) -> Unit raise Invalid,
+) -> Unit raise Invalid {
+  if self.nesting >= 64 {
+    raise reject(
+      self.rule,
+      self.current().span,
+      "call nesting limit",
+      problem=Limit,
+    )
+  }
+  self.nesting += 1
+  self.expect("(")
+  let seen = Array::make(names.length(), false)
+  let mut named = false
+  for i in 0..<names.length() {
+    let point = self.current().span
+    if self.current().raw == ")" {
+      raise reject(self.rule, point, "missing argument", problem=Signature)
+    }
+    if i > 0 {
+      self.expect(",")
+    }
+    let mut index = i
+    if self.tokens.get(self.pos + 1) is Some(t) && t.raw == "=" {
+      named = true
+      let name = self.current().raw
+      guard names.search(name) is Some(slot) else {
+        raise reject(
+          self.rule,
+          self.current().span,
+          "unknown parameter",
+          problem=Signature,
+        )
+      }
+      index = slot
+      self.pos += 2
+    } else if named {
+      raise reject(
+        self.rule,
+        self.current().span,
+        "positional after named",
+        problem=Signature,
+      )
+    }
+    if seen[index] {
+      raise reject(
+        self.rule,
+        self.current().span,
+        "duplicate parameter",
+        problem=Signature,
+      )
+    }
+    seen[index] = true
+    consume(index)
+  }
+  if self.current().raw == "," {
+    raise reject(
+      self.rule,
+      self.current().span,
+      "extra argument",
+      problem=Signature,
+    )
+  }
+  self.expect(")")
+  self.nesting -= 1
+}
+
+///|
+fn Parser::predicate_arg(self : Parser) -> Operand raise Invalid {
+  let mut arg = Missing
+  self.slots(["target"], _ => arg = self.argument())
+  arg
+}
+
+///|
 fn parse(src : String, rule : Int32) -> Statement raise Invalid {
-  let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, }
+  let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, nesting: 0, }
   let span = p.current().span
   let action : Action = if p.take("set") {
-    p.expect("(")
-    let target = p.path(true)
-    p.expect(",")
-    let begin = p.current().span
-    let value = p.operand()
+    let mut target : Path = Body
+    let mut value : Operand = Missing
+    let mut begin = span
+    let mut source = span
+    p.slots(["target", "value"], i => {
+      if i == 0 {
+        target = p.path(true)
+      } else {
+        begin = p.current().span
+        value = p.operand()
+        source = p.extent(begin)
+      }
+    })
     if (target is Body || target is Severity) &&
       value is Literal(v) &&
       !(v is Text(_)) {
       raise reject(rule, begin, "string required", problem=TypeMismatch)
     }
-    Assign(target, value, p.extent(begin))
+    Assign(target, value, source)
   } else if p.take("delete_key") {
-    p.expect("(")
-    p.expect("log")
-    p.expect(".")
-    p.expect("attributes")
-    p.expect(",")
-    Delete(p.quoted_text())
+    let mut key : Operand = Missing
+    p.slots(["target", "key"], i => {
+      if i == 0 {
+        p.expect("log")
+        p.expect(".")
+        p.expect("attributes")
+      } else {
+        key = p.operand()
+        if key is Literal(v) && !(v is Text(_)) {
+          raise reject(rule, span, "string key required", problem=Signature)
+        }
+      }
+    })
+    Delete(key)
   } else {
-    raise reject(rule, span, "unsupported editor", problem=Unsupported)
+    raise reject(
+      rule,
+      span,
+      "unknown editor",
+      problem=classify_function(p.current().raw),
+    )
   }
-  p.expect(")")
   let condition = if p.take("where") { p.condition(0) } else { Constant(true) }
   p.expect("")
   { condition, action, span: p.extent(span), rule, }
@@ -264,5 +372,125 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
 pub fn bind(src : String, rule : Int32) -> Result[Statement, @model.Diagnostic] {
   Ok(parse(src, rule)) catch {
     Invalid(d) => Err(d)
+  }
+}
+
+///|
+// Registered names remain distinguishable from typos during incremental support.
+fn classify_function(name : String) -> @model.Problem {
+  match name {
+    "Base64Encode"
+    | "Bool"
+    | "Coalesce"
+    | "CommunityID"
+    | "Concat"
+    | "ContainsValue"
+    | "ConvertAttributesToElementsXML"
+    | "ConvertCase"
+    | "ConvertTextToElementsXML"
+    | "Day"
+    | "Decode"
+    | "Double"
+    | "Duration"
+    | "ExtractGrokPatterns"
+    | "ExtractPatterns"
+    | "FNV"
+    | "Format"
+    | "FormatTime"
+    | "GetXML"
+    | "HasPrefix"
+    | "HasSuffix"
+    | "Hex"
+    | "Hour"
+    | "Hours"
+    | "Index"
+    | "InsertXML"
+    | "Int"
+    | "IsBool"
+    | "IsDouble"
+    | "IsEmpty"
+    | "IsInCIDR"
+    | "IsInt"
+    | "IsList"
+    | "IsMap"
+    | "IsMatch"
+    | "IsString"
+    | "IsValidLuhn"
+    | "Keys"
+    | "Len"
+    | "Log"
+    | "MD5"
+    | "Microseconds"
+    | "Milliseconds"
+    | "Minute"
+    | "Minutes"
+    | "Month"
+    | "Murmur3Hash"
+    | "Murmur3Hash128"
+    | "Nanosecond"
+    | "Nanoseconds"
+    | "Now"
+    | "ParseCSV"
+    | "ParseInt"
+    | "ParseJSON"
+    | "ParseKeyValue"
+    | "ParseSeverity"
+    | "ParseSimplifiedXML"
+    | "ParseXML"
+    | "RemoveXML"
+    | "SHA1"
+    | "SHA256"
+    | "SHA512"
+    | "Second"
+    | "Seconds"
+    | "SliceToMap"
+    | "Sort"
+    | "SpanID"
+    | "Split"
+    | "String"
+    | "Substring"
+    | "Time"
+    | "ToCamelCase"
+    | "ToKeyValueString"
+    | "ToLowerCase"
+    | "ToSnakeCase"
+    | "ToUpperCase"
+    | "TraceID"
+    | "Trim"
+    | "TrimPrefix"
+    | "TrimSuffix"
+    | "TruncateTime"
+    | "URL"
+    | "UUID"
+    | "UUIDv7"
+    | "Unix"
+    | "UnixMicro"
+    | "UnixMilli"
+    | "UnixNano"
+    | "UnixSeconds"
+    | "UserAgent"
+    | "Values"
+    | "Weekday"
+    | "XXH128"
+    | "XXH3"
+    | "Year"
+    | "append"
+    | "clear"
+    | "delete_index"
+    | "delete_key"
+    | "delete_matching_keys"
+    | "flatten"
+    | "keep_keys"
+    | "keep_matching_keys"
+    | "limit"
+    | "merge_maps"
+    | "replace_all_matches"
+    | "replace_all_patterns"
+    | "replace_match"
+    | "replace_pattern"
+    | "set"
+    | "stringify_all"
+    | "truncate_all" => Unsupported
+    _ => UnknownFunction
   }
 }

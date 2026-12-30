@@ -49,6 +49,8 @@ pub(all) enum Phase {
 #derive(Eq, @debug.Debug)
 pub(all) enum Problem {
   Syntax
+  Signature
+  UnknownFunction
   Unsupported
   ReadOnly
   Limit

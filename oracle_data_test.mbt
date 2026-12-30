@@ -52,6 +52,9 @@ let oracle_cases : String =
   #|{"id":"no-coercion","rules":["set(log.body,\"x\") where log.attributes[\"ok\"] != 1"],"log":{"body":"start","severity":"","attrs":{"count":"i:7","ok":"b:true"}},"resource":{"service.name":"s:store"},"steps":[{"matched":true,"log":{"body":"x","severity":"","attrs":{"count":"i:7","ok":"b:true"}}}]}
   #|{"id":"signed","rules":["set(log.body,\"negative\") where -10 \u003c -2"],"log":{"body":"start","severity":"","attrs":{"count":"i:7","ok":"b:true"}},"resource":{"service.name":"s:store"},"steps":[{"matched":true,"log":{"body":"negative","severity":"","attrs":{"count":"i:7","ok":"b:true"}}}]}
   #|{"id":"literal","rules":["set(log.body, \"say \\\"hi\\\"\")"],"log":{"body":"start","severity":"","attrs":{"count":"i:7","ok":"b:true"}},"resource":{"service.name":"s:store"},"steps":[{"matched":true,"log":{"body":"say \"hi\"","severity":"","attrs":{"count":"i:7","ok":"b:true"}}}]}
+  #|{"id":"named","rules":["set(value=\"ok\", target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"ok","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"named-delete","rules":["delete_key(key=log.body, target=log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{}}}]}
+  #|{"id":"mixed-args","rules":["set(log.attributes[\"ok\"], value=IsString(target=log.body)) where IsString(target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"ok":"b:true","token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -76,6 +79,11 @@ let rejection_cases : String =
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
   #|{"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
+  #|{"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
+  #|{"id":"bad-name","rules":["set(log.body, foo=\"x\")"],"reason":"Invalid"}
+  #|{"id":"bad-target","rules":["set(\"x\",\"y\")"],"reason":"Invalid"}
+  #|{"id":"bad-key","rules":["delete_key(log.attributes,42)"],"reason":"Invalid"}
+  #|{"id":"bad-predicate","rules":["set(log.body,\"x\") where IsString(foo=log.body)"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =

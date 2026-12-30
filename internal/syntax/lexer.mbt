@@ -109,6 +109,7 @@ priv struct Parser {
   tokens : Array[Token]
   rule : Int32
   mut pos : Int32
+  mut nesting : Int32
 }
 
 ///|

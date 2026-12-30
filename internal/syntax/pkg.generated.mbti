@@ -13,7 +13,7 @@ pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 // Types and methods
 pub(all) enum Action {
   Assign(Path, Operand, @model.SourceSpan)
-  Delete(String)
+  Delete(Operand)
 }
 
 pub(all) enum Condition {
@@ -29,6 +29,7 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
+  IsString(Operand)
 }
 
 pub(all) enum Operator {

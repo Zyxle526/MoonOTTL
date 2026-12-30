@@ -54,3 +54,11 @@ go run -mod=readonly . -check
 当前 `go test` 校验官方注册表、14 组正向执行案例及独立条件、失败阶段与实验语法边界。`go run . -check` 独立复核已有快照，`moon test` 回放 50 组正例及 21 组拒绝用例。现有 8 组“上游能解析、本库尚未支持”的用例保留在[拒绝清单](../testdata/ottl/rejections.jsonl)，实现时须移到正向或运行错误对拍，不能直接删去。
 
 终验时每条默认语法分支及每个注册函数都要有 MoonBit 侧对应测试，列明用例编号和差异。固定输入比较解析接受性、逐步命中、类型、值、修改路径及首错阶段。随机标识符和当前时间按格式、版本或调用时间区间断言。增补的 Go 参考测试单独通过只说明基准可用。矩阵仍有未覆盖项或未解释差异时，不能标记为完整兼容。
+
+## Argument binding
+
+`set`, `delete_key` and `IsString` accept positional arguments followed by named
+arguments. The v1.6.0 parser accepts duplicate bindings such as
+`set(log.body, target=log.body)`, leaving the value slot unset. MoonOTTL
+rejects these at compile time with `Signature`. They are excluded from the
+shared invalid count. Unknown names report `UnknownFunction`.
