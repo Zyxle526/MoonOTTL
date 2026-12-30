@@ -138,3 +138,21 @@ test "scope to resource" {
 
 `scope` holds scope attributes. `meta` holds qualified fields such as
 `scope.name`, `scope.version` and `resource.schema_url`.
+
+## Map HTTP status codes
+
+```mbt check
+///|
+test "grade an HTTP log" {
+  let p = @MoonOTTL.compile([
+    "set(log.severity_text, ParseSeverity(Int(log.body), {\"WARN\": [{\"range\": \"4xx\"}]}))",
+    "set(log.severity_number, SEVERITY_NUMBER_WARN) where log.severity_text == \"WARN\"",
+  ]).unwrap()
+  let report = p.run(@MoonOTTL.LogContext::new("429")).unwrap()
+  assert_eq(report.log.severity, "WARN")
+  assert_true(report.meta.get("log.severity_number") == Some(Integer(13L)))
+}
+```
+
+Use non-overlapping criteria. The upstream mapping has no guaranteed
+iteration order when several levels match.

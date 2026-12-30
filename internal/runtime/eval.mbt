@@ -105,7 +105,15 @@ fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
       Some(
         ctx.meta
         .get(k)
-        .unwrap_or(if k.has_suffix("count") { Integer(0L) } else { Text("") }),
+        .unwrap_or(
+          if k.has_suffix("count") ||
+            k == "log.flags" ||
+            k == "log.severity_number" {
+            Integer(0L)
+          } else {
+            Text("")
+          },
+        ),
       )
     Read(AttrMap) => Some(Object(ctx.log.attrs))
     Read(CacheMap) => Some(Object(ctx.cache))
@@ -278,9 +286,15 @@ fn edit(
         Scope(k) => Ok((log, put(current.scope, k, v, Scope(k))))
         Resource(k) => Ok((log, put(current.resource, k, v, Resource(k))))
         Metadata(k) => {
-          let value : @model.Value = if k.has_suffix("count") {
+          let value : @model.Value = if k.has_suffix("count") ||
+            k == "log.flags" ||
+            k == "log.severity_number" {
             guard v is Integer(n) else { return Ok((log, Unchanged)) }
-            Integer(n & 4294967295L)
+            if k == "log.severity_number" {
+              Integer(n.to_int().to_int64())
+            } else {
+              Integer(n & 4294967295L)
+            }
           } else {
             guard v is Text(_) else { return Ok((log, Unchanged)) }
             v

@@ -160,12 +160,15 @@ func main() {
 				panic(fmt.Errorf("%s statement %d: %w", f.ID, i+1, err))
 			}
 			meta := fields{}
-			for k, v := range map[string]string{"scope.name": sl.Scope().Name(), "scope.version": sl.Scope().Version(), "scope.schema_url": sl.SchemaUrl(), "resource.schema_url": rl.SchemaUrl()} {
+			if log.SeverityNumber() != 0 {
+				meta["log.severity_number"] = tagged(int64(log.SeverityNumber()))
+			}
+			for k, v := range map[string]string{"log.event_name": log.EventName(), "scope.name": sl.Scope().Name(), "scope.version": sl.Scope().Version(), "scope.schema_url": sl.SchemaUrl(), "resource.schema_url": rl.SchemaUrl()} {
 				if v != "" {
 					meta[k] = tagged(v)
 				}
 			}
-			for k, v := range map[string]uint32{"scope.dropped_attributes_count": sl.Scope().DroppedAttributesCount(), "resource.dropped_attributes_count": rl.Resource().DroppedAttributesCount()} {
+			for k, v := range map[string]uint32{"log.flags": uint32(log.Flags()), "log.dropped_attributes_count": log.DroppedAttributesCount(), "scope.dropped_attributes_count": sl.Scope().DroppedAttributesCount(), "resource.dropped_attributes_count": rl.Resource().DroppedAttributesCount()} {
 				if v != 0 {
 					meta[k] = tagged(int64(v))
 				}

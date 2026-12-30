@@ -93,6 +93,12 @@ fn Parser::root_path(self : Parser, _writable : Bool) -> Path raise Invalid {
       return Metadata((if scope { "scope." } else { "resource." }) + tok.raw)
     }
   } else {
+    if self.take("event_name") ||
+      self.take("flags") ||
+      self.take("severity_number") ||
+      self.take("dropped_attributes_count") {
+      return Metadata("log." + tok.raw)
+    }
     if self.take("body") {
       return Body
     }
@@ -117,6 +123,26 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
   }
   if self.take("nil") {
     return Missing
+  }
+  if tok.raw.has_prefix("SEVERITY_NUMBER_") {
+    let names = [
+      "SEVERITY_NUMBER_UNSPECIFIED", "SEVERITY_NUMBER_TRACE", "SEVERITY_NUMBER_TRACE2",
+      "SEVERITY_NUMBER_TRACE3", "SEVERITY_NUMBER_TRACE4", "SEVERITY_NUMBER_DEBUG",
+      "SEVERITY_NUMBER_DEBUG2", "SEVERITY_NUMBER_DEBUG3", "SEVERITY_NUMBER_DEBUG4",
+      "SEVERITY_NUMBER_INFO", "SEVERITY_NUMBER_INFO2", "SEVERITY_NUMBER_INFO3", "SEVERITY_NUMBER_INFO4",
+      "SEVERITY_NUMBER_WARN", "SEVERITY_NUMBER_WARN2", "SEVERITY_NUMBER_WARN3", "SEVERITY_NUMBER_WARN4",
+      "SEVERITY_NUMBER_ERROR", "SEVERITY_NUMBER_ERROR2", "SEVERITY_NUMBER_ERROR3",
+      "SEVERITY_NUMBER_ERROR4", "SEVERITY_NUMBER_FATAL", "SEVERITY_NUMBER_FATAL2",
+      "SEVERITY_NUMBER_FATAL3", "SEVERITY_NUMBER_FATAL4",
+    ]
+    guard names.search(tok.raw) is Some(n) else {
+      raise reject(self.rule, tok.span, "unknown severity")
+    }
+    self.pos += 1
+    return Literal(Integer(n.to_int64()))
+  }
+  if self.take("ParseSeverity") {
+    return Call(tok.raw, self.arguments(["target", "mapping"]))
   }
   if self.take("Keys") || self.take("Values") {
     return Call(tok.raw, self.arguments(["target"]))

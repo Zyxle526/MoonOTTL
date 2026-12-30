@@ -14,3 +14,5 @@
 {"id":"index-error-0","rules":["set(log.body,[1])","delete_index(log.body,1)"],"stage":"editor","rule":2}
 {"id":"index-error-1","rules":["set(log.body,[1])","delete_index(log.body,0,2)"],"stage":"editor","rule":2}
 {"id":"index-error-2","rules":["set(log.body,[1])","delete_index(log.body,0,-1)"],"stage":"editor","rule":2}
+{"id":"severity-error-0","rules":["set(log.body,ParseSeverity(100,{\"OK\":[{\"range\":\"2xx\"}]}))"],"stage":"editor","rule":1}
+{"id":"severity-error-1","rules":["set(log.body,ParseSeverity(500,{\"OK\":[{\"range\":\"9xx\"}]}))"],"stage":"editor","rule":1}

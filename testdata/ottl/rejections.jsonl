@@ -40,3 +40,4 @@
 {"id":"bare-resource","rules":["set(resource,\"v\")"],"reason":"Invalid"}
 {"id":"bad-resource","rules":["set(log.resource.attributes[\"k\"],\"x\")"],"reason":"Invalid"}
 {"id":"bad-scope","rules":["set(scope.unknown,1)"],"reason":"Invalid"}
+{"id":"bad-enum","rules":["set(log.severity_number,SEVERITY_NUMBER_WARNING)"],"reason":"Invalid"}
