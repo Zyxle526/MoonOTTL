@@ -27,22 +27,36 @@ priv struct Case {
 fn values(src : Map[String, String]) -> Map[String, @MoonOTTL.Value] raise {
   let out : Map[String, @MoonOTTL.Value] = Map([])
   for k, v in src {
-    let (tag, s) = v.split_at(2)
-    out[k] = match tag {
-      "f:" => Real(@string.parse_double(s))
-      "n:" => Empty
-      "s:" => Text(s.to_owned())
-      "i:" => Integer(@string.parse_int64(s))
-      "b:" => Flag(s == "true")
-      _ => fail("unknown tag")
-    }
+    out[k] = decode_value(v)
   }
   out
 }
 
 ///|
+fn decode_value(v : String) -> @MoonOTTL.Value raise {
+  let (tag, s) = v.split_at(2)
+  match tag {
+    "m:" => Object(values(@json.from_json(@json.parse(s))))
+    "l:" => {
+      let xs : Array[String] = @json.from_json(@json.parse(s))
+      List(xs.map(x => decode_value(x)))
+    }
+    "f:" => Real(@string.parse_double(s))
+    "n:" => Empty
+    "s:" => Text(s.to_owned())
+    "i:" => Integer(@string.parse_int64(s))
+    "b:" => Flag(s == "true")
+    _ => fail("unknown tag")
+  }
+}
+
+///|
 fn WireLog::record(self : WireLog) -> @MoonOTTL.LogRecord raise {
-  { body: self.body, severity: self.severity, attrs: values(self.attrs), }
+  {
+    body: decode_value(self.body),
+    severity: self.severity,
+    attrs: values(self.attrs),
+  }
 }
 
 // Infer changed paths from the official snapshots, independently of the AST.

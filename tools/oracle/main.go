@@ -67,25 +67,44 @@ func fill(dst pcommon.Map, src fields) {
 		}
 	}
 }
+func tagged(v any) string {
+	switch x := v.(type) {
+	case nil:
+		return "n:"
+	case string:
+		return "s:" + x
+	case float64:
+		return "f:" + strconv.FormatFloat(x, 'g', -1, 64)
+	case int64:
+		return "i:" + strconv.FormatInt(x, 10)
+	case bool:
+		return "b:" + strconv.FormatBool(x)
+	case map[string]any:
+		out := fields{}
+		for k, e := range x {
+			out[k] = tagged(e)
+		}
+		b, err := json.Marshal(out)
+		must(err)
+		return "m:" + string(b)
+	case []any:
+		out := make([]string, len(x))
+		for i, e := range x {
+			out[i] = tagged(e)
+		}
+		b, err := json.Marshal(out)
+		must(err)
+		return "l:" + string(b)
+	default:
+		panic(fmt.Sprintf("unsupported type %T", v))
+	}
+}
 func snapshot(l plog.LogRecord) record {
 	out := fields{}
 	for k, v := range l.Attributes().AsRaw() {
-		switch x := v.(type) {
-		case nil:
-			out[k] = "n:"
-		case string:
-			out[k] = "s:" + x
-		case float64:
-			out[k] = "f:" + strconv.FormatFloat(x, 'g', -1, 64)
-		case int64:
-			out[k] = "i:" + strconv.FormatInt(x, 10)
-		case bool:
-			out[k] = "b:" + strconv.FormatBool(x)
-		default:
-			panic("outside log subset")
-		}
+		out[k] = tagged(v)
 	}
-	return record{l.Body().Str(), l.SeverityText(), out}
+	return record{tagged(l.Body().AsRaw()), l.SeverityText(), out}
 }
 func main() {
 	check := flag.Bool("check", false, "verify without updating")
@@ -118,6 +137,7 @@ func main() {
 		sl := rl.ScopeLogs().AppendEmpty()
 		log := sl.LogRecords().AppendEmpty()
 		log.Body().SetStr(f.Log.Body)
+		f.Log.Body = tagged(f.Log.Body)
 		log.SetSeverityText(f.Log.Severity)
 		fill(log.Attributes(), f.Log.Attrs)
 		fill(rl.Resource().Attributes(), f.Resource)

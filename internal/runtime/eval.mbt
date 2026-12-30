@@ -64,7 +64,22 @@ fn read(
     }
     Missing => None
     Read(Severity) => Some(Text(ctx.log.severity))
-    Read(Body) => Some(Text(ctx.log.body))
+    Read(Body) => present(Some(ctx.log.body))
+    ObjectLiteral(pairs) => {
+      let m = Map([])
+      for (key, x) in pairs {
+        m[key] = read(x, ctx).unwrap_or(Empty)
+      }
+      Some(Object(m))
+    }
+    ListLiteral(xs) => Some(List(xs.map(x => read(x, ctx).unwrap_or(Empty))))
+    Read(Indexed(root, indices)) => {
+      let mut v = read(Read(root), ctx)
+      for key in indices {
+        v = lookup(v, read(key, ctx))
+      }
+      v
+    }
     Read(Attr(key)) => present(ctx.log.attrs.get(key))
     Read(Resource(key)) => present(ctx.resource.get(key))
   }
@@ -117,71 +132,60 @@ fn edit(
         (log, if removed is None { Unchanged } else { Changed(Attribute(key)) }),
       )
     }
-    Assign(path, src, span) => {
-      guard read(src, current) is Some(v) else {
-        if path is Attr(k) {
-          if log.attrs.get(k) == Some(Empty) {
-            return Ok((log, Unchanged))
-          }
-          log.attrs[k] = Empty
-          return Ok((log, Changed(Attribute(k))))
-        }
-        if path is Body {
-          return Ok(
+    Assign(target, src, span) => {
+      let raw = read(src, current).unwrap_or(Empty)
+      let (path, v) = match target {
+        Indexed(root, indices) =>
+          (
+            root,
+            updated(
+              read(Read(root), current).unwrap_or(Empty),
+              indices,
+              0,
+              raw,
+              current,
+            ),
+          )
+        _ => (target, copy_value(raw, 0))
+      }
+      match path {
+        Indexed(_, _) => raise Fault
+        Body =>
+          Ok(
             (
-              { ..log, body: "", },
-              if log.body == "" {
+              { ..log, body: v, },
+              if v == log.body {
                 Unchanged
               } else {
                 Changed(Body)
               },
             ),
           )
-        }
-        return Err({
-          phase: Execute,
-          problem: MissingSource,
-          rule: stmt.rule,
-          span,
-          message: "missing source",
-          trace: [],
-        })
-      }
-      match path {
-        Body | Severity => {
+        Severity => {
           guard v is Text(body) else {
             return Err({
               phase: Execute,
-              problem: TypeMismatch,
+              problem: if v is Empty {
+                MissingSource
+              } else {
+                TypeMismatch
+              },
               rule: stmt.rule,
               span,
               message: "string required",
               trace: [],
             })
           }
-          if path is Body {
-            Ok(
-              (
-                { ..log, body, },
-                if body == log.body {
-                  Unchanged
-                } else {
-                  Changed(Body)
-                },
-              ),
-            )
-          } else {
-            Ok(
-              (
-                { ..log, severity: body, },
-                if body == log.severity {
-                  Unchanged
-                } else {
-                  Changed(Severity)
-                },
-              ),
-            )
-          }
+          Ok(
+            (
+              { ..log, severity: body, },
+              if body == log.severity {
+                Unchanged
+              } else {
+                Changed(Severity)
+              },
+            ),
+          )
         }
         Attr(k) => {
           if log.attrs.get(k) == Some(v) {
@@ -212,7 +216,17 @@ pub fn execute(
   ctx : @model.LogContext,
   trace_enabled : Bool,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
-  let mut log = { ..ctx.log, attrs: ctx.log.attrs.copy(), }
+  let mut log = isolate(ctx) catch {
+    Fault =>
+      return Err({
+        rule: 1,
+        span: statements[0].span,
+        phase: Execute,
+        problem: Limit,
+        message: "input nesting limit",
+        trace: [],
+      })
+  }
   let trace : Array[@model.TraceStep] = []
   for stmt in statements {
     match apply_edit(stmt, { ..ctx, log, }) {

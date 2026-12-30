@@ -2,6 +2,33 @@
 /// Shared by literal validation and runtime getters.
 pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] {
   match (name, v) {
+    ("IsMap", _) => Ok(Some(Flag(v is Some(Object(_)))))
+    ("IsList", _) => Ok(Some(Flag(v is Some(List(_)))))
+    ("IsEmpty", _) =>
+      Ok(
+        Some(
+          Flag(
+            match v {
+              None | Some(Empty) => true
+              Some(Text(x)) => x.is_empty()
+              Some(Integer(x)) => x == 0L
+              Some(Real(x)) => x == 0.0
+              Some(Flag(x)) => !x
+              Some(Object(x)) => x.is_empty()
+              Some(List(x)) => x.is_empty()
+            },
+          ),
+        ),
+      )
+    ("Len", _) => {
+      let size = match v {
+        Some(Object(x)) => x.length()
+        Some(List(x)) => x.length()
+        Some(Text(x)) => @utf8.encode(x).length()
+        _ => return Err(())
+      }
+      Ok(Some(Integer(size.to_int64())))
+    }
     ("IsString", _) => Ok(Some(Flag(v is Some(Text(_)))))
     ("IsBool", _) => Ok(Some(Flag(v is Some(Flag(_)))))
     ("IsInt", _) => Ok(Some(Flag(v is Some(Integer(_)))))

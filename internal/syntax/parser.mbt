@@ -1,5 +1,6 @@
 ///|
 pub(all) enum Path {
+  Indexed(Path, Array[Operand])
   Body
   Severity
   Attr(String)
@@ -8,6 +9,8 @@ pub(all) enum Path {
 
 ///|
 pub(all) enum Operand {
+  ObjectLiteral(Array[(String, Operand)])
+  ListLiteral(Array[Operand])
   Literal(@model.Value)
   Read(Path)
   Missing
@@ -62,7 +65,7 @@ fn Parser::take(self : Parser, s : String) -> Bool {
 }
 
 ///|
-fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
+fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
   let point = self.current().span
   let resource = self.take("resource")
   if resource && writable {
@@ -108,6 +111,9 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
 ///|
 fn Parser::primary(self : Parser) -> Operand raise Invalid {
   let tok = self.current()
+  if tok.raw == "[" || tok.raw == "{" {
+    return self.container()
+  }
   if self.take("nil") {
     return Missing
   }
@@ -148,7 +154,11 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
     return Coalesce(items)
   }
   match tok.raw {
-    "Double"
+    "Len"
+    | "IsEmpty"
+    | "IsMap"
+    | "IsList"
+    | "Double"
     | "IsDouble"
     | "IsBool"
     | "IsInt"
@@ -403,9 +413,7 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
         source = p.extent(begin)
       }
     })
-    if (target is Body || target is Severity) &&
-      value is Literal(v) &&
-      !(v is Text(_)) {
+    if target is Severity && value is Literal(v) && !(v is Text(_)) {
       raise reject(rule, begin, "string required", problem=TypeMismatch)
     }
     Assign(target, value, source)

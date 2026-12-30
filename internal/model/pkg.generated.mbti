@@ -35,7 +35,7 @@ pub fn LogContext::new(String, severity? : String, attrs? : Map[String, Value], 
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LogRecord {
-  body : String
+  body : Value
   severity : String
   attrs : Map[String, Value]
 }
@@ -89,6 +89,8 @@ pub(all) struct TraceStep {
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Value {
+  Object(Map[String, Value])
+  List(Array[Value])
   Empty
   Text(String)
   Integer(Int64)

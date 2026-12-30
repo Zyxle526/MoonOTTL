@@ -1,6 +1,8 @@
 ///|
 #derive(Eq, Debug)
 pub(all) enum Value {
+  Object(Map[String, Value])
+  List(Array[Value])
   Empty
   Text(String)
   Integer(Int64)
@@ -11,7 +13,7 @@ pub(all) enum Value {
 ///|
 #derive(Eq, Debug)
 pub(all) struct LogRecord {
-  body : String
+  body : Value
   severity : String
   attrs : Map[String, Value]
 }
@@ -29,7 +31,7 @@ pub fn LogContext::new(
   attrs~ : Map[String, Value] = Map([]),
   resource~ : Map[String, Value] = Map([]),
 ) -> LogContext {
-  { log: { body, severity, attrs, }, resource, }
+  { log: { body: Text(body), severity, attrs, }, resource, }
 }
 
 ///|

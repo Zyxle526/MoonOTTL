@@ -17,7 +17,7 @@ test "diagnostics retain safe history and stop at the first error" {
   assert_true(d.trace[2].span.line == 1 && d.trace[2].span.end_line == 2)
   assert_false(@debug.to_string(d).contains("PRIVATE"))
   assert_true(ctx.log.attrs.get("secret") == Some(Text("PRIVATE_VALUE")))
-  assert_true(ctx.log.body == "PRIVATE_BODY")
+  assert_true(ctx.log.body == Text("PRIVATE_BODY"))
   guard program.run(ctx) is Err(off) else {
     fail("expected same error without trace")
   }
@@ -39,7 +39,7 @@ test "Unicode source columns count code points including raw escapes" {
     .run(@MoonOTTL.LogContext::new(""), trace=true)
     .unwrap()
   assert_true(report.trace[0].span.end_column == prefix.char_length())
-  assert_true(report.log.body == "月😀\"亮")
+  assert_true(report.log.body == Text("月😀\"亮"))
 }
 
 ///|
@@ -49,7 +49,7 @@ test "trace distinguishes skip, same value, changed value and failure" {
   })
   let p = @MoonOTTL.compile([
     "set(log.body, \"PRIVATE_LITERAL\") where false", "set(log.body, log.body)",
-    "set(log.severity_text, \"WARN\")", "set(log.body, log.attributes[\"n\"])",
+    "set(log.severity_text, \"WARN\")", "set(log.severity_text, log.attributes[\"n\"])",
   ]).unwrap()
   guard p.run(ctx, trace=true) is Err(d) else {
     fail("expected dynamic type error")

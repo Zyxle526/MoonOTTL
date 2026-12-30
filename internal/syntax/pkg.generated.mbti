@@ -30,6 +30,8 @@ pub(all) enum Condition {
 }
 
 pub(all) enum Operand {
+  ObjectLiteral(Array[(String, Operand)])
+  ListLiteral(Array[Operand])
   Literal(@model.Value)
   Read(Path)
   Missing
@@ -49,6 +51,7 @@ pub(all) enum Operator {
 }
 
 pub(all) enum Path {
+  Indexed(Path, Array[Operand])
   Body
   Severity
   Attr(String)

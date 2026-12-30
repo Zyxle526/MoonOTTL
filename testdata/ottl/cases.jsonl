@@ -78,3 +78,13 @@
 {"id":"arithmetic-8","rules":["set(log.attributes[\"x\"], 7 - 2 - 1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"math-condition","rules":["set(log.body, \"ok\") where (2 + 3) * 4 == 20"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"skip-zero","rules":["set(log.attributes[\"n\"],1/0) where false"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"nested-body","rules":["set(log.body, {\"a\": {\"b\": [\"first\", \"second\"]}})","set(log.body, log.body[\"a\"][\"b\"][1])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"mixed","rules":["set(log.body, 1 + 1.5)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"math-body","rules":["set(log.body, 2 + 3 * 4)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"list-write","rules":["set(log.body,[1,2,3])","set(log.body[1],4) where IsList(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"map-write","rules":["set(log.body, {})","set(log.body[\"k\"], [true,false]) where IsMap(log.body) and IsEmpty(log.body)","set(log.attributes[\"len\"], Len(log.body[\"k\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"empty-list","rules":["set(log.body, [])","set(log.attributes[\"ok\"], IsEmpty(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"len-text","rules":["set(log.body, Len(\"月\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"map-copy","rules":["set(log.body, {\"a\":1})","set(log.attributes[\"copy\"],log.body)","set(log.body[\"a\"],2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"typed-empty","rules":["set(log.body,nil)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

@@ -8,3 +8,6 @@
 {"id":"runtime-1","rules":["set(log.attributes[\"v\"],ParseInt(\"z\",10))"],"stage":"editor","rule":1}
 {"id":"runtime-2","rules":["set(log.body,\"x\") where Bool(log.body)"],"stage":"condition","rule":1}
 {"id":"runtime-3","rules":["set(log.attributes[\"v\"],Int(log.body))"],"stage":"editor","rule":1}
+{"id":"container-error-0","rules":["set(log.body,[1])","set(log.body,log.body[1])"],"stage":"editor","rule":2}
+{"id":"container-error-1","rules":["set(log.body,[1])","set(log.body[1],3)"],"stage":"editor","rule":2}
+{"id":"container-error-2","rules":["set(log.body,[1])","set(log.body,log.body[\"x\"])"],"stage":"editor","rule":2}

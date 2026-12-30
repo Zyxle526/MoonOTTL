@@ -84,3 +84,21 @@ test "failed condition" {
   assert_true(d.phase == Evaluate && d.rule == 2 && d.trace[1].status == Failed)
 }
 ```
+
+## Read a structured body
+
+`LogRecord.body` now has type `Value`. Existing text inputs still use
+`LogContext::new("...")`. Match the result against `Text`, `List`, `Object`
+or another scalar variant.
+
+```mbt check
+///|
+test "nested body" {
+  let p = @MoonOTTL.compile([
+    "set(log.body, {\"tags\": [\"api\", \"slow\"]})", "set(log.body, log.body[\"tags\"][1])",
+  ]).unwrap()
+  assert_true(
+    p.run(@MoonOTTL.LogContext::new("")).unwrap().log.body == Text("slow"),
+  )
+}
+```
