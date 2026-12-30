@@ -5,7 +5,7 @@ test "diagnostics retain safe history and stop at the first error" {
   })
   let program = @MoonOTTL.compile([
     "delete_key(log.attributes, \"secret\")", "set(log.body, \"PRIVATE_LITERAL\")",
-    "set(log.body,\n  log.attributes[\"missing\"])", "set(log.body, \"never\")",
+    "set(log.severity_text,\n  log.attributes[\"missing\"])", "set(log.body, \"never\")",
   ]).unwrap()
   guard program.run(ctx, trace=true) is Err(d) else { fail("missing source") }
   assert_true(d.phase == Execute && d.problem == MissingSource && d.rule == 3)

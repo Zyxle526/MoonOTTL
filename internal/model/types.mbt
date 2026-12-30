@@ -1,6 +1,7 @@
 ///|
 #derive(Eq, Debug)
 pub(all) enum Value {
+  Empty
   Text(String)
   Integer(Int64)
   Flag(Bool)
@@ -43,6 +44,7 @@ pub(all) struct SourceSpan {
 #derive(Eq, Debug)
 pub(all) enum Phase {
   Compile
+  Evaluate
   Execute
 }
 

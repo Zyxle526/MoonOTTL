@@ -43,6 +43,7 @@ pub(all) struct LogRecord {
 #derive(Eq, @debug.Debug)
 pub(all) enum Phase {
   Compile
+  Evaluate
   Execute
 }
 
@@ -88,6 +89,7 @@ pub(all) struct TraceStep {
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Value {
+  Empty
   Text(String)
   Integer(Int64)
   Flag(Bool)

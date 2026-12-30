@@ -8,6 +8,10 @@ import {
 // Values
 pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
 
+pub fn bind_condition(String) -> Result[Condition, @model.Diagnostic]
+
+pub fn convert(String, @model.Value?) -> Result[@model.Value?, Unit]
+
 // Errors
 
 // Types and methods
@@ -18,7 +22,7 @@ pub(all) enum Action {
 
 pub(all) enum Condition {
   Constant(Bool)
-  IsText(Operand)
+  Predicate(Operand)
   Negate(Condition)
   All(Array[Condition])
   Any(Array[Condition])
@@ -29,7 +33,8 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
-  IsString(Operand)
+  Convert(String, Operand)
+  Coalesce(Array[Operand])
 }
 
 pub(all) enum Operator {

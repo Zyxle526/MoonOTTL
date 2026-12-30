@@ -29,6 +29,7 @@ fn values(src : Map[String, String]) -> Map[String, @MoonOTTL.Value] raise {
   for k, v in src {
     let (tag, s) = v.split_at(2)
     out[k] = match tag {
+      "n:" => Empty
       "s:" => Text(s.to_owned())
       "i:" => Integer(@string.parse_int64(s))
       "b:" => Flag(s == "true")
@@ -123,17 +124,14 @@ priv struct Boundary {
 
 ///|
 /// Arithmetic runtime failures are still reference-only.
-test "compare condition snapshots via where and verify first compile failure" {
+test "compare condition snapshots directly and verify first compile failure" {
   let ctx = @MoonOTTL.LogContext::new("abc")
   let mut compared = 0
   for line in boundary_cases.split("\n") {
     let f : Boundary = @json.from_json(@json.parse(line))
     if f.condition is Some(src) {
-      let p = @MoonOTTL.compile(["set(log.body, \"hit\") where " + src]).unwrap()
-      assert_true(
-        (p.run(ctx).unwrap().log.body == "hit") == f.matched.unwrap(),
-        msg=f.id,
-      )
+      let p = @MoonOTTL.compile_condition(src).unwrap()
+      assert_true(p.eval(ctx).unwrap() == f.matched.unwrap(), msg=f.id)
       compared += 1
     } else if f.stage == Some("compile") {
       guard @MoonOTTL.compile(f.rules.unwrap()) is Err(d) else { fail(f.id) }
@@ -142,4 +140,24 @@ test "compare condition snapshots via where and verify first compile failure" {
     }
   }
   assert_true(compared == 4)
+}
+
+///|
+test "standalone predicates require booleans and respect short circuit" {
+  let ctx = @MoonOTTL.LogContext::new("bad")
+  for
+    src in [
+      "Bool(log.body)", "Int(log.body) == 1", "Int(log.attributes[\"absent\"])",
+    ] {
+    guard @MoonOTTL.compile_condition(src).unwrap().eval(ctx) is Err(d) else {
+      fail(src)
+    }
+    assert_true(d.phase == Evaluate)
+  }
+  assert_false(
+    @MoonOTTL.compile_condition("false and Bool(log.body)")
+    .unwrap()
+    .eval(ctx)
+    .unwrap(),
+  )
 }

@@ -51,3 +51,10 @@
 {"id":"named","rules":["set(value=\"ok\", target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"named-delete","rules":["delete_key(key=log.body, target=log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"mixed-args","rules":["set(log.attributes[\"ok\"], value=IsString(target=log.body)) where IsString(target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"nil-write","rules":["set(log.attributes[\"x\"], nil)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"nil","rules":["set(log.attributes[\"token\"], nil)","set(log.body, \"missing\") where log.attributes[\"token\"] == nil"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"scalar-bool","rules":["set(log.attributes[\"flag\"], Bool(\"True\"))","set(log.body, String(log.attributes[\"flag\"])) where IsBool(log.attributes[\"flag\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"scalar-int","rules":["set(log.attributes[\"n\"], Int(\"-12\"))","set(log.body, String(log.attributes[\"n\"])) where IsInt(log.attributes[\"n\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"fallback","rules":["set(log.body, Coalesce([log.attributes[\"missing\"], \"fallback\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"fallback-zero","rules":["set(log.attributes[\"n\"], Coalesce([0, 42]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"short-circuit","rules":["set(log.body,\"ok\") where true or Bool(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

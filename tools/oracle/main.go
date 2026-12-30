@@ -46,6 +46,8 @@ func must(err error) {
 func fill(dst pcommon.Map, src fields) {
 	for key, v := range src {
 		switch v[:2] {
+		case "n:":
+			dst.PutEmpty(key)
 		case "s:":
 			dst.PutStr(key, v[2:])
 		case "i:":
@@ -65,6 +67,8 @@ func snapshot(l plog.LogRecord) record {
 	out := fields{}
 	for k, v := range l.Attributes().AsRaw() {
 		switch x := v.(type) {
+		case nil:
+			out[k] = "n:"
 		case string:
 			out[k] = "s:" + x
 		case int64:

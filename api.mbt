@@ -64,3 +64,35 @@ pub fn Program::run(
 ) -> Result[RunReport, Diagnostic] {
   @runtime.execute(self.statements, ctx, trace)
 }
+
+///|
+struct Condition {
+  expr : @syntax.Condition
+  span : SourceSpan
+}
+
+///|
+pub fn compile_condition(src : String) -> Result[Condition, Diagnostic] {
+  let lines = src.split("\n").to_array()
+  match @syntax.bind_condition(src) {
+    Err(d) => Err(d)
+    Ok(expr) =>
+      Ok({
+        expr,
+        span: {
+          line: 1,
+          column: 1,
+          end_line: lines.length(),
+          end_column: lines[lines.length() - 1].char_length() + 1,
+        },
+      })
+  }
+}
+
+///|
+pub fn Condition::eval(
+  self : Condition,
+  ctx : LogContext,
+) -> Result[Bool, Diagnostic] {
+  @runtime.evaluate(self.expr, ctx, 1, self.span)
+}

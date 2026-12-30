@@ -49,3 +49,23 @@ test "failure isolation" {
   assert_true(ctx.log.attrs.is_empty())
 }
 ```
+
+## Evaluate a condition without an editor
+
+```mbt check
+///|
+test "independent condition" {
+  let check = @MoonOTTL.compile_condition(
+    "Int(Coalesce([log.attributes[\"attempt\"], \"0\"])) > 2",
+  ).unwrap()
+  assert_false(check.eval(@MoonOTTL.LogContext::new("login")).unwrap())
+  assert_true(
+    check
+    .eval(@MoonOTTL.LogContext::new("login", attrs={ "attempt": Text("3") }))
+    .unwrap(),
+  )
+}
+```
+
+Assigning `nil` to an attribute preserves its key with an `Empty` value.
+Use `delete_key` to remove it. Both read as `nil` in a comparison.

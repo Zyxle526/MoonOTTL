@@ -13,7 +13,6 @@
 {"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
 {"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"reason":"Unsupported"}
 {"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"reason":"Unsupported"}
-{"id":"nil-write","rules":["set(log.attributes[\"x\"], nil)"],"reason":"Unsupported"}
 {"id":"float","rules":["set(log.attributes[\"x\"], 1.5)"],"reason":"Unsupported"}
 {"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
 {"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
@@ -24,3 +23,9 @@
 {"id":"bad-target","rules":["set(\"x\",\"y\")"],"reason":"Invalid"}
 {"id":"bad-key","rules":["delete_key(log.attributes,42)"],"reason":"Invalid"}
 {"id":"bad-predicate","rules":["set(log.body,\"x\") where IsString(foo=log.body)"],"reason":"Invalid"}
+{"id":"bad-bool","rules":["set(log.body,Bool(\"bad\"))"],"reason":"Invalid"}
+{"id":"bad-int","rules":["set(log.body,Int(\"bad\"))"],"reason":"Invalid"}
+{"id":"bad-isint","rules":["set(log.body,IsInt(\"x\"))"],"reason":"Invalid"}
+{"id":"bad-isbool","rules":["set(log.body,IsBool(1))"],"reason":"Invalid"}
+{"id":"bad-isstring","rules":["set(log.body,IsString(nil))"],"reason":"Invalid"}
+{"id":"empty-fallback","rules":["set(log.body,Coalesce([]))"],"reason":"Invalid"}

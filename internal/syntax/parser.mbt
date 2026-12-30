@@ -11,7 +11,8 @@ pub(all) enum Operand {
   Literal(@model.Value)
   Read(Path)
   Missing
-  IsString(Operand)
+  Convert(String, Operand)
+  Coalesce(Array[Operand])
 }
 
 ///|
@@ -27,7 +28,7 @@ pub(all) enum Operator {
 ///|
 pub(all) enum Condition {
   Constant(Bool)
-  IsText(Operand)
+  Predicate(Operand)
   Negate(Condition)
   All(Array[Condition])
   Any(Array[Condition])
@@ -105,8 +106,42 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
 ///|
 fn Parser::operand(self : Parser) -> Operand raise Invalid {
   let tok = self.current()
-  if self.take("IsString") {
-    return IsString(self.predicate_arg())
+  if self.take("nil") {
+    return Missing
+  }
+  if self.take("Coalesce") {
+    let items = []
+    self.slots(["values"], _ => {
+      self.expect("[")
+      items.push(self.argument())
+      while self.take(",") {
+        items.push(self.argument())
+      }
+      self.expect("]")
+    })
+    return Coalesce(items)
+  }
+  match tok.raw {
+    "IsBool" | "IsInt" | "IsString" | "Bool" | "Int" | "String" => {
+      self.pos += 1
+      let arg = self.predicate_arg()
+      if arg is Literal(_) || arg is Missing {
+        let v = if arg is Literal(v) { Some(v) } else { None }
+        if (tok.raw == "IsInt" && !(v is Some(Integer(_)))) ||
+          (tok.raw == "IsString" && !(v is Some(Text(_)))) ||
+          (tok.raw == "IsBool" && !(v is Some(Flag(_)))) ||
+          convert(tok.raw, v) is Err(_) {
+          raise reject(
+            self.rule,
+            tok.span,
+            "invalid literal",
+            problem=Signature,
+          )
+        }
+      }
+      return Convert(tok.raw, arg)
+    }
+    _ => ()
   }
   if tok.quoted is Some(_) {
     return Literal(Text(self.quoted_text()))
@@ -120,17 +155,12 @@ fn Parser::operand(self : Parser) -> Operand raise Invalid {
   if tok.raw == "log" || tok.raw == "resource" {
     return Read(self.path(false))
   }
-  if tok.raw == "nil" ||
-    (self.tokens.get(self.pos + 1) is Some(t) && t.raw == "(") {
+  if self.tokens.get(self.pos + 1) is Some(t) && t.raw == "(" {
     raise reject(
       self.rule,
       tok.span,
       "unsupported value",
-      problem=if tok.raw == "nil" {
-        Unsupported
-      } else {
-        classify_function(tok.raw)
-      },
+      problem=classify_function(tok.raw),
     )
   }
   let sign = if self.take("-") { "-" } else { "" }
@@ -196,8 +226,6 @@ fn Parser::factor(self : Parser, depth : Int32) -> Condition raise Invalid {
     let inner = self.condition(depth + 1)
     self.expect(")")
     inner
-  } else if self.take("IsString") {
-    IsText(self.predicate_arg())
   } else {
     self.comparison()
   }
@@ -219,6 +247,9 @@ fn Parser::comparison(self : Parser) -> Condition raise Invalid {
     "<=" => AtMost
     ">=" => AtLeast
     _ => {
+      if left is Convert(_, _) || left is Coalesce(_) {
+        return Predicate(left)
+      }
       if left is Literal(Flag(b)) {
         return Constant(b)
       }
@@ -492,5 +523,17 @@ fn classify_function(name : String) -> @model.Problem {
     | "stringify_all"
     | "truncate_all" => Unsupported
     _ => UnknownFunction
+  }
+}
+
+///|
+pub fn bind_condition(src : String) -> Result[Condition, @model.Diagnostic] {
+  try {
+    let p = Parser::{ tokens: lex(src, 1), rule: 1, pos: 0, nesting: 0, }
+    let c = p.condition(0)
+    p.expect("")
+    Ok(c)
+  } catch {
+    Invalid(d) => Err(d)
   }
 }

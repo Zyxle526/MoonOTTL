@@ -1,13 +1,53 @@
 ///|
-fn read(op : @syntax.Operand, ctx : @model.LogContext) -> @model.Value? {
+priv suberror Fault {
+  Fault
+}
+
+///|
+pub fn evaluate(
+  cond : @syntax.Condition,
+  ctx : @model.LogContext,
+  rule : Int32,
+  span : @model.SourceSpan,
+) -> Result[Bool, @model.Diagnostic] {
+  Ok(matches(cond, op => read(op, ctx))) catch {
+    Fault =>
+      Err({
+        rule,
+        span,
+        phase: Evaluate,
+        problem: TypeMismatch,
+        message: "condition evaluation failed",
+        trace: [],
+      })
+  }
+}
+
+///|
+fn read(
+  op : @syntax.Operand,
+  ctx : @model.LogContext,
+) -> @model.Value? raise Fault {
   match op {
     Literal(v) => Some(v)
-    IsString(x) => Some(Flag(read(x, ctx) is Some(Text(_))))
+    Convert(name, x) =>
+      match @syntax.convert(name, read(x, ctx)) {
+        Ok(v) => v
+        Err(_) => raise Fault
+      }
+    Coalesce(args) => {
+      for arg in args {
+        if read(arg, ctx) is Some(v) {
+          return Some(v)
+        }
+      }
+      None
+    }
     Missing => None
     Read(Severity) => Some(Text(ctx.log.severity))
     Read(Body) => Some(Text(ctx.log.body))
-    Read(Attr(key)) => ctx.log.attrs.get(key)
-    Read(Resource(key)) => ctx.resource.get(key)
+    Read(Attr(key)) => present(ctx.log.attrs.get(key))
+    Read(Resource(key)) => present(ctx.resource.get(key))
   }
 }
 
@@ -17,9 +57,30 @@ fn apply_edit(
   current : @model.LogContext,
 ) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] {
   let log = current.log
-  if !matches(stmt.condition, op => read(op, current)) {
-    return Ok((log, Skipped))
+  match evaluate(stmt.condition, current, stmt.rule, stmt.span) {
+    Ok(false) => return Ok((log, Skipped))
+    Err(d) => return Err(d)
+    Ok(true) => ()
   }
+  edit(stmt, current) catch {
+    Fault =>
+      Err({
+        rule: stmt.rule,
+        span: stmt.span,
+        phase: Execute,
+        problem: TypeMismatch,
+        message: "editor evaluation failed",
+        trace: [],
+      })
+  }
+}
+
+///|
+fn edit(
+  stmt : @syntax.Statement,
+  current : @model.LogContext,
+) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] raise Fault {
+  let log = current.log
   match stmt.action {
     Delete(src) => {
       guard read(src, current) is Some(Text(key)) else {
@@ -39,6 +100,25 @@ fn apply_edit(
     }
     Assign(path, src, span) => {
       guard read(src, current) is Some(v) else {
+        if path is Attr(k) {
+          if log.attrs.get(k) == Some(Empty) {
+            return Ok((log, Unchanged))
+          }
+          log.attrs[k] = Empty
+          return Ok((log, Changed(Attribute(k))))
+        }
+        if path is Body {
+          return Ok(
+            (
+              { ..log, body: "", },
+              if log.body == "" {
+                Unchanged
+              } else {
+                Changed(Body)
+              },
+            ),
+          )
+        }
         return Err({
           phase: Execute,
           problem: MissingSource,
@@ -132,4 +212,13 @@ pub fn execute(
     }
   }
   Ok({ log, trace, })
+}
+
+///|
+fn present(value : @model.Value?) -> @model.Value? {
+  if value is Some(Empty) {
+    None
+  } else {
+    value
+  }
 }

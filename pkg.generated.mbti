@@ -8,9 +8,14 @@ import {
 // Values
 pub fn compile(Array[String], max_rules? : Int32, max_chars? : Int32) -> Result[Program, @model.Diagnostic]
 
+pub fn compile_condition(String) -> Result[Condition, @model.Diagnostic]
+
 // Errors
 
 // Types and methods
+type Condition
+pub fn Condition::eval(Self, @model.LogContext) -> Result[Bool, @model.Diagnostic]
+
 type Program
 pub fn Program::run(Self, @model.LogContext, trace? : Bool) -> Result[@model.RunReport, @model.Diagnostic]
 

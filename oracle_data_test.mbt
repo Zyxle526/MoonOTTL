@@ -55,6 +55,13 @@ let oracle_cases : String =
   #|{"id":"named","rules":["set(value=\"ok\", target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"ok","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"named-delete","rules":["delete_key(key=log.body, target=log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{}}}]}
   #|{"id":"mixed-args","rules":["set(log.attributes[\"ok\"], value=IsString(target=log.body)) where IsString(target=log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"ok":"b:true","token":"s:abc"}}}]}
+  #|{"id":"nil-write","rules":["set(log.attributes[\"x\"], nil)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"s:abc","x":"n:"}}}]}
+  #|{"id":"nil","rules":["set(log.attributes[\"token\"], nil)","set(log.body, \"missing\") where log.attributes[\"token\"] == nil"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"token":"n:"}}},{"matched":true,"log":{"body":"missing","severity":"","attrs":{"token":"n:"}}}]}
+  #|{"id":"scalar-bool","rules":["set(log.attributes[\"flag\"], Bool(\"True\"))","set(log.body, String(log.attributes[\"flag\"])) where IsBool(log.attributes[\"flag\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"flag":"b:true","token":"s:abc"}}},{"matched":true,"log":{"body":"true","severity":"","attrs":{"flag":"b:true","token":"s:abc"}}}]}
+  #|{"id":"scalar-int","rules":["set(log.attributes[\"n\"], Int(\"-12\"))","set(log.body, String(log.attributes[\"n\"])) where IsInt(log.attributes[\"n\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:-12","token":"s:abc"}}},{"matched":true,"log":{"body":"-12","severity":"","attrs":{"n":"i:-12","token":"s:abc"}}}]}
+  #|{"id":"fallback","rules":["set(log.body, Coalesce([log.attributes[\"missing\"], \"fallback\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"fallback","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"fallback-zero","rules":["set(log.attributes[\"n\"], Coalesce([0, 42]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"token","severity":"","attrs":{"n":"i:0","token":"s:abc"}}}]}
+  #|{"id":"short-circuit","rules":["set(log.body,\"ok\") where true or Bool(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"matched":true,"log":{"body":"ok","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -73,7 +80,6 @@ let rejection_cases : String =
   #|{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
   #|{"id":"nested","rules":["set(log.attributes[\"a\"][\"b\"], \"value\")"],"reason":"Unsupported"}
   #|{"id":"math","rules":["set(log.attributes[\"x\"], 1 + 2)"],"reason":"Unsupported"}
-  #|{"id":"nil-write","rules":["set(log.attributes[\"x\"], nil)"],"reason":"Unsupported"}
   #|{"id":"float","rules":["set(log.attributes[\"x\"], 1.5)"],"reason":"Unsupported"}
   #|{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
@@ -84,6 +90,12 @@ let rejection_cases : String =
   #|{"id":"bad-target","rules":["set(\"x\",\"y\")"],"reason":"Invalid"}
   #|{"id":"bad-key","rules":["delete_key(log.attributes,42)"],"reason":"Invalid"}
   #|{"id":"bad-predicate","rules":["set(log.body,\"x\") where IsString(foo=log.body)"],"reason":"Invalid"}
+  #|{"id":"bad-bool","rules":["set(log.body,Bool(\"bad\"))"],"reason":"Invalid"}
+  #|{"id":"bad-int","rules":["set(log.body,Int(\"bad\"))"],"reason":"Invalid"}
+  #|{"id":"bad-isint","rules":["set(log.body,IsInt(\"x\"))"],"reason":"Invalid"}
+  #|{"id":"bad-isbool","rules":["set(log.body,IsBool(1))"],"reason":"Invalid"}
+  #|{"id":"bad-isstring","rules":["set(log.body,IsString(nil))"],"reason":"Invalid"}
+  #|{"id":"empty-fallback","rules":["set(log.body,Coalesce([]))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =

@@ -20,14 +20,32 @@ fn text_order(a : String, b : String) -> Int32 {
 ///|
 fn matches(
   cond : @syntax.Condition,
-  resolve : (@syntax.Operand) -> @model.Value?,
-) -> Bool {
+  resolve : (@syntax.Operand) -> @model.Value? raise Fault,
+) -> Bool raise Fault {
   match cond {
     Constant(b) => b
-    IsText(arg) => resolve(arg) is Some(Text(_))
+    Predicate(arg) =>
+      match resolve(arg) {
+        Some(Flag(b)) => b
+        _ => raise Fault
+      }
     Negate(child) => !matches(child, resolve)
-    All(parts) => parts.iter().all(child => matches(child, resolve))
-    Any(parts) => parts.iter().any(child => matches(child, resolve))
+    All(parts) => {
+      for child in parts {
+        if !matches(child, resolve) {
+          return false
+        }
+      }
+      true
+    }
+    Any(parts) => {
+      for child in parts {
+        if matches(child, resolve) {
+          return true
+        }
+      }
+      false
+    }
     Compare(left, op, right) => {
       let order = match (resolve(left), resolve(right)) {
         (Some(Integer(a)), Some(Integer(b))) => a.compare(b)
