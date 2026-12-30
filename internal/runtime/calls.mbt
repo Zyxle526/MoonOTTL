@@ -11,6 +11,10 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "delete_matching_keys"
+    | "keep_matching_keys"
+    | "replace_all_patterns"
+    | "replace_all_matches" => Some(bulk_pattern(name, args, ctx))
     "IsMatch" | "ExtractPatterns" | "replace_pattern" | "replace_match" =>
       patterns(name, args, ctx)
     "ToKeyValueString" => Some(Text(key_values(args, ctx)))

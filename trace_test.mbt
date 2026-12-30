@@ -85,3 +85,22 @@ test "cache is scoped to one run even after a failed editor" {
   let next = p.run(@MoonOTTL.LogContext::new("skip")).unwrap()
   assert_true(next.cache.is_empty() && next.log.body == Text("skip"))
 }
+
+///|
+test "bulk replacement hides the old and new values" {
+  let p = @MoonOTTL.compile([
+    "replace_all_patterns(log.attributes,\"value\",\"private\",\"secret\")",
+  ]).unwrap()
+  let result = p
+    .run(
+      @MoonOTTL.LogContext::new("", attrs={
+        "a": Text("private"),
+        "b": Text("private"),
+      }),
+      trace=true,
+    )
+    .unwrap()
+  assert_true(result.trace[0].status == Changed(Attributes(["a", "b"])))
+  let rendered = @debug.to_string(result.trace)
+  assert_false(rendered.contains("private") || rendered.contains("secret"))
+}

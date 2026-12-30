@@ -253,8 +253,47 @@ fn edit(
         _ => (resolved, copy_value(raw, 0))
       }
       match path {
-        ScopeMap | AttrMap | CacheMap | ResourceMap | Indexed(_, _) =>
-          raise Fault
+        Indexed(_, _) => raise Fault
+        ScopeMap | AttrMap | CacheMap | ResourceMap => {
+          guard v is Object(m) else { raise Fault }
+          let dst = match path {
+            AttrMap => log.attrs
+            CacheMap => current.cache
+            ScopeMap => current.scope
+            _ => current.resource
+          }
+          let keys = []
+          for k, x in dst {
+            if m.get(k) != Some(x) {
+              keys.push(k)
+            }
+          }
+          for k, _ in m {
+            if !dst.contains(k) {
+              keys.push(k)
+            }
+          }
+          if keys.is_empty() {
+            return Ok((log, Unchanged))
+          }
+          dst.clear()
+          for k, x in m {
+            dst[k] = x
+          }
+          keys.sort()
+          let changed : @model.ChangePath = match path {
+            AttrMap =>
+              if keys.length() == 1 {
+                Attribute(keys[0])
+              } else {
+                Attributes(keys)
+              }
+            ScopeMap => Scope("attributes")
+            ResourceMap => Resource("attributes")
+            _ => Cache("*")
+          }
+          Ok((log, Changed(changed)))
+        }
         Body =>
           Ok(
             (

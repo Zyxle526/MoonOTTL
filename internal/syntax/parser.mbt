@@ -735,6 +735,43 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
       raise reject(rule, span, "missing value", problem=Signature)
     }
     Assign(path, Call(name, args), span)
+  } else if p.take("delete_matching_keys") ||
+    p.take("keep_matching_keys") ||
+    p.take("replace_all_patterns") ||
+    p.take("replace_all_matches") {
+    let name = p.tokens[p.pos - 1].raw
+    let glob = name == "replace_all_matches"
+    let mode = name == "replace_all_patterns"
+    let names = if mode {
+      [
+        "target", "mode", "regex_pattern", "replacement", "function", "replacement_format",
+      ]
+    } else if glob {
+      ["target", "pattern", "replacement", "function", "replacement_format"]
+    } else {
+      ["target", "pattern"]
+    }
+    let args : Array[Operand] = Array::make(6, Missing)
+    let mut target : Path = Body
+    p.slots(
+      names,
+      i => {
+        if i == 0 {
+          target = p.path(true)
+          args[0] = Read(target)
+        } else {
+          let slot = if mode { i } else { i + 1 }
+          args[slot] = p.replace_arg(slot == 4)
+        }
+      },
+      required=if mode { 4 } else if glob { 3 } else { 2 },
+    )
+    if mode &&
+      !(args[1] is Literal(Text("key")) || args[1] is Literal(Text("value"))) {
+      raise reject(rule, span, "expected key or value")
+    }
+    p.pattern(args[2], glob)
+    Assign(target, Call(name, args), span)
   } else if p.take("replace_pattern") || p.take("replace_match") {
     let name = p.tokens[p.pos - 1].raw
     let glob = name == "replace_match"

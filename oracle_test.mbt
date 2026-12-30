@@ -81,25 +81,25 @@ fn expected(
   if before.severity != after.severity {
     return Changed(Severity)
   }
-  let removed = before.attrs
-    .keys()
-    .filter(k => !after.attrs.contains(k))
-    .to_array()
-  if removed.length() > 1 {
-    removed.sort()
-    return Changed(Attributes(removed))
-  }
-  for k, v in before.attrs {
-    if after.attrs.get(k) != Some(v) {
-      return Changed(Attribute(k))
+  let changed = []
+  for k, v in after.attrs {
+    if before.attrs.get(k) != Some(v) {
+      changed.push(k)
     }
   }
-  for k, _ in after.attrs {
-    if before.attrs.get(k) is None {
-      return Changed(Attribute(k))
+  for k, _ in before.attrs {
+    if !after.attrs.contains(k) {
+      changed.push(k)
     }
   }
-  Unchanged
+  changed.sort()
+  if changed.length() == 0 {
+    Unchanged
+  } else if changed.length() == 1 {
+    Changed(Attribute(changed[0]))
+  } else {
+    Changed(Attributes(changed))
+  }
 }
 
 ///|

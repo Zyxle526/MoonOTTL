@@ -208,3 +208,9 @@
 {"id":"replace-named","rules":["replace_pattern(log.body,\"(?P<start>to)\",\"${start}$\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"replace-escaped","rules":["set(log.body,\"a.b\")","replace_pattern(log.body,\"\\\\.\",\"_\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"match-missing","rules":["set(log.body,\"x\") where IsMatch(log.attributes[\"missing\"],\"x\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"drop-matching","rules":["set(log.attributes[\"token2\"],2)","delete_matching_keys(log.attributes,\"^token\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"retain-matching","rules":["set(log.attributes[\"service\"],\"db\")","keep_matching_keys(log.attributes,\"^serv\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"replace-glob","rules":["set(log.attributes[\"number\"],1)","replace_all_matches(log.attributes,\"a*\",\"x\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"replace-values","rules":["set(log.attributes[\"key\"],\"abc\")","replace_all_patterns(log.attributes,\"value\",\"a\",\"A\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"replace-keys","rules":["replace_all_patterns(log.attributes,\"key\",\"^to\",\"TO\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"key-collision","rules":["set(log.attributes[\"token2\"],\"winner\")","replace_all_patterns(log.attributes,\"key\",\"[0-9]\",\"\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
