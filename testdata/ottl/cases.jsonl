@@ -214,3 +214,13 @@
 {"id":"replace-values","rules":["set(log.attributes[\"key\"],\"abc\")","replace_all_patterns(log.attributes,\"value\",\"a\",\"A\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"replace-keys","rules":["replace_all_patterns(log.attributes,\"key\",\"^to\",\"TO\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"key-collision","rules":["set(log.attributes[\"token2\"],\"winner\")","replace_all_patterns(log.attributes,\"key\",\"[0-9]\",\"\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"clear","rules":["clear(log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"clear-body","rules":["clear(log.body)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"flatten","rules":["set(log.attributes[\"obj\"],{\"nested\":[1,2]})","flatten(log.attributes,\"p\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"limit-map","rules":["set(log.attributes[\"n\"],7)","limit(log.attributes,1,[\"n\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"merge-insert","rules":["merge_maps(log.attributes,{\"token\":\"new\",\"x\":1},\"insert\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"merge-update","rules":["merge_maps(log.attributes,{\"token\":\"new\",\"x\":1},\"update\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"merge-upsert","rules":["merge_maps(log.attributes,{\"token\":\"new\",\"x\":1},\"upsert\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"stringify","rules":["set(log.attributes[\"n\"],42)","stringify_all(log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"truncate","rules":["set(log.attributes[\"text\"],\"月光\")","truncate_all(log.attributes,4,true,\"!\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"flatten-collision","rules":["set(log.attributes[\"obj.x\"],1)","set(log.attributes[\"obj\"],{\"x\":2})","flatten(log.attributes,resolve_conflicts=true)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

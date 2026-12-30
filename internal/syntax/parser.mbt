@@ -704,6 +704,10 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
       raise reject(rule, begin, "string required", problem=TypeMismatch)
     }
     Assign(target, value, source)
+  } else if [
+      "clear", "limit", "flatten", "merge_maps", "stringify_all", "truncate_all",
+    ].contains(p.current().raw) {
+    p.map_editor()
   } else if p.take("append") || p.take("delete_index") {
     let name = p.tokens[p.pos - 1].raw
     let appending = name == "append"

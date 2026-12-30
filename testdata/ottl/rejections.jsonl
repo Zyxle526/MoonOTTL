@@ -52,3 +52,7 @@
 {"id":"invalid-match","rules":["set(log.body,IsMatch(log.body,\"(\"))"],"reason":"Invalid"}
 {"id":"invalid-mode","rules":["replace_all_patterns(log.attributes,\"both\",\"a\",\"b\")"],"reason":"Invalid"}
 {"id":"bad-key-pattern","rules":["keep_matching_keys(log.attributes,\"(\")"],"reason":"Invalid"}
+{"id":"invalid-strategy","rules":["merge_maps(log.attributes,{},\"merge\")"],"reason":"Invalid"}
+{"id":"invalid-limit","rules":["limit(log.attributes,0,[\"x\"])"],"reason":"Invalid"}
+{"id":"invalid-marker","rules":["truncate_all(log.attributes,1,true,\"...\")"],"reason":"Invalid"}
+{"id":"invalid-depth","rules":["flatten(log.attributes,\"\",0)"],"reason":"Invalid"}

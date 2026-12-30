@@ -11,6 +11,12 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "clear"
+    | "limit"
+    | "flatten"
+    | "merge_maps"
+    | "stringify_all"
+    | "truncate_all" => Some(collection(name, args, ctx))
     "delete_matching_keys"
     | "keep_matching_keys"
     | "replace_all_patterns"
