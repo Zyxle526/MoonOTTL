@@ -103,3 +103,16 @@
 {"id":"keep-dynamic","rules":["set(log.cache[\"keys\"],[\"other\"])","keep_keys(log.attributes, log.cache[\"keys\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"concat-empty","rules":["set(log.body, Concat([],\"/\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"keep-multiple","rules":["set(log.attributes[\"z\"],1)","keep_keys(log.attributes, [\"a\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dynamic","rules":["set(log.attributes[\"key\"], \"region\")","set(log.attributes[\"region\"], \"east\")","set(log.body, log.attributes[log.attributes[\"key\"]])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dynamic-write","rules":["set(log.attributes[log.body], \"saved\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dynamic-list","rules":["set(log.body,[1,2,3])","set(log.body[(1+1)],9)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"append","rules":["append(log.body,\"after\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"append-many","rules":["append(log.attributes[\"list\"],values=[1,2])","append(log.attributes[\"list\"],3,[\"four\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"delete-range","rules":["set(log.body,[1,2,3])","delete_index(log.body,0,2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"delete-one","rules":["set(log.body,[1,2,3])","delete_index(log.body,1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"keys","rules":["set(log.body,Keys(log.attributes))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"values","rules":["set(log.body,Values(log.attributes))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"contains","rules":["set(log.body,[1,2])","set(log.body,\"ok\") where ContainsValue(log.body,2.0)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"append-self","rules":["set(log.body,[1,2])","append(log.body,log.body[0])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"index-empty","rules":["set(log.body,[1])","delete_index(log.body,0,0)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"computed-key","rules":["set(log.attributes[Concat([\"a\",\"b\"],\".\")],1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

@@ -1,5 +1,8 @@
 ///|
 pub(all) enum Path {
+  AttrMap
+  CacheMap
+  ResourceMap
   Indexed(Path, Array[Operand])
   Body
   Severity
@@ -97,23 +100,12 @@ fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
   if !cache {
     self.expect("attributes")
   }
-  self.expect("[")
-  if self.current().quoted is None {
-    raise reject(
-      self.rule,
-      self.current().span,
-      "static key required",
-      problem=Unsupported,
-    )
-  }
-  let key = self.quoted_text()
-  self.expect("]")
   if cache {
-    Cache(key)
+    CacheMap
   } else if resource {
-    Resource(key)
+    ResourceMap
   } else {
-    Attr(key)
+    AttrMap
   }
 }
 
@@ -125,6 +117,12 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
   }
   if self.take("nil") {
     return Missing
+  }
+  if self.take("Keys") || self.take("Values") {
+    return Call(tok.raw, self.arguments(["target"]))
+  }
+  if self.take("ContainsValue") {
+    return Call(tok.raw, self.arguments(["target", "item"]))
   }
   if self.take("Concat") || self.take("Split") {
     let names = if tok.raw == "Concat" {
@@ -319,7 +317,7 @@ fn Parser::comparison(self : Parser) -> Condition raise Invalid {
     "<=" => AtMost
     ">=" => AtLeast
     _ => {
-      if left is Convert(_, _) || left is Coalesce(_) {
+      if left is Call(_, _) || left is Convert(_, _) || left is Coalesce(_) {
         return Predicate(left)
       }
       if left is Literal(Flag(b)) {
@@ -455,6 +453,37 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
       raise reject(rule, begin, "string required", problem=TypeMismatch)
     }
     Assign(target, value, source)
+  } else if p.take("append") || p.take("delete_index") {
+    let name = p.tokens[p.pos - 1].raw
+    let appending = name == "append"
+    let names = if appending {
+      ["target", "value", "values"]
+    } else {
+      ["target", "start_index", "end_index"]
+    }
+    let args : Array[Operand] = [Missing, Missing, Missing]
+    let mut path : Path = Body
+    let mut supplied = false
+    p.slots(
+      names,
+      i => {
+        if i == 0 {
+          path = p.path(true)
+          args[0] = Read(path)
+        } else {
+          supplied = true
+          args[i] = p.argument()
+          if appending && i == 2 {
+            p.require_list(args[i], false)
+          }
+        }
+      },
+      required=if appending { 1 } else { 2 },
+    )
+    if !supplied {
+      raise reject(rule, span, "missing value", problem=Signature)
+    }
+    Assign(path, Call(name, args), span)
   } else if p.take("keep_keys") {
     let mut keys : Operand = Missing
     p.slots(["target", "keys"], i => {

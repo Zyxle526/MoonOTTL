@@ -11,6 +11,74 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Keys" | "Values" => {
+      guard read(args[0], ctx) is Some(Object(m)) else { raise Fault }
+      let items = []
+      for k, v in m {
+        items.push(if name == "Keys" { @model.Text(k) } else { v })
+      }
+      Some(List(items))
+    }
+    "ContainsValue" => {
+      guard read(args[0], ctx) is Some(List(xs)) else { raise Fault }
+      let v = read(args[1], ctx).unwrap_or(Empty)
+      for x in xs {
+        if x == v {
+          return Some(Flag(true))
+        }
+        match (x, v) {
+          (Integer(i), Real(f)) | (Real(f), Integer(i)) =>
+            if i.to_double() == f {
+              return Some(Flag(true))
+            }
+          _ => ()
+        }
+      }
+      Some(Flag(false))
+    }
+    "append" => {
+      let xs = match read(args[0], ctx) {
+        None => []
+        Some(List(xs)) => xs.copy()
+        Some(Object(_)) => raise Fault
+        Some(v) => [v]
+      }
+      if !(args[1] is Missing) {
+        xs.push(read(args[1], ctx).unwrap_or(Empty))
+      }
+      if !(args[2] is Missing) {
+        guard read(args[2], ctx) is Some(List(ys)) else { raise Fault }
+        for y in ys {
+          xs.push(y)
+        }
+      }
+      Some(List(xs))
+    }
+    "delete_index" => {
+      guard read(args[0], ctx) is Some(List(xs)) else { raise Fault }
+      guard read(args[1], ctx) is Some(Integer(start)) else { raise Fault }
+      let end = match read(args[2], ctx) {
+        None => start + 1L
+        Some(Integer(n)) => n
+        _ => raise Fault
+      }
+      if start == 0L && end == xs.length().to_int64() {
+        return Some(List([]))
+      }
+      guard start >= 0L &&
+        start < xs.length().to_int64() &&
+        end >= start &&
+        end <= xs.length().to_int64() else {
+        raise Fault
+      }
+      let out = []
+      for i, x in xs {
+        if i < start.to_int() || i >= end.to_int() {
+          out.push(x)
+        }
+      }
+      Some(List(out))
+    }
     "Split" => {
       let src = text_arg(args[0], ctx)
       let sep = text_arg(args[1], ctx)

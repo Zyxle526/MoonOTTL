@@ -21,9 +21,19 @@ fn Parser::indices(self : Parser) -> Array[Operand] raise Invalid {
         problem=Limit,
       )
     }
-    let key = self.primary()
-    guard key is Literal(Text(_)) || key is Literal(Integer(_)) else {
-      raise reject(self.rule, self.current().span, "expected key or index")
+    if self.nesting >= 64 {
+      raise reject(
+        self.rule,
+        self.current().span,
+        "index nesting",
+        problem=Limit,
+      )
+    }
+    self.nesting += 1
+    let key = self.atom()
+    self.nesting -= 1
+    if key is Literal(Flag(_)) || key is Missing {
+      raise reject(self.rule, self.current().span, "invalid index")
     }
     indices.push(key)
     self.expect("]")

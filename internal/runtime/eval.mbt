@@ -91,6 +91,9 @@ fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
     }
     Missing => None
     Read(Severity) => Some(Text(ctx.log.severity))
+    Read(AttrMap) => Some(Object(ctx.log.attrs))
+    Read(CacheMap) => Some(Object(ctx.cache))
+    Read(ResourceMap) => Some(Object(ctx.resource))
     Read(Body) => present(Some(ctx.log.body))
     ObjectLiteral(pairs) => {
       let m = Map([])
@@ -187,7 +190,8 @@ fn edit(
     }
     Assign(target, src, span) => {
       let raw = read(src, current).unwrap_or(Empty)
-      let (path, v) = match target {
+      let resolved = resolve_target(target, current)
+      let (path, v) = match resolved {
         Indexed(root, indices) =>
           (
             root,
@@ -199,10 +203,10 @@ fn edit(
               current,
             ),
           )
-        _ => (target, copy_value(raw, 0))
+        _ => (resolved, copy_value(raw, 0))
       }
       match path {
-        Indexed(_, _) => raise Fault
+        AttrMap | CacheMap | ResourceMap | Indexed(_, _) => raise Fault
         Body =>
           Ok(
             (

@@ -67,3 +67,25 @@ fn isolate(ctx : @model.LogContext) -> @model.LogRecord raise Fault {
   }
   { ..ctx.log, attrs, body: copy_value(ctx.log.body, 0), }
 }
+
+///|
+fn resolve_target(
+  target : @syntax.Path,
+  ctx : Working,
+) -> @syntax.Path raise Fault {
+  guard target is Indexed(root, indices) else { return target }
+  guard root is AttrMap || root is CacheMap || root is ResourceMap else {
+    return target
+  }
+  guard read(indices[0], ctx) is Some(Text(key)) else { raise Fault }
+  let field : @syntax.Path = match root {
+    AttrMap => Attr(key)
+    CacheMap => Cache(key)
+    _ => Resource(key)
+  }
+  if indices.length() == 1 {
+    field
+  } else {
+    Indexed(field, indices[1:].to_owned())
+  }
+}

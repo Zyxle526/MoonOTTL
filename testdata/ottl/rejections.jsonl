@@ -35,3 +35,6 @@
 {"id":"bad-delimiter","rules":["set(log.body,Split(\"x\",1))"],"reason":"Invalid"}
 {"id":"bad-list","rules":["set(log.body,Concat(1,\",\"))"],"reason":"Invalid"}
 {"id":"bad-keys","rules":["keep_keys(log.attributes,[1])"],"reason":"Invalid"}
+{"id":"dynamic-map-literal","rules":["set(log.body,{log.body:1})"],"reason":"Invalid"}
+{"id":"append-no-args","rules":["append(log.body)"],"reason":"Invalid"}
+{"id":"bare-math-index","rules":["set(log.body[1+1],9)"],"reason":"Invalid"}

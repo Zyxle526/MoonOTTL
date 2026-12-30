@@ -54,6 +54,9 @@ pub(all) enum Operator {
 }
 
 pub(all) enum Path {
+  AttrMap
+  CacheMap
+  ResourceMap
   Indexed(Path, Array[Operand])
   Body
   Severity
