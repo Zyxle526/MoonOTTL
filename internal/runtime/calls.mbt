@@ -11,6 +11,18 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Unix"
+    | "UnixSeconds"
+    | "UnixMilli"
+    | "UnixMicro"
+    | "UnixNano"
+    | "Duration"
+    | "Hours"
+    | "Minutes"
+    | "Seconds"
+    | "Milliseconds"
+    | "Microseconds"
+    | "Nanoseconds" => Some(clock_call(name, args, ctx))
     "Base64Encode" | "Decode" => Some(Text(codec(name, args, ctx)))
     "ParseSeverity" => Some(Text(severity(args, ctx)))
     "Keys" | "Values" => {

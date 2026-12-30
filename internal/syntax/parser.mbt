@@ -4,6 +4,7 @@ pub(all) enum Path {
   CacheMap
   ScopeMap
   Scope(String)
+  Clock(String, Bool)
   Id(String, Bool)
   Metadata(String)
   ResourceMap
@@ -94,6 +95,12 @@ fn Parser::root_path(self : Parser, _writable : Bool) -> Path raise Invalid {
       return Metadata((if scope { "scope." } else { "resource." }) + tok.raw)
     }
   } else {
+    if self.take("time") || self.take("observed_time") {
+      return Clock("log." + tok.raw + "_unix_nano", true)
+    }
+    if self.take("time_unix_nano") || self.take("observed_time_unix_nano") {
+      return Clock("log." + tok.raw, false)
+    }
     if self.take("event_name") ||
       self.take("flags") ||
       self.take("severity_number") ||
@@ -141,6 +148,34 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       raise reject(self.rule, tok.span, "empty hex")
     }
     return Literal(Binary(bytes))
+  }
+  match tok.raw {
+    "Unix" => {
+      self.pos += 1
+      return Call(
+        tok.raw,
+        self.arguments(["seconds", "nanoseconds"], required=1),
+      )
+    }
+    "UnixSeconds" | "UnixMilli" | "UnixNano" | "UnixMicro" => {
+      self.pos += 1
+      return Call(tok.raw, self.arguments(["time"]))
+    }
+    "Duration"
+    | "Microseconds"
+    | "Milliseconds"
+    | "Nanoseconds"
+    | "Hours"
+    | "Minutes"
+    | "Seconds" => {
+      self.pos += 1
+      let args = self.arguments(["duration"])
+      if tok.raw == "Duration" {
+        self.require_string(args[0])
+      }
+      return Call(tok.raw, args)
+    }
+    _ => ()
   }
   if self.take("Base64Encode") {
     let args = self.arguments(["target", "variant"], required=1)

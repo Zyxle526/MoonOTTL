@@ -4,6 +4,15 @@ fn calculate(
   b : @model.Value,
   op : String,
 ) -> @model.Value raise Fault {
+  match (a, b, op) {
+    (Timestamp(x), Duration(y), "+") | (Duration(y), Timestamp(x), "+") =>
+      return Timestamp(x + y)
+    (Timestamp(x), Duration(y), "-") => return Timestamp(x - y)
+    (Timestamp(x), Timestamp(y), "-") | (Duration(x), Duration(y), "-") =>
+      return Duration(x - y)
+    (Duration(x), Duration(y), "+") => return Duration(x + y)
+    _ => ()
+  }
   if a is Integer(x) && b is Integer(y) {
     return Integer(
       match op {

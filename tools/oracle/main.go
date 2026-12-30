@@ -163,6 +163,12 @@ func main() {
 				panic(fmt.Errorf("%s statement %d: %w", f.ID, i+1, err))
 			}
 			meta := fields{}
+			if log.Timestamp() != 0 {
+				meta["log.time_unix_nano"] = tagged(int64(log.Timestamp()))
+			}
+			if log.ObservedTimestamp() != 0 {
+				meta["log.observed_time_unix_nano"] = tagged(int64(log.ObservedTimestamp()))
+			}
 			if id := log.TraceID(); !id.IsEmpty() {
 				meta["log.trace_id"] = tagged(id[:])
 			}

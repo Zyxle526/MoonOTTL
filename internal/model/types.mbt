@@ -3,6 +3,8 @@
 pub(all) enum Value {
   Object(Map[String, Value])
   List(Array[Value])
+  Timestamp(Int64)
+  Duration(Int64)
   Binary(Bytes)
   Identifier(Bytes)
   Empty

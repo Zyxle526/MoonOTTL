@@ -83,3 +83,9 @@ shared invalid count. Unknown names report `UnknownFunction`.
 
 `Decode` 已接入四种 Base64 变体及 UTF-8、ASCII 和 ISO-8859-1 的部分拼写。
 上游 textutils 还有其他字符集和别名，尚未完全覆盖。Base64 结果目前要求是有效 UTF-8。
+
+## 时间与时长
+
+`Timestamp` 和 `Duration` 用有符号 64 位纳秒表示。时间戳换算为整秒、
+毫秒或微秒时向下取整，时长换算为整数时向零截断。相差 1 ns 的负值
+会落在不同的整数区间。当前时间戳范围受 Int64 纳秒限制。

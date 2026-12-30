@@ -101,6 +101,12 @@ fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
     Read(Severity) => Some(Text(ctx.log.severity))
     Read(ScopeMap) => Some(Object(ctx.scope))
     Read(Scope(k)) => present(ctx.scope.get(k))
+    Read(Clock(k, typed)) => {
+      guard ctx.meta.get(k).unwrap_or(Integer(0L)) is Integer(n) else {
+        raise Fault
+      }
+      Some(if typed { Timestamp(n) } else { Integer(n) })
+    }
     Read(Id(k, view)) => {
       let b = match ctx.meta.get(k) {
         Some(Binary(b)) => b
@@ -296,6 +302,21 @@ fn edit(
         }
         Scope(k) => Ok((log, put(current.scope, k, v, Scope(k))))
         Resource(k) => Ok((log, put(current.resource, k, v, Resource(k))))
+        Clock(k, typed) => {
+          let n = match (typed, v) {
+            (true, Timestamp(x)) | (false, Integer(x)) => x
+            _ => return Ok((log, Unchanged))
+          }
+          if current.meta.get(k).unwrap_or(Integer(0L)) == Integer(n) {
+            return Ok((log, Unchanged))
+          }
+          if n == 0L {
+            current.meta.remove(k)
+          } else {
+            current.meta[k] = Integer(n)
+          }
+          Ok((log, Changed(Metadata(k))))
+        }
         Id(k, view) => {
           let b = match (v, view) {
             (Identifier(bytes), false) => bytes

@@ -19,3 +19,7 @@
 {"id":"encoding-error-0","rules":["set(log.span_id,0x0102030405060708)"],"stage":"editor","rule":1}
 {"id":"encoding-error-1","rules":["set(log.trace_id,TraceID(log.body))"],"stage":"editor","rule":1}
 {"id":"encoding-error-2","rules":["set(log.body,Decode(\"!\",\"base64\"))"],"stage":"editor","rule":1}
+{"id":"time-error-0","rules":["set(log.body,Duration(\"bad\"))"],"stage":"editor","rule":1}
+{"id":"time-error-1","rules":["set(log.body,Unix(1)+1)"],"stage":"editor","rule":1}
+{"id":"time-error-2","rules":["set(log.body,Duration(\"1s\")*2)"],"stage":"editor","rule":1}
+{"id":"duration-overflow","rules":["set(log.body,Duration(\"9223372036854775808ns\"))"],"stage":"editor","rule":1}

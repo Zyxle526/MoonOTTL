@@ -58,6 +58,7 @@ pub(all) enum Path {
   CacheMap
   ScopeMap
   Scope(String)
+  Clock(String, Bool)
   Id(String, Bool)
   Metadata(String)
   ResourceMap
