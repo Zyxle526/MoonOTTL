@@ -26,6 +26,7 @@ type record struct {
 	Attrs    fields `json:"attrs"`
 }
 type step struct {
+	Cache   fields `json:"cache"`
 	Matched bool   `json:"matched"`
 	Log     record `json:"log"`
 }
@@ -141,13 +142,18 @@ func main() {
 		log.SetSeverityText(f.Log.Severity)
 		fill(log.Attributes(), f.Log.Attrs)
 		fill(rl.Resource().Attributes(), f.Resource)
-		ctx := ottllog.NewTransformContext(rl, sl, log)
+		cache := pcommon.NewMap()
+		ctx := ottllog.NewTransformContext(rl, sl, log, ottllog.WithCache(&cache))
 		for i, s := range stmts {
 			_, matched, err := s.Execute(context.Background(), ctx)
 			if err != nil {
 				panic(fmt.Errorf("%s statement %d: %w", f.ID, i+1, err))
 			}
-			f.Steps = append(f.Steps, step{matched, snapshot(log)})
+			snapshotCache := fields{}
+			for k, v := range cache.AsRaw() {
+				snapshotCache[k] = tagged(v)
+			}
+			f.Steps = append(f.Steps, step{snapshotCache, matched, snapshot(log)})
 		}
 		b, err := json.Marshal(f)
 		must(err)

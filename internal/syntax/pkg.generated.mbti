@@ -54,6 +54,7 @@ pub(all) enum Path {
   Indexed(Path, Array[Operand])
   Body
   Severity
+  Cache(String)
   Attr(String)
   Resource(String)
 }

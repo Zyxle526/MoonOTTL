@@ -3,6 +3,7 @@ pub(all) enum Path {
   Indexed(Path, Array[Operand])
   Body
   Severity
+  Cache(String)
   Attr(String)
   Resource(String)
 }
@@ -81,7 +82,8 @@ fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
   if !resource && self.take("severity_text") {
     return Severity
   }
-  if self.current().raw != "attributes" {
+  let cache = !resource && self.take("cache")
+  if !cache && self.current().raw != "attributes" {
     raise reject(
       self.rule,
       self.current().span,
@@ -89,7 +91,9 @@ fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
       problem=Unsupported,
     )
   }
-  self.expect("attributes")
+  if !cache {
+    self.expect("attributes")
+  }
   self.expect("[")
   if self.current().quoted is None {
     raise reject(
@@ -101,7 +105,9 @@ fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
   }
   let key = self.quoted_text()
   self.expect("]")
-  if resource {
+  if cache {
+    Cache(key)
+  } else if resource {
     Resource(key)
   } else {
     Attr(key)

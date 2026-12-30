@@ -70,6 +70,7 @@ pub(all) enum ChangePath {
   Body
   Severity
   Attribute(String)
+  Cache(String)
 }
 
 ///|
@@ -102,6 +103,7 @@ pub(all) struct Diagnostic {
 
 ///|
 pub(all) struct RunReport {
+  cache : Map[String, Value]
   trace : Array[TraceStep]
   log : LogRecord
 }

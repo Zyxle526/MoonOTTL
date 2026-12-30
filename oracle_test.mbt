@@ -9,6 +9,7 @@ priv struct WireLog {
 ///|
 #derive(FromJson)
 priv struct Step {
+  cache : Map[String, String]
   log : WireLog
   matched : Bool
 }
@@ -103,18 +104,25 @@ test "replay official OTTL fixtures" {
     let plain = program.run(ctx).unwrap()
     assert_true(plain.log == traced.log && plain.trace.is_empty())
     assert_true(traced.trace.length() == f.steps.length())
+    let mut previous : Map[String, @MoonOTTL.Value] = Map([])
     let mut before = ctx.log
     let prefix = []
     for i, step in f.steps {
       prefix.push(f.rules[i])
       let result = @MoonOTTL.compile(prefix).unwrap().run(ctx).unwrap()
       assert_true(result.log == step.log.record(), msg=f.id)
-      assert_true(
-        traced.trace[i].status == expected(before, result.log, step.matched),
-        msg=f.id,
-      )
+      assert_true(result.cache == values(step.cache), msg=f.id)
+      let mut status = expected(before, result.log, step.matched)
+      for k, v in result.cache {
+        if previous.get(k) != Some(v) {
+          status = Changed(Cache(k))
+        }
+      }
+      assert_true(traced.trace[i].status == status, msg=f.id)
+      previous = result.cache
       before = result.log
     }
+    assert_true(previous == traced.cache && plain.cache == previous)
     assert_true(before == traced.log && ctx.log == f.log.record())
   }
 }

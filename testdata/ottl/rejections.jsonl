@@ -13,7 +13,6 @@
 {"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
 {"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
 {"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
-{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")"],"reason":"Unsupported"}
 {"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
 {"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
 {"id":"bad-name","rules":["set(log.body, foo=\"x\")"],"reason":"Invalid"}

@@ -102,3 +102,7 @@ test "nested body" {
   )
 }
 ```
+
+Each run starts with an empty `log.cache`. The successful report exposes
+the final cache for inspection. It can contain payload data. Use the trace
+alone when reporting rule status without values.

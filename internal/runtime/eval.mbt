@@ -4,9 +4,31 @@ priv suberror Fault {
 }
 
 ///|
+priv struct Working {
+  log : @model.LogRecord
+  resource : Map[String, @model.Value]
+  cache : Map[String, @model.Value]
+}
+
+///|
 pub fn evaluate(
   cond : @syntax.Condition,
   ctx : @model.LogContext,
+  rule : Int32,
+  span : @model.SourceSpan,
+) -> Result[Bool, @model.Diagnostic] {
+  check_condition(
+    cond,
+    { log: ctx.log, resource: ctx.resource, cache: Map([]), },
+    rule,
+    span,
+  )
+}
+
+///|
+fn check_condition(
+  cond : @syntax.Condition,
+  ctx : Working,
   rule : Int32,
   span : @model.SourceSpan,
 ) -> Result[Bool, @model.Diagnostic] {
@@ -24,10 +46,7 @@ pub fn evaluate(
 }
 
 ///|
-fn read(
-  op : @syntax.Operand,
-  ctx : @model.LogContext,
-) -> @model.Value? raise Fault {
+fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
   match op {
     Literal(v) => Some(v)
     Arithmetic(first, rest) => {
@@ -80,6 +99,7 @@ fn read(
       }
       v
     }
+    Read(Cache(key)) => present(ctx.cache.get(key))
     Read(Attr(key)) => present(ctx.log.attrs.get(key))
     Read(Resource(key)) => present(ctx.resource.get(key))
   }
@@ -88,10 +108,10 @@ fn read(
 ///|
 fn apply_edit(
   stmt : @syntax.Statement,
-  current : @model.LogContext,
+  current : Working,
 ) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] {
   let log = current.log
-  match evaluate(stmt.condition, current, stmt.rule, stmt.span) {
+  match check_condition(stmt.condition, current, stmt.rule, stmt.span) {
     Ok(false) => return Ok((log, Skipped))
     Err(d) => return Err(d)
     Ok(true) => ()
@@ -112,7 +132,7 @@ fn apply_edit(
 ///|
 fn edit(
   stmt : @syntax.Statement,
-  current : @model.LogContext,
+  current : Working,
 ) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] raise Fault {
   let log = current.log
   match stmt.action {
@@ -187,6 +207,13 @@ fn edit(
             ),
           )
         }
+        Cache(k) => {
+          if current.cache.get(k) == Some(v) {
+            return Ok((log, Unchanged))
+          }
+          current.cache[k] = v
+          Ok((log, Changed(Cache(k))))
+        }
         Attr(k) => {
           if log.attrs.get(k) == Some(v) {
             return Ok((log, Unchanged))
@@ -228,8 +255,9 @@ pub fn execute(
       })
   }
   let trace : Array[@model.TraceStep] = []
+  let cache = Map([])
   for stmt in statements {
-    match apply_edit(stmt, { ..ctx, log, }) {
+    match apply_edit(stmt, { resource: ctx.resource, log, cache, }) {
       Ok((next, status)) => {
         if trace_enabled {
           trace.push({ rule: stmt.rule, span: stmt.span, status, })
@@ -244,7 +272,7 @@ pub fn execute(
       }
     }
   }
-  Ok({ log, trace, })
+  Ok({ log, trace, cache, })
 }
 
 ///|

@@ -38,7 +38,7 @@ fn updated(
   indices : Array[@syntax.Operand],
   i : Int32,
   v : @model.Value,
-  ctx : @model.LogContext,
+  ctx : Working,
 ) -> @model.Value raise Fault {
   if i == indices.length() {
     return copy_value(v, i)

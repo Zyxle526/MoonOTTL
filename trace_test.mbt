@@ -72,3 +72,16 @@ test "rule and source capacity bounds" {
   assert_true(e.problem == Limit && e.rule == 2)
   assert_true(@MoonOTTL.compile([s], max_chars=s.char_length() - 1) is Err(_))
 }
+
+///|
+test "cache is scoped to one run even after a failed editor" {
+  let p = @MoonOTTL.compile([
+    "set(log.cache[\"v\"],log.body) where log.body != \"skip\"", "set(log.body,1/0) where log.body == \"fail\"",
+    "set(log.body,log.cache[\"v\"]) where log.cache[\"v\"] != nil",
+  ]).unwrap()
+  let first = p.run(@MoonOTTL.LogContext::new("first")).unwrap()
+  assert_true(first.cache.get("v") == Some(Text("first")))
+  assert_true(p.run(@MoonOTTL.LogContext::new("fail")) is Err(_))
+  let next = p.run(@MoonOTTL.LogContext::new("skip")).unwrap()
+  assert_true(next.cache.is_empty() && next.log.body == Text("skip"))
+}

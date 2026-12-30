@@ -88,3 +88,7 @@
 {"id":"len-text","rules":["set(log.body, Len(\"月\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"map-copy","rules":["set(log.body, {\"a\":1})","set(log.attributes[\"copy\"],log.body)","set(log.body[\"a\"],2)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"typed-empty","rules":["set(log.body,nil)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cache","rules":["set(log.cache[\"x\"], \"v\")","set(log.body, log.cache[\"x\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cache-total","rules":["set(log.cache[\"total\"], 2+3*4)","set(log.body,log.cache[\"total\"]) where log.cache[\"total\"] > 10"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cache-object","rules":["set(log.cache[\"m\"], {\"k\":\"x\"})","set(log.body,log.cache[\"m\"][\"k\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cache-rewrite","rules":["set(log.cache[\"v\"],true)","set(log.cache[\"v\"],true)","set(log.cache[\"v\"],false)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
