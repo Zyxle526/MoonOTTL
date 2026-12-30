@@ -6,6 +6,6 @@ license = "Apache-2.0"
 
 description = "Offline OTTL log rule evaluation and safe per-statement tracing"
 
-readme = "README.md"
+readme = "README.mbt.md"
 
 preferred_target = "wasm-gc"

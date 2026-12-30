@@ -1,0 +1,51 @@
+# MoonOTTL
+
+Preview OTTL log rules offline. Run these examples with `moon test README.mbt.md --deny-warn`.
+See [compatibility](docs/compatibility.md) for supported syntax and reference versions.
+
+## Remove a credential before exporting a record
+
+```mbt check
+///|
+test "clean" {
+  let p = @MoonOTTL.compile(["delete_key(log.attributes, \"token\")"]).unwrap()
+  let ctx = @MoonOTTL.LogContext::new("login", attrs={ "token": Text("demo") })
+  let result = p.run(ctx, trace=true).unwrap()
+  assert_true(result.log.attrs.is_empty())
+  assert_true(result.trace[0].status == Changed(Attribute("token")))
+  assert_true(ctx.log.attrs.contains("token"))
+}
+```
+
+## Reuse a rule and inspect the second pass
+
+```mbt check
+///|
+test "replay" {
+  let p = @MoonOTTL.compile([
+    "set(log.severity_text, \"WARN\") where log.body == \"slow\"",
+  ]).unwrap()
+  let ctx = @MoonOTTL.LogContext::new("slow")
+  let first = p.run(ctx).unwrap()
+  assert_eq(first.log.severity, "WARN")
+  let second = p.run({ ..ctx, log: first.log, }, trace=true).unwrap()
+  assert_true(second.trace[0].status == Unchanged)
+}
+```
+
+## Keep the input intact after a failed write
+
+The current scalar evaluator requires text for severity. Rule numbers start at one.
+
+```mbt check
+///|
+test "failure isolation" {
+  let ctx = @MoonOTTL.LogContext::new("login")
+  let p = @MoonOTTL.compile([
+    "set(log.attributes[\"attempt\"], 1)", "set(log.severity_text, log.attributes[\"attempt\"])",
+  ]).unwrap()
+  guard p.run(ctx, trace=true) is Err(d) else { fail("expected a type error") }
+  assert_true(d.rule == 2 && d.trace[1].status == Failed)
+  assert_true(ctx.log.attrs.is_empty())
+}
+```

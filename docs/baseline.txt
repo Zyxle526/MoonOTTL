@@ -1,0 +1,50 @@
+native
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  5.03 µs ±  23.94 ns     5.01 µs …   5.08 µs  in 10 ×  19932 runs
+run-1-trace-false      572.91 ns ±   1.65 ns   570.82 ns … 576.39 ns  in 10 × 100000 runs
+run-1-trace-true       646.75 ns ±   1.07 ns   645.47 ns … 648.60 ns  in 10 × 100000 runs
+run-10000-trace-false    5.66 ms ±   9.03 µs     5.64 ms …   5.67 ms  in 10 ×     18 runs
+run-10000-trace-true     6.44 ms ±  20.27 µs     6.42 ms …   6.48 ms  in 10 ×     16 runs
+Total tests: 1, passed: 1, failed: 0.
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  5.42 µs ±  47.83 ns     5.35 µs …   5.48 µs  in 10 ×  18357 runs
+run-1-trace-false      582.88 ns ±  23.82 ns   562.43 ns … 614.00 ns  in 10 × 100000 runs
+run-1-trace-true       642.55 ns ±   1.10 ns   640.96 ns … 644.05 ns  in 10 × 100000 runs
+run-10000-trace-false    5.59 ms ±  10.94 µs     5.58 ms …   5.61 ms  in 10 ×     18 runs
+run-10000-trace-true     6.41 ms ±  37.98 µs     6.38 ms …   6.51 ms  in 10 ×     16 runs
+Total tests: 1, passed: 1, failed: 0.
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  5.00 µs ±  31.73 ns     4.97 µs …   5.05 µs  in 10 ×  18429 runs
+run-1-trace-false      561.20 ns ±   1.58 ns   559.83 ns … 565.38 ns  in 10 × 100000 runs
+run-1-trace-true       640.78 ns ±   4.03 ns   638.50 ns … 652.13 ns  in 10 × 100000 runs
+run-10000-trace-false    5.57 ms ±   5.85 µs     5.56 ms …   5.58 ms  in 10 ×     18 runs
+run-10000-trace-true     6.38 ms ±  34.15 µs     6.35 ms …   6.45 ms  in 10 ×     16 runs
+Total tests: 1, passed: 1, failed: 0.
+wasm-gc
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  1.48 µs ±  24.73 ns     1.45 µs …   1.52 µs  in 10 ×  64265 runs
+run-1-trace-false      108.37 ns ±   2.04 ns   105.94 ns … 112.11 ns  in 10 × 100000 runs
+run-1-trace-true       125.22 ns ±   2.30 ns   122.08 ns … 130.80 ns  in 10 × 100000 runs
+run-10000-trace-false    1.03 ms ±   4.88 µs     1.02 ms …   1.03 ms  in 10 ×     98 runs
+run-10000-trace-true     1.12 ms ±  20.35 µs     1.11 ms …   1.16 ms  in 10 ×     86 runs
+Total tests: 1, passed: 1, failed: 0.
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  1.42 µs ±  68.38 ns     1.35 µs …   1.51 µs  in 10 ×  66673 runs
+run-1-trace-false       98.26 ns ±   0.26 ns    97.98 ns …  98.78 ns  in 10 × 100000 runs
+run-1-trace-true       114.74 ns ±   1.41 ns   113.61 ns … 117.65 ns  in 10 × 100000 runs
+run-10000-trace-false  934.40 µs ±   6.38 µs   927.48 µs … 944.70 µs  in 10 ×    107 runs
+run-10000-trace-true     1.09 ms ±   2.14 µs     1.09 ms …   1.09 ms  in 10 ×     92 runs
+Total tests: 1, passed: 1, failed: 0.
+[Zyxle526/MoonOTTL] bench preview_bench_test.mbt:2 ("preview") ok
+name                  time (mean ± σ)         range (min … max)
+compile                  1.44 µs ±  64.97 ns     1.35 µs …   1.50 µs  in 10 ×  71780 runs
+run-1-trace-false       98.89 ns ±   0.19 ns    98.61 ns …  99.26 ns  in 10 × 100000 runs
+run-1-trace-true       112.16 ns ±   0.28 ns   111.87 ns … 112.61 ns  in 10 × 100000 runs
+run-10000-trace-false  938.18 µs ±   6.56 µs   931.10 µs … 952.10 µs  in 10 ×    106 runs
+run-10000-trace-true     1.07 ms ±   3.03 µs     1.07 ms …   1.08 ms  in 10 ×     93 runs
+Total tests: 1, passed: 1, failed: 0.
