@@ -116,3 +116,9 @@
 {"id":"append-self","rules":["set(log.body,[1,2])","append(log.body,log.body[0])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"index-empty","rules":["set(log.body,[1])","delete_index(log.body,0,0)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"computed-key","rules":["set(log.attributes[Concat([\"a\",\"b\"],\".\")],1)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")","set(log.body,resource.attributes[\"x\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"scope-alias","rules":["set(instrumentation_scope.name,\"sdk\")","set(scope.version,\"1.0\")","set(log.body,scope.name) where instrumentation_scope.version == \"1.0\""],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"scope-attrs","rules":["set(scope.attributes[\"key\"],\"east\")","set(resource.attributes[\"region\"],instrumentation_scope.attributes[\"key\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"scope-count","rules":["set(scope.dropped_attributes_count,7)","set(resource.dropped_attributes_count,3)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"schema","rules":["set(scope.schema_url,\"local\")","set(resource.schema_url,\"v2\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"resource-nested","rules":["set(resource.attributes[\"obj\"][\"x\"],1)","set(log.body, resource.attributes[\"obj\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

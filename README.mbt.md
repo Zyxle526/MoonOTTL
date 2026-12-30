@@ -120,3 +120,21 @@ test "checkout preview" {
   assert_true(result.log.body == Text("checkout-slow"))
 }
 ```
+
+## Enrich an isolated resource
+
+```mbt check
+///|
+test "scope to resource" {
+  let ctx = @MoonOTTL.LogContext::new("order")
+  let p = @MoonOTTL.compile([
+    "set(scope.name, \"billing\")", "set(resource.attributes[\"service.name\"], instrumentation_scope.name)",
+  ]).unwrap()
+  let result = p.run(ctx).unwrap()
+  assert_true(result.resource.get("service.name") == Some(Text("billing")))
+  assert_true(ctx.resource.is_empty())
+}
+```
+
+`scope` holds scope attributes. `meta` holds qualified fields such as
+`scope.name`, `scope.version` and `resource.schema_url`.

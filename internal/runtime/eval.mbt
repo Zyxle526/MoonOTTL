@@ -5,6 +5,8 @@ priv suberror Fault {
 
 ///|
 priv struct Working {
+  scope : Map[String, @model.Value]
+  meta : Map[String, @model.Value]
   log : @model.LogRecord
   resource : Map[String, @model.Value]
   cache : Map[String, @model.Value]
@@ -19,7 +21,13 @@ pub fn evaluate(
 ) -> Result[Bool, @model.Diagnostic] {
   check_condition(
     cond,
-    { log: ctx.log, resource: ctx.resource, cache: Map([]), },
+    {
+      log: ctx.log,
+      scope: ctx.scope,
+      meta: ctx.meta,
+      resource: ctx.resource,
+      cache: Map([]),
+    },
     rule,
     span,
   )
@@ -91,6 +99,14 @@ fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
     }
     Missing => None
     Read(Severity) => Some(Text(ctx.log.severity))
+    Read(ScopeMap) => Some(Object(ctx.scope))
+    Read(Scope(k)) => present(ctx.scope.get(k))
+    Read(Metadata(k)) =>
+      Some(
+        ctx.meta
+        .get(k)
+        .unwrap_or(if k.has_suffix("count") { Integer(0L) } else { Text("") }),
+      )
     Read(AttrMap) => Some(Object(ctx.log.attrs))
     Read(CacheMap) => Some(Object(ctx.cache))
     Read(ResourceMap) => Some(Object(ctx.resource))
@@ -206,7 +222,8 @@ fn edit(
         _ => (resolved, copy_value(raw, 0))
       }
       match path {
-        AttrMap | CacheMap | ResourceMap | Indexed(_, _) => raise Fault
+        ScopeMap | AttrMap | CacheMap | ResourceMap | Indexed(_, _) =>
+          raise Fault
         Body =>
           Ok(
             (
@@ -258,15 +275,26 @@ fn edit(
           log.attrs[k] = v
           Ok((log, Changed(Attribute(k))))
         }
-        Resource(_) =>
-          Err({
-            phase: Execute,
-            problem: ReadOnly,
-            rule: stmt.rule,
-            span,
-            message: "resource is read-only",
-            trace: [],
-          })
+        Scope(k) => Ok((log, put(current.scope, k, v, Scope(k))))
+        Resource(k) => Ok((log, put(current.resource, k, v, Resource(k))))
+        Metadata(k) => {
+          let value : @model.Value = if k.has_suffix("count") {
+            guard v is Integer(n) else { return Ok((log, Unchanged)) }
+            Integer(n & 4294967295L)
+          } else {
+            guard v is Text(_) else { return Ok((log, Unchanged)) }
+            v
+          }
+          if read(Read(path), current) == Some(value) {
+            return Ok((log, Unchanged))
+          }
+          if value == Integer(0L) || value == Text("") {
+            current.meta.remove(k)
+          } else {
+            current.meta[k] = value
+          }
+          Ok((log, Changed(Metadata(k))))
+        }
       }
     }
   }
@@ -280,7 +308,12 @@ pub fn execute(
   ctx : @model.LogContext,
   trace_enabled : Bool,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
-  let mut log = isolate(ctx) catch {
+  let (original, resource, scope, meta) = (
+    isolate(ctx),
+    isolated_map(ctx.resource),
+    isolated_map(ctx.scope),
+    isolated_map(ctx.meta),
+  ) catch {
     Fault =>
       return Err({
         rule: 1,
@@ -291,10 +324,11 @@ pub fn execute(
         trace: [],
       })
   }
+  let mut log = original
   let trace : Array[@model.TraceStep] = []
   let cache = Map([])
   for stmt in statements {
-    match apply_edit(stmt, { resource: ctx.resource, log, cache, }) {
+    match apply_edit(stmt, { resource, scope, meta, log, cache, }) {
       Ok((next, status)) => {
         if trace_enabled {
           trace.push({ rule: stmt.rule, span: stmt.span, status, })
@@ -309,7 +343,7 @@ pub fn execute(
       }
     }
   }
-  Ok({ log, trace, cache, })
+  Ok({ log, trace, cache, resource, scope, meta, })
 }
 
 ///|
@@ -364,4 +398,18 @@ fn parse_base(s : String, base : Int32) -> Int64 raise Fault {
   @string.parse_int64(if neg { "-" + digits } else { digits }, radix~) catch {
     _ => raise Fault
   }
+}
+
+///|
+fn put(
+  m : Map[String, @model.Value],
+  k : String,
+  v : @model.Value,
+  path : @model.ChangePath,
+) -> @model.Status {
+  if m.get(k) == Some(v) {
+    return Unchanged
+  }
+  m[k] = v
+  Changed(path)
 }

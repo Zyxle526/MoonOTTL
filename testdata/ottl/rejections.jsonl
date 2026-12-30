@@ -10,7 +10,6 @@
 {"id":"path","rules":["set(log.unknown, \"bad\")"],"reason":"Invalid"}
 {"id":"too-big","rules":["set(log.attributes[\"n\"], 9223372036854775808)"],"reason":"Invalid"}
 {"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
-{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
 {"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
 {"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
 {"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
@@ -38,3 +37,6 @@
 {"id":"dynamic-map-literal","rules":["set(log.body,{log.body:1})"],"reason":"Invalid"}
 {"id":"append-no-args","rules":["append(log.body)"],"reason":"Invalid"}
 {"id":"bare-math-index","rules":["set(log.body[1+1],9)"],"reason":"Invalid"}
+{"id":"bare-resource","rules":["set(resource,\"v\")"],"reason":"Invalid"}
+{"id":"bad-resource","rules":["set(log.resource.attributes[\"k\"],\"x\")"],"reason":"Invalid"}
+{"id":"bad-scope","rules":["set(scope.unknown,1)"],"reason":"Invalid"}

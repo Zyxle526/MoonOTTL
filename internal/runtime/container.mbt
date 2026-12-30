@@ -74,12 +74,16 @@ fn resolve_target(
   ctx : Working,
 ) -> @syntax.Path raise Fault {
   guard target is Indexed(root, indices) else { return target }
-  guard root is AttrMap || root is CacheMap || root is ResourceMap else {
+  guard root is AttrMap ||
+    root is CacheMap ||
+    root is ScopeMap ||
+    root is ResourceMap else {
     return target
   }
   guard read(indices[0], ctx) is Some(Text(key)) else { raise Fault }
   let field : @syntax.Path = match root {
     AttrMap => Attr(key)
+    ScopeMap => Scope(key)
     CacheMap => Cache(key)
     _ => Resource(key)
   }
@@ -88,4 +92,12 @@ fn resolve_target(
   } else {
     Indexed(field, indices[1:].to_owned())
   }
+}
+
+///|
+fn isolated_map(
+  m : Map[String, @model.Value],
+) -> Map[String, @model.Value] raise Fault {
+  guard copy_value(Object(m), 0) is Object(copy) else { raise Fault }
+  copy
 }

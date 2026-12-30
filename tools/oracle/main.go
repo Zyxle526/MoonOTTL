@@ -26,9 +26,12 @@ type record struct {
 	Attrs    fields `json:"attrs"`
 }
 type step struct {
-	Cache   fields `json:"cache"`
-	Matched bool   `json:"matched"`
-	Log     record `json:"log"`
+	Resource fields `json:"resource"`
+	Scope    fields `json:"scope"`
+	Meta     fields `json:"meta"`
+	Cache    fields `json:"cache"`
+	Matched  bool   `json:"matched"`
+	Log      record `json:"log"`
 }
 type fixture struct {
 	ID       string   `json:"id"`
@@ -100,6 +103,13 @@ func tagged(v any) string {
 		panic(fmt.Sprintf("unsupported type %T", v))
 	}
 }
+func taggedMap(m pcommon.Map) fields {
+	out := fields{}
+	for k, v := range m.AsRaw() {
+		out[k] = tagged(v)
+	}
+	return out
+}
 func snapshot(l plog.LogRecord) record {
 	out := fields{}
 	for k, v := range l.Attributes().AsRaw() {
@@ -149,11 +159,18 @@ func main() {
 			if err != nil {
 				panic(fmt.Errorf("%s statement %d: %w", f.ID, i+1, err))
 			}
-			snapshotCache := fields{}
-			for k, v := range cache.AsRaw() {
-				snapshotCache[k] = tagged(v)
+			meta := fields{}
+			for k, v := range map[string]string{"scope.name": sl.Scope().Name(), "scope.version": sl.Scope().Version(), "scope.schema_url": sl.SchemaUrl(), "resource.schema_url": rl.SchemaUrl()} {
+				if v != "" {
+					meta[k] = tagged(v)
+				}
 			}
-			f.Steps = append(f.Steps, step{snapshotCache, matched, snapshot(log)})
+			for k, v := range map[string]uint32{"scope.dropped_attributes_count": sl.Scope().DroppedAttributesCount(), "resource.dropped_attributes_count": rl.Resource().DroppedAttributesCount()} {
+				if v != 0 {
+					meta[k] = tagged(int64(v))
+				}
+			}
+			f.Steps = append(f.Steps, step{taggedMap(rl.Resource().Attributes()), taggedMap(sl.Scope().Attributes()), meta, taggedMap(cache), matched, snapshot(log)})
 		}
 		b, err := json.Marshal(f)
 		must(err)

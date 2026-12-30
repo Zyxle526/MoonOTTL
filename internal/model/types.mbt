@@ -20,6 +20,8 @@ pub(all) struct LogRecord {
 
 ///|
 pub(all) struct LogContext {
+  scope : Map[String, Value]
+  meta : Map[String, Value]
   log : LogRecord
   resource : Map[String, Value]
 }
@@ -29,9 +31,11 @@ pub fn LogContext::new(
   body : String,
   severity~ : String = "",
   attrs~ : Map[String, Value] = Map([]),
+  scope~ : Map[String, Value] = Map([]),
+  meta~ : Map[String, Value] = Map([]),
   resource~ : Map[String, Value] = Map([]),
 ) -> LogContext {
-  { log: { body: Text(body), severity, attrs, }, resource, }
+  { log: { body: Text(body), severity, attrs, }, scope, meta, resource, }
 }
 
 ///|
@@ -71,6 +75,9 @@ pub(all) enum ChangePath {
   Severity
   Attributes(Array[String])
   Attribute(String)
+  Resource(String)
+  Scope(String)
+  Metadata(String)
   Cache(String)
 }
 
@@ -104,6 +111,9 @@ pub(all) struct Diagnostic {
 
 ///|
 pub(all) struct RunReport {
+  resource : Map[String, Value]
+  scope : Map[String, Value]
+  meta : Map[String, Value]
   cache : Map[String, Value]
   trace : Array[TraceStep]
   log : LogRecord

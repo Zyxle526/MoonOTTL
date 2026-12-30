@@ -52,11 +52,11 @@ println(report.log.body)
 
 | 能力 | 当前边界 | 对应验证 |
 |---|---|---|
-| `set` | 可写 `log.body`、`log.severity_text` 和 `log.attributes["key"]`。前两者仅字符串 | body、read-level、copy、bool、limit、min-input |
-| 读取 | 上述路径及只读 `resource.attributes["key"]`。键名内的点保留原义 | dotted、copy、demo-missing |
-| `delete_key` | 仅 `log.attributes` 和静态字符串键。删除缺失键无副作用 | double-drop、drop-then-check |
-| 标量 | 双引号字符串采用 JSON 转义子集、布尔值、有符号 64 位十进制整数。`nil` 用于条件。缺失来源赋值报错 | utf、literal、no-coercion、trace_test.mbt |
-| 比较 | `== != < <= > >=`。不做字符串和数字互转，跨类型仅 `!=` 成立。缺失与空串有别 | where-1 至 where-13 |
+| `set` | 可写 `log.body`、`log.severity_text` 和 `log.attributes["key"]`。正文支持结构化值，严重级别文本使用字符串 | body、read-level、copy、bool、limit、min-input |
+| 读取 | 上述路径及可读写的 `resource.attributes["key"]`。键名内的点保留原义 | dotted、copy、demo-missing |
+| `delete_key` | 仅 `log.attributes` 和字符串键表达式。删除缺失键无副作用 | double-drop、drop-then-check |
+| 标量 | 双引号字符串采用 JSON 转义子集、布尔值、有符号 64 位整数和浮点数。属性写入 `nil` 保留键 | utf、literal、no-coercion、trace_test.mbt |
+| 比较 | `== != < <= > >=`。不做字符串和数字互转，整数与浮点数可以混合比较。缺失与空串有别 | where-1 至 where-13 |
 | 逻辑 | `where`、`IsString` 条件、括号，优先级 `not > and > or`，短路求值 | logic-1 至 logic-9、logic_wbtest.mbt |
 | 顺序和追踪 | 每个输入字符串一条规则，后续读取前面写入的值。可区分跳过、无变化、修改、失败 | sequence_test.mbt、oracle_test.mbt、trace_test.mbt |
 
@@ -64,14 +64,14 @@ println(report.log.body)
 
 追踪默认关闭。开启后只记录规则号、源码范围和状态，发生修改时带目标路径。路径包含静态属性键名，键名也应避免敏感内容。追踪不包含正文、字段值或完整规则。输出记录仍可能包含业务数据，请根据自身策略处理。
 
-当前不执行 Trace/Metric 规则、Collector YAML、动态键、嵌套容器、算术、正则、任意脚本或网络传输。资源字段只读。函数位置和参数仅支持表中列出的形式。
+还支持四则运算、嵌套容器、动态下标、`log.cache`、作用域及资源属性。所有写入仅作用于本次运行的副本。见[可执行示例](README.mbt.md)。当前不执行 Trace/Metric 规则、Collector YAML、正则、任意脚本或网络传输。
 
 ## 官方差分回归
 
-普通 `moon test` 从 [离线快照](oracle_data_test.mbt) 回放，测试函数数与夹具数分别统计。输入为合成数据。每个属性以 `s:`、`i:` 或 `b:` 标识字符串、十进制整数、布尔值，避免大整数精度丢失。
+普通 `moon test` 从 [离线快照](oracle_data_test.mbt) 回放，测试函数数与夹具数分别统计。输入为合成数据。快照用类型前缀区分字符串、整数、浮点数、布尔、空值、列表和映射。
 
-- [50 个正例](testdata/ottl/cases.jsonl) 包含 16 个多语句案例。对每条前缀核对完整日志，再独立根据相邻官方快照和命中状态判断修改路径，核对整组执行、输入隔离及追踪开关。
-- [21 个负例](testdata/ottl/rejections.jsonl) 分为上游也拒绝的 13 个语法或取值错误，以及上游可解析、本库明确拒绝的 8 个超范围输入。负例只核对解析阶段和首个失败序号。运行期的类型、缺失来源及脱敏策略由独立单测验证。
+- [成功用例](testdata/ottl/cases.jsonl) 逐条回放，核对正文、日志属性、缓存、资源、作用域、命中及变更路径。
+- [解析负例](testdata/ottl/rejections.jsonl) 区分共同拒绝与暂未支持的语法。[独立条件和首错样例](testdata/ottl/boundaries.jsonl) 核对求值结果、阶段及首个失败序号。
 
 [Go 适配器](tools/oracle/main.go) 调用官方 `ottllog.NewParser` 与 `Statement.Execute`，仅用于生成和校验夹具。需要 Go 1.26.x，首次获取模块依赖时需要联网。进入仓库根目录后执行以下命令。
 

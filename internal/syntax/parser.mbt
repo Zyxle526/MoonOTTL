@@ -2,6 +2,9 @@
 pub(all) enum Path {
   AttrMap
   CacheMap
+  ScopeMap
+  Scope(String)
+  Metadata(String)
   ResourceMap
   Indexed(Path, Array[Operand])
   Body
@@ -72,41 +75,38 @@ fn Parser::take(self : Parser, s : String) -> Bool {
 }
 
 ///|
-fn Parser::root_path(self : Parser, writable : Bool) -> Path raise Invalid {
-  let point = self.current().span
+fn Parser::root_path(self : Parser, _writable : Bool) -> Path raise Invalid {
   let resource = self.take("resource")
-  if resource && writable {
-    raise reject(self.rule, point, "resource is read-only", problem=ReadOnly)
-  }
-  if !resource {
+  let scope = self.take("scope") || self.take("instrumentation_scope")
+  if !scope && !resource {
     self.expect("log")
   }
   self.expect(".")
-  if !resource && self.take("body") {
-    return Body
-  }
-  if !resource && self.take("severity_text") {
-    return Severity
-  }
-  let cache = !resource && self.take("cache")
-  if !cache && self.current().raw != "attributes" {
-    raise reject(
-      self.rule,
-      self.current().span,
-      "unsupported path",
-      problem=Unsupported,
-    )
-  }
-  if !cache {
-    self.expect("attributes")
-  }
-  if cache {
-    CacheMap
-  } else if resource {
-    ResourceMap
+  let tok = self.current()
+  if scope || resource {
+    if self.take("attributes") {
+      return if scope { ScopeMap } else { ResourceMap }
+    }
+    if self.take("schema_url") ||
+      self.take("dropped_attributes_count") ||
+      (scope && (self.take("name") || self.take("version"))) {
+      return Metadata((if scope { "scope." } else { "resource." }) + tok.raw)
+    }
   } else {
-    AttrMap
+    if self.take("body") {
+      return Body
+    }
+    if self.take("severity_text") {
+      return Severity
+    }
+    if self.take("cache") {
+      return CacheMap
+    }
+    if self.take("attributes") {
+      return AttrMap
+    }
   }
+  raise reject(self.rule, tok.span, "unsupported path", problem=Unsupported)
 }
 
 ///|
@@ -218,7 +218,10 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
   if self.take("false") {
     return Literal(Flag(false))
   }
-  if tok.raw == "log" || tok.raw == "resource" {
+  if tok.raw == "log" ||
+    tok.raw == "resource" ||
+    tok.raw == "scope" ||
+    tok.raw == "instrumentation_scope" {
     return Read(self.path(false))
   }
   if self.tokens.get(self.pos + 1) is Some(t) && t.raw == "(" {

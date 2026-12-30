@@ -16,6 +16,9 @@ pub(all) enum ChangePath {
   Severity
   Attributes(Array[String])
   Attribute(String)
+  Resource(String)
+  Scope(String)
+  Metadata(String)
   Cache(String)
 }
 
@@ -30,10 +33,12 @@ pub(all) struct Diagnostic {
 }
 
 pub(all) struct LogContext {
+  scope : Map[String, Value]
+  meta : Map[String, Value]
   log : LogRecord
   resource : Map[String, Value]
 }
-pub fn LogContext::new(String, severity? : String, attrs? : Map[String, Value], resource? : Map[String, Value]) -> Self
+pub fn LogContext::new(String, severity? : String, attrs? : Map[String, Value], scope? : Map[String, Value], meta? : Map[String, Value], resource? : Map[String, Value]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct LogRecord {
@@ -62,6 +67,9 @@ pub(all) enum Problem {
 }
 
 pub(all) struct RunReport {
+  resource : Map[String, Value]
+  scope : Map[String, Value]
+  meta : Map[String, Value]
   cache : Map[String, Value]
   trace : Array[TraceStep]
   log : LogRecord

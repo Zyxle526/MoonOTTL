@@ -9,6 +9,9 @@ priv struct WireLog {
 ///|
 #derive(FromJson)
 priv struct Step {
+  resource : Map[String, String]
+  scope : Map[String, String]
+  meta : Map[String, String]
   cache : Map[String, String]
   log : WireLog
   matched : Bool
@@ -104,6 +107,8 @@ test "replay official OTTL fixtures" {
     let f : Case = @json.from_json(@json.parse(line))
     let ctx : @MoonOTTL.LogContext = {
       log: f.log.record(),
+      scope: Map([]),
+      meta: Map([]),
       resource: values(f.resource),
     }
     assert_true(f.rules.length() == f.steps.length())
@@ -113,6 +118,9 @@ test "replay official OTTL fixtures" {
     assert_true(plain.log == traced.log && plain.trace.is_empty())
     assert_true(traced.trace.length() == f.steps.length())
     let mut previous : Map[String, @MoonOTTL.Value] = Map([])
+    let mut res = ctx.resource
+    let mut scope = ctx.scope
+    let mut meta = ctx.meta
     let mut before = ctx.log
     let prefix = []
     for i, step in f.steps {
@@ -126,20 +134,55 @@ test "replay official OTTL fixtures" {
           status = Changed(Cache(k))
         }
       }
+      assert_true(
+        result.resource == values(step.resource) &&
+        result.scope == values(step.scope) &&
+        result.meta == values(step.meta),
+        msg=f.id,
+      )
+      for k, v in result.resource {
+        if res.get(k) != Some(v) {
+          status = Changed(Resource(k))
+        }
+      }
+      for k, v in result.scope {
+        if scope.get(k) != Some(v) {
+          status = Changed(Scope(k))
+        }
+      }
+      for k, v in result.meta {
+        if meta.get(k) != Some(v) {
+          status = Changed(Metadata(k))
+        }
+      }
+      res = result.resource
+      scope = result.scope
+      meta = result.meta
       assert_true(traced.trace[i].status == status, msg=f.id)
       previous = result.cache
       before = result.log
     }
+    assert_true(
+      ctx.resource == values(f.resource) &&
+      res == traced.resource &&
+      scope == traced.scope &&
+      meta == traced.meta,
+    )
     assert_true(previous == traced.cache && plain.cache == previous)
     assert_true(before == traced.log && ctx.log == f.log.record())
   }
 }
 
 ///|
-test "resource fields are read-only" {
+test "resource writes remain private after success and failure" {
+  let ctx = @MoonOTTL.LogContext::new("x", resource={ "x": Integer(2L) })
+  let rule = "set(resource.attributes[\"x\"],42)"
+  let p = @MoonOTTL.compile([rule]).unwrap()
+  assert_true(p.run(ctx).unwrap().resource.get("x") == Some(Integer(42L)))
   assert_true(
-    @MoonOTTL.compile(["set(resource.attributes[\"x\"], 42)"]) is Err(_),
+    @MoonOTTL.compile([rule, "set(log.body,1/0)"]).unwrap().run(ctx) is Err(_),
   )
+  assert_true(ctx.resource.get("x") == Some(Integer(2L)))
 }
 
 ///|
