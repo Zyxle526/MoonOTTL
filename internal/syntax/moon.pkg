@@ -1,4 +1,5 @@
 import {
+  "jiujitong/moonbit-regexp" @re,
   "walkzzz/chrono_tz-mbt/tz",
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/encoding/utf8",

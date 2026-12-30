@@ -201,6 +201,17 @@ let oracle_cases : String =
   #|{"id":"case-5","rules":["set(log.body,ConvertCase(\"ABC\",\"lower\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"case-6","rules":["set(log.body,ToKeyValueString({\"z\":\"a b\",\"a\":\"x=y\"},sort_output=true))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a=\"x=y\" z=\"a b\"","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"case-7","rules":["set(log.body,ToKeyValueString({\"key\":\"x,y\"},\":\",\",\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:key:\"x,y\"","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"regex-capture","rules":["set(log.body,\"id=123\")","replace_pattern(log.body,\"id=([0-9]+)\",\"number:$1\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:id=123","severity":"","attrs":{"token":"s:abc"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:number:123","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"regex-wildcard","rules":["replace_match(log.body,\"to*\",\"hit\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"is-match","rules":["set(log.body,\"ok\") where IsMatch(log.body,\"^to\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:ok","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"extract-patterns","rules":["set(log.body,ExtractPatterns(log.body,\"(?P\u003cname\u003eto)ken\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"name\":\"s:to\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"no-captures","rules":["set(log.body,ExtractPatterns(log.body,\"(?P\u003cname\u003eabc)\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"empty-pattern","rules":["replace_pattern(log.body,\"\",\"-\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:-t-o-k-e-n-","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"regex-function","rules":["replace_pattern(log.body,\"(to)\",\"$1\",ToUpperCase,\"[%s]\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:[TO]ken","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"replace-named","rules":["replace_pattern(log.body,\"(?P\u003cstart\u003eto)\",\"${start}$\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:to$ken","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"replace-escaped","rules":["set(log.body,\"a.b\")","replace_pattern(log.body,\"\\\\.\",\"_\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a.b","severity":"","attrs":{"token":"s:abc"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a_b","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"match-missing","rules":["set(log.body,\"x\") where IsMatch(log.attributes[\"missing\"],\"x\")"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":false,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -216,7 +227,6 @@ let rejection_cases : String =
   #|{"id":"path","rules":["set(log.unknown, \"bad\")"],"reason":"Invalid"}
   #|{"id":"too-big","rules":["set(log.attributes[\"n\"], 9223372036854775808)"],"reason":"Invalid"}
   #|{"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
-  #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
   #|{"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
   #|{"id":"bad-name","rules":["set(log.body, foo=\"x\")"],"reason":"Invalid"}
@@ -255,6 +265,8 @@ let rejection_cases : String =
   #|{"id":"bad-zone","rules":["set(log.body,Time(\"2024\",\"%Y\",\"Invalid/Location\"))"],"reason":"Invalid"}
   #|{"id":"invalid-case","rules":["set(log.body, ConvertCase(\"a\",\"bad\"))"],"reason":"Invalid"}
   #|{"id":"equal-delimiters","rules":["set(log.body,ToKeyValueString(log.attributes,\",\",\",\"))"],"reason":"Invalid"}
+  #|{"id":"invalid-regex","rules":["replace_pattern(log.body,\"[\",\"bad\")"],"reason":"Invalid"}
+  #|{"id":"invalid-match","rules":["set(log.body,IsMatch(log.body,\"(\"))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -286,3 +298,4 @@ let boundary_cases : String =
   #|{"id":"substring-error-0","rules":["set(log.body,Substring(\"abc\",0,0))"],"stage":"editor","rule":1}
   #|{"id":"substring-error-1","rules":["set(log.body,Substring(\"abc\",2,2))"],"stage":"editor","rule":1}
   #|{"id":"substring-error-2","rules":["set(log.body,Substring(\"abc\",-1,1))"],"stage":"editor","rule":1}
+  #|{"id":"missing-group","rules":["set(log.body,ExtractPatterns(log.body,\"abc\"))"],"stage":"editor","rule":1}

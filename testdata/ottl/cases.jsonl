@@ -197,3 +197,14 @@
 {"id":"case-5","rules":["set(log.body,ConvertCase(\"ABC\",\"lower\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"case-6","rules":["set(log.body,ToKeyValueString({\"z\":\"a b\",\"a\":\"x=y\"},sort_output=true))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"case-7","rules":["set(log.body,ToKeyValueString({\"key\":\"x,y\"},\":\",\",\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"regex-capture","rules":["set(log.body,\"id=123\")","replace_pattern(log.body,\"id=([0-9]+)\",\"number:$1\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"regex-wildcard","rules":["replace_match(log.body,\"to*\",\"hit\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"is-match","rules":["set(log.body,\"ok\") where IsMatch(log.body,\"^to\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"extract-patterns","rules":["set(log.body,ExtractPatterns(log.body,\"(?P<name>to)ken\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"no-captures","rules":["set(log.body,ExtractPatterns(log.body,\"(?P<name>abc)\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"empty-pattern","rules":["replace_pattern(log.body,\"\",\"-\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"regex-function","rules":["replace_pattern(log.body,\"(to)\",\"$1\",ToUpperCase,\"[%s]\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"replace-named","rules":["replace_pattern(log.body,\"(?P<start>to)\",\"${start}$\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"replace-escaped","rules":["set(log.body,\"a.b\")","replace_pattern(log.body,\"\\\\.\",\"_\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"match-missing","rules":["set(log.body,\"x\") where IsMatch(log.attributes[\"missing\"],\"x\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

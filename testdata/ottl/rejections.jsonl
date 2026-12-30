@@ -10,7 +10,6 @@
 {"id":"path","rules":["set(log.unknown, \"bad\")"],"reason":"Invalid"}
 {"id":"too-big","rules":["set(log.attributes[\"n\"], 9223372036854775808)"],"reason":"Invalid"}
 {"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
-{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
 {"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
 {"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
 {"id":"bad-name","rules":["set(log.body, foo=\"x\")"],"reason":"Invalid"}
@@ -49,3 +48,5 @@
 {"id":"bad-zone","rules":["set(log.body,Time(\"2024\",\"%Y\",\"Invalid/Location\"))"],"reason":"Invalid"}
 {"id":"invalid-case","rules":["set(log.body, ConvertCase(\"a\",\"bad\"))"],"reason":"Invalid"}
 {"id":"equal-delimiters","rules":["set(log.body,ToKeyValueString(log.attributes,\",\",\",\"))"],"reason":"Invalid"}
+{"id":"invalid-regex","rules":["replace_pattern(log.body,\"[\",\"bad\")"],"reason":"Invalid"}
+{"id":"invalid-match","rules":["set(log.body,IsMatch(log.body,\"(\"))"],"reason":"Invalid"}

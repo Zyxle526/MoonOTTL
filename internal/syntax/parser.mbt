@@ -241,6 +241,12 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "IsMatch" | "ExtractPatterns" => {
+      self.pos += 1
+      let args = self.arguments(["target", "pattern"])
+      self.pattern(args[1], false)
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")
@@ -729,6 +735,35 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
       raise reject(rule, span, "missing value", problem=Signature)
     }
     Assign(path, Call(name, args), span)
+  } else if p.take("replace_pattern") || p.take("replace_match") {
+    let name = p.tokens[p.pos - 1].raw
+    let glob = name == "replace_match"
+    let mut target : Path = Body
+    let args : Array[Operand] = Array::make(5, Missing)
+    p.slots(
+      [
+        "target",
+        if glob {
+          "pattern"
+        } else {
+          "regex_pattern"
+        },
+        "replacement",
+        "function",
+        "replacement_format",
+      ],
+      i => {
+        if i == 0 {
+          target = p.path(true)
+          args[0] = Read(target)
+        } else {
+          args[i] = p.replace_arg(i == 3)
+        }
+      },
+      required=3,
+    )
+    p.pattern(args[1], glob)
+    Assign(target, Call(name, args), span)
   } else if p.take("keep_keys") {
     let mut keys : Operand = Missing
     p.slots(["target", "keys"], i => {

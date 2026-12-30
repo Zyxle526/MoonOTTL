@@ -12,6 +12,8 @@ pub fn bind_condition(String) -> Result[Condition, @model.Diagnostic]
 
 pub fn convert(String, @model.Value?) -> Result[@model.Value?, Unit]
 
+pub fn glob_pattern(String) -> String
+
 // Errors
 
 // Types and methods

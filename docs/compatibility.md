@@ -103,3 +103,11 @@ Go 快照工具也固定该默认值。显式 IANA 时区按库内数据解析�
 当前返回执行错误。大小写使用 [unicode-data 0.9.0](https://github.com/moonbit-community/tonyfettes-unicode)
 的简单字符映射（Apache-2.0）。`Format` 已测试 %s、%d、%t、%v、%% 和整数补零，
 Go fmt 的全部动词、标志及参数索引仍有差距。
+
+## 模式匹配
+
+使用 [moonbit-regexp 0.1.1](https://github.com/jiujitong/moonbit-regexp)（MIT）。
+当前覆盖该库支持的 RE2 子集、命名捕获、数字与命名替换、普通通配符。
+Unicode 属性类、Go regexp 的全部选项、glob 花括号分支和任意转换器引用
+尚未完全覆盖。替换函数参数可用 ToLowerCase、ToUpperCase、ToCamelCase、
+ToSnakeCase、Trim、Hex 和 Base64Encode。

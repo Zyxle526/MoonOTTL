@@ -11,6 +11,8 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "IsMatch" | "ExtractPatterns" | "replace_pattern" | "replace_match" =>
+      patterns(name, args, ctx)
     "ToKeyValueString" => Some(Text(key_values(args, ctx)))
     "ConvertCase" | "ToCamelCase" | "ToSnakeCase" => {
       let mode = match name {

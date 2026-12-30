@@ -26,3 +26,4 @@
 {"id":"substring-error-0","rules":["set(log.body,Substring(\"abc\",0,0))"],"stage":"editor","rule":1}
 {"id":"substring-error-1","rules":["set(log.body,Substring(\"abc\",2,2))"],"stage":"editor","rule":1}
 {"id":"substring-error-2","rules":["set(log.body,Substring(\"abc\",-1,1))"],"stage":"editor","rule":1}
+{"id":"missing-group","rules":["set(log.body,ExtractPatterns(log.body,\"abc\"))"],"stage":"editor","rule":1}

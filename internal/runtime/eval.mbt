@@ -230,7 +230,13 @@ fn edit(
       )
     }
     Assign(target, src, span) => {
-      let raw = read(src, current).unwrap_or(Empty)
+      let evaluated = read(src, current)
+      if evaluated is None &&
+        src is Call(name, _) &&
+        name.has_prefix("replace_") {
+        return Ok((log, Unchanged))
+      }
+      let raw = evaluated.unwrap_or(Empty)
       let resolved = resolve_target(target, current)
       let (path, v) = match resolved {
         Indexed(root, indices) =>
