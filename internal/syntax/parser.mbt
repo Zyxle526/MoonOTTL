@@ -150,6 +150,55 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
     return Literal(Binary(bytes))
   }
   match tok.raw {
+    "Index"
+    | "Substring"
+    | "Trim"
+    | "HasPrefix"
+    | "TrimPrefix"
+    | "HasSuffix"
+    | "TrimSuffix"
+    | "ToLowerCase"
+    | "ToUpperCase"
+    | "Format" => {
+      self.pos += 1
+      let (names, required) = match tok.raw {
+        "Index" => (["target", "value"], 2)
+        "Substring" => (["target", "start", "length", "utf8_safe"], 3)
+        "Trim" => (["target", "replacement"], 1)
+        "HasPrefix" | "TrimPrefix" => (["target", "prefix"], 2)
+        "HasSuffix" | "TrimSuffix" => (["target", "suffix"], 2)
+        "Format" => (["format", "vals"], 2)
+        _ => (["target"], 1)
+      }
+      let args = self.arguments(names, required~)
+      if tok.raw != "Index" {
+        self.require_string(args[0])
+      }
+      if tok.raw == "Format" {
+        guard args[0] is Literal(Text(_)) && args[1] is ListLiteral(_) else {
+          raise reject(
+            self.rule,
+            tok.span,
+            "literal format and list required",
+            problem=Signature,
+          )
+        }
+      } else if tok.raw == "Substring" {
+        guard args[3] is Missing || args[3] is Literal(Flag(_)) else {
+          raise reject(
+            self.rule,
+            tok.span,
+            "expected boolean",
+            problem=Signature,
+          )
+        }
+      } else if args.length() == 2 &&
+        tok.raw != "Index" &&
+        !(args[1] is Missing) {
+        self.require_string(args[1])
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

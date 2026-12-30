@@ -95,3 +95,11 @@ shared invalid count. Unknown names report `UnknownFunction`.
 Go 快照工具也固定该默认值。显式 IANA 时区按库内数据解析。已验证闰日、
 纽约春季切换前后、上海本地时刻。格式指令、语言环境和夏令时重叠时刻
 仍需逐项对齐。`Now` 取宿主毫秒时钟，两端各自做区间断言。
+
+## 字符串
+
+`Index` 和 `Substring` 按 UTF-8 字节计数。切片跨字符时可使用第四个参数
+`true` 向内收缩范围。非安全模式截出的非法 UTF-8 无法表示为 MoonBit 字符串，
+当前返回执行错误。大小写使用 [unicode-data 0.9.0](https://github.com/moonbit-community/tonyfettes-unicode)
+的简单字符映射（Apache-2.0）。`Format` 已测试 %s、%d、%t、%v、%% 和整数补零，
+Go fmt 的全部动词、标志及参数索引仍有差距。

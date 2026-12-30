@@ -172,3 +172,20 @@
 {"id":"dst-03","rules":["set(log.body,UnixSeconds(Time(\"2024-03-10 03:30:00\",\"%Y-%m-%d %H:%M:%S\",\"America/New_York\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"truncate-time","rules":["set(log.body,UnixNano(TruncateTime(Unix(1,987654321),Duration(\"1ms\"))))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"time-zone","rules":["set(log.body,Hour(Time(\"2024-07-01 12:00:00\",\"%Y-%m-%d %H:%M:%S\",\"Asia/Shanghai\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-0","rules":["set(log.body,Format(\"%s:%d %% %t\",[\"load\",7,true]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-1","rules":["set(log.body,HasPrefix(\"月光\",\"月\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-2","rules":["set(log.body,HasSuffix(\"hello\",\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-3","rules":["set(log.body,Index(\"月光\",\"光\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-4","rules":["set(log.body,Index(\"abc\",\"z\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-5","rules":["set(log.body,Substring(\"月光\",3,3))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-6","rules":["set(log.body,Substring(\"月光\",1,5,true))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-7","rules":["set(log.body,Trim(\" x \"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-8","rules":["set(log.body,Trim(\"xyhelloy\",\"xy\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-9","rules":["set(log.body,TrimPrefix(\"abc\",\"a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-10","rules":["set(log.body,TrimSuffix(\"abc\",\"bc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-11","rules":["set(log.body,ToLowerCase(\"ÉCOLE\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-12","rules":["set(log.body,ToUpperCase(\"straße\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"text-13","rules":["set(log.body,Format(\"%v\",[log.body]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"format-width","rules":["set(log.body,Format(\"%04d\",[12]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"format-mismatch","rules":["set(log.body,Format(\"%d\",[\"x\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"format-missing","rules":["set(log.body,Format(\"%s\",[]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

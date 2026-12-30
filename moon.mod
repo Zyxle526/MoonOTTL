@@ -12,4 +12,5 @@ preferred_target = "wasm-gc"
 
 import {
   "walkzzz/chrono_tz-mbt@0.1.9",
+  "moonbit-community/unicode-data@0.9.0",
 }

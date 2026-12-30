@@ -11,6 +11,16 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Index"
+    | "Substring"
+    | "Trim"
+    | "HasPrefix"
+    | "TrimPrefix"
+    | "HasSuffix"
+    | "TrimSuffix"
+    | "ToLowerCase"
+    | "ToUpperCase"
+    | "Format" => Some(string_call(name, args, ctx))
     "Time"
     | "FormatTime"
     | "TruncateTime"
