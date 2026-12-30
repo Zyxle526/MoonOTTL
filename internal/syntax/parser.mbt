@@ -4,6 +4,7 @@ pub(all) enum Path {
   CacheMap
   ScopeMap
   Scope(String)
+  Id(String, Bool)
   Metadata(String)
   ResourceMap
   Indexed(Path, Array[Operand])
@@ -99,6 +100,13 @@ fn Parser::root_path(self : Parser, _writable : Bool) -> Path raise Invalid {
       self.take("dropped_attributes_count") {
       return Metadata("log." + tok.raw)
     }
+    if self.take("trace_id") || self.take("span_id") {
+      let view = self.take(".")
+      if view {
+        self.expect("string")
+      }
+      return Id("log." + tok.raw, view)
+    }
     if self.take("body") {
       return Body
     }
@@ -123,6 +131,48 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
   }
   if self.take("nil") {
     return Missing
+  }
+  if tok.raw.has_prefix("0x") {
+    self.pos += 1
+    let bytes = @hex.decode(tok.raw[2:]) catch {
+      _ => raise reject(self.rule, tok.span, "malformed hex")
+    }
+    if bytes.length() == 0 {
+      raise reject(self.rule, tok.span, "empty hex")
+    }
+    return Literal(Binary(bytes))
+  }
+  if self.take("Base64Encode") {
+    let args = self.arguments(["target", "variant"], required=1)
+    self.require_string(args[0])
+    return Call(tok.raw, args)
+  }
+  if self.take("Decode") {
+    let args = self.arguments(["target", "encoding"])
+    self.require_string(args[1])
+    if args[1] is Literal(Text(enc)) && !known_encoding(enc) {
+      raise reject(
+        self.rule,
+        tok.span,
+        "unsupported encoding",
+        problem=Unsupported,
+      )
+    }
+    return Call(tok.raw, args)
+  }
+  if self.take("Hex") || self.take("TraceID") || self.take("SpanID") {
+    let v = self.predicate_arg()
+    if v is Literal(x) {
+      guard convert(tok.raw, Some(x)) is Ok(_) else {
+        raise reject(
+          self.rule,
+          tok.span,
+          "invalid byte literal",
+          problem=Signature,
+        )
+      }
+    }
+    return Convert(tok.raw, v)
   }
   if tok.raw.has_prefix("SEVERITY_NUMBER_") {
     let names = [

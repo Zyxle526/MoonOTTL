@@ -2,6 +2,29 @@
 /// Shared by literal validation and runtime getters.
 pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] {
   match (name, v) {
+    ("Hex" | "SpanID" | "TraceID", Some(x)) => {
+      let bytes = match x {
+        Binary(b) => b
+        Text(s) => @utf8.encode(s)
+        Integer(i) => i.reinterpret_as_uint64().to_be_bytes()
+        Real(f) => f.reinterpret_as_uint64().to_be_bytes()
+        Flag(b) => if b { b"\x01" } else { b"\x00" }
+        _ => return Err(())
+      }
+      if name == "Hex" {
+        return Ok(Some(Text(@hex.encode(bytes))))
+      }
+      let n = if name == "SpanID" { 8 } else { 16 }
+      if bytes.length() == n {
+        return Ok(Some(Identifier(bytes)))
+      }
+      if bytes.length() != 2 * n {
+        return Err(())
+      }
+      let b = @hex.decode(@utf8.decode(bytes)) catch { _ => return Err(()) }
+      Ok(Some(Identifier(b)))
+    }
+    ("SpanID" | "TraceID", None) => Err(())
     ("IsMap", _) => Ok(Some(Flag(v is Some(Object(_)))))
     ("IsList", _) => Ok(Some(Flag(v is Some(List(_)))))
     ("IsEmpty", _) =>
@@ -10,6 +33,7 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
           Flag(
             match v {
               None | Some(Empty) => true
+              Some(Binary(b)) | Some(Identifier(b)) => b.length() == 0
               Some(Text(x)) => x.is_empty()
               Some(Integer(x)) => x == 0L
               Some(Real(x)) => x == 0.0
@@ -61,5 +85,21 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
     ("String", Some(Flag(b))) => Ok(Some(Text(b.to_string())))
     ("String", Some(Integer(n))) => Ok(Some(Text(n.to_string())))
     _ => Ok(v)
+  }
+}
+
+///|
+fn known_encoding(name : String) -> Bool {
+  match name {
+    "base64"
+    | "base64-url"
+    | "base64-raw"
+    | "base64-raw-url"
+    | "utf-8"
+    | "UTF-8"
+    | "utf8"
+    | "ascii"
+    | "iso-8859-1" => true
+    _ => false
   }
 }

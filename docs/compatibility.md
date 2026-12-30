@@ -74,3 +74,12 @@ shared invalid count. Unknown names report `UnknownFunction`.
 路径和调用结果可用作下标，例如 `log.attributes[log.body]`。
 算术下标写成 `log.body[(1+1)]`，裸写 `[1+1]` 不符合上游语法。
 映射字面量仍只允许固定字符串键。删除列表范围时起点包含、终点排除。
+
+## 字节串和标识符
+
+`Binary` 保存原始字节，`Identifier` 表示转换器构造的标识符。
+直接向 ID 字段写入裸字节会报错。`TraceID` 接受 16 个原始字节或 32 个十六进制字符，
+`SpanID` 接受 8 个原始字节或 16 个十六进制字符。空 ID 的字符串视图为全零。
+
+`Decode` 已接入四种 Base64 变体及 UTF-8、ASCII 和 ISO-8859-1 的部分拼写。
+上游 textutils 还有其他字符集和别名，尚未完全覆盖。Base64 结果目前要求是有效 UTF-8。

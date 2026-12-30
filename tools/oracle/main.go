@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -73,6 +74,8 @@ func fill(dst pcommon.Map, src fields) {
 }
 func tagged(v any) string {
 	switch x := v.(type) {
+	case []byte:
+		return "x:" + hex.EncodeToString(x)
 	case nil:
 		return "n:"
 	case string:
@@ -160,6 +163,12 @@ func main() {
 				panic(fmt.Errorf("%s statement %d: %w", f.ID, i+1, err))
 			}
 			meta := fields{}
+			if id := log.TraceID(); !id.IsEmpty() {
+				meta["log.trace_id"] = tagged(id[:])
+			}
+			if id := log.SpanID(); !id.IsEmpty() {
+				meta["log.span_id"] = tagged(id[:])
+			}
 			if log.SeverityNumber() != 0 {
 				meta["log.severity_number"] = tagged(int64(log.SeverityNumber()))
 			}

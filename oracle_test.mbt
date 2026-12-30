@@ -45,6 +45,7 @@ fn decode_value(v : String) -> @MoonOTTL.Value raise {
       let xs : Array[String] = @json.from_json(@json.parse(s))
       List(xs.map(x => decode_value(x)))
     }
+    "x:" => Binary(@hex.decode(s))
     "f:" => Real(@string.parse_double(s))
     "n:" => Empty
     "s:" => Text(s.to_owned())

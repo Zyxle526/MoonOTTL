@@ -16,3 +16,6 @@
 {"id":"index-error-2","rules":["set(log.body,[1])","delete_index(log.body,0,-1)"],"stage":"editor","rule":2}
 {"id":"severity-error-0","rules":["set(log.body,ParseSeverity(100,{\"OK\":[{\"range\":\"2xx\"}]}))"],"stage":"editor","rule":1}
 {"id":"severity-error-1","rules":["set(log.body,ParseSeverity(500,{\"OK\":[{\"range\":\"9xx\"}]}))"],"stage":"editor","rule":1}
+{"id":"encoding-error-0","rules":["set(log.span_id,0x0102030405060708)"],"stage":"editor","rule":1}
+{"id":"encoding-error-1","rules":["set(log.trace_id,TraceID(log.body))"],"stage":"editor","rule":1}
+{"id":"encoding-error-2","rules":["set(log.body,Decode(\"!\",\"base64\"))"],"stage":"editor","rule":1}

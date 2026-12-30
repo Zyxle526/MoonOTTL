@@ -84,6 +84,10 @@ fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
     } else if (c == '=' || c == '!' || c == '<' || c == '>') &&
       cs.get(i) == Some('=') {
       i += 1
+    } else if c == '0' && cs.get(i) == Some('x') {
+      while i < cs.length() && word(cs[i]) {
+        i += 1
+      }
     } else if digit(c) || (c == '.' && i < cs.length() && digit(cs[i])) {
       while i < cs.length() && digit(cs[i]) {
         i += 1

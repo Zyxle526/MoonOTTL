@@ -3,6 +3,8 @@
 pub(all) enum Value {
   Object(Map[String, Value])
   List(Array[Value])
+  Binary(Bytes)
+  Identifier(Bytes)
   Empty
   Text(String)
   Integer(Int64)

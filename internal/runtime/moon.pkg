@@ -1,4 +1,7 @@
 import {
+  "moonbitlang/core/encoding/hex",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
   "Zyxle526/MoonOTTL/internal/model",
   "Zyxle526/MoonOTTL/internal/syntax",

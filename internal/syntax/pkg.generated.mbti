@@ -58,6 +58,7 @@ pub(all) enum Path {
   CacheMap
   ScopeMap
   Scope(String)
+  Id(String, Bool)
   Metadata(String)
   ResourceMap
   Indexed(Path, Array[Operand])

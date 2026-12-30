@@ -101,6 +101,17 @@ fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
     Read(Severity) => Some(Text(ctx.log.severity))
     Read(ScopeMap) => Some(Object(ctx.scope))
     Read(Scope(k)) => present(ctx.scope.get(k))
+    Read(Id(k, view)) => {
+      let b = match ctx.meta.get(k) {
+        Some(Binary(b)) => b
+        _ => zero_id(k)
+      }
+      if view {
+        Some(Text(@hex.encode(b)))
+      } else {
+        Some(Identifier(b))
+      }
+    }
     Read(Metadata(k)) =>
       Some(
         ctx.meta
@@ -285,6 +296,26 @@ fn edit(
         }
         Scope(k) => Ok((log, put(current.scope, k, v, Scope(k))))
         Resource(k) => Ok((log, put(current.resource, k, v, Resource(k))))
+        Id(k, view) => {
+          let b = match (v, view) {
+            (Identifier(bytes), false) => bytes
+            (Text(s), true) => @hex.decode(s) catch { _ => raise Fault }
+            _ => raise Fault
+          }
+          let zero = zero_id(k)
+          if b.length() != zero.length() {
+            raise Fault
+          }
+          if current.meta.get(k).unwrap_or(Binary(zero)) == Binary(b) {
+            return Ok((log, Unchanged))
+          }
+          if b == zero {
+            current.meta.remove(k)
+          } else {
+            current.meta[k] = Binary(b)
+          }
+          Ok((log, Changed(Metadata(k))))
+        }
         Metadata(k) => {
           let value : @model.Value = if k.has_suffix("count") ||
             k == "log.flags" ||

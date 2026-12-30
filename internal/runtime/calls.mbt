@@ -11,6 +11,7 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Base64Encode" | "Decode" => Some(Text(codec(name, args, ctx)))
     "ParseSeverity" => Some(Text(severity(args, ctx)))
     "Keys" | "Values" => {
       guard read(args[0], ctx) is Some(Object(m)) else { raise Fault }

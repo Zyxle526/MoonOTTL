@@ -41,3 +41,7 @@
 {"id":"bad-resource","rules":["set(log.resource.attributes[\"k\"],\"x\")"],"reason":"Invalid"}
 {"id":"bad-scope","rules":["set(scope.unknown,1)"],"reason":"Invalid"}
 {"id":"bad-enum","rules":["set(log.severity_number,SEVERITY_NUMBER_WARNING)"],"reason":"Invalid"}
+{"id":"truncated-trace","rules":["set(log.trace_id,TraceID(\"short\"))"],"reason":"Invalid"}
+{"id":"truncated-span","rules":["set(log.span_id,SpanID(0x00))"],"reason":"Invalid"}
+{"id":"odd-hex","rules":["set(log.body,0xabc)"],"reason":"Invalid"}
+{"id":"bad-encoding","rules":["set(log.body,Decode(\"x\",\"bogus\"))"],"reason":"Invalid"}
