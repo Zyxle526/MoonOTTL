@@ -33,3 +33,13 @@ test "results share no mutable child with input and excessive depth fails safely
   }
   assert_true(d.problem == Limit)
 }
+
+///|
+test "Now falls between host clock samples" {
+  let p = @MoonOTTL.compile(["set(log.body,UnixMilli(Now()))"]).unwrap()
+  let before = @env.now().reinterpret_as_int64()
+  let result = p.run(@MoonOTTL.LogContext::new("")).unwrap()
+  let after = @env.now().reinterpret_as_int64()
+  guard result.log.body is Integer(t) else { fail("timestamp") }
+  assert_true(t >= before && t <= after)
+}

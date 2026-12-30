@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl/contexts/ottllog"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl/ottlfuncs"
@@ -122,5 +123,24 @@ func TestReferenceBoundaries(t *testing.T) {
 			t.Fatalf("%s: expected rejection", source)
 		}
 		t.Logf("%s: rejected as expected", source)
+	}
+}
+
+func TestNowInterval(t *testing.T) {
+	p, err := ottllog.NewParser(ottlfuncs.StandardFuncs[*ottllog.TransformContext](), component.TelemetrySettings{Logger: zap.NewNop()}, ottllog.EnablePathContextNames())
+	if err != nil {
+		t.Fatal(err)
+	}
+	stmt, err := p.ParseStatement("set(log.body,UnixMilli(Now()))")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rl := plog.NewResourceLogs()
+	sl := rl.ScopeLogs().AppendEmpty()
+	log := sl.LogRecords().AppendEmpty()
+	start := time.Now().UnixMilli()
+	_, hit, err := stmt.Execute(context.Background(), ottllog.NewTransformContext(rl, sl, log))
+	if err != nil || !hit || log.Body().Int() < start || log.Body().Int() > time.Now().UnixMilli() {
+		t.Fatalf("Now outside interval: %v %v", log.Body().AsRaw(), err)
 	}
 }

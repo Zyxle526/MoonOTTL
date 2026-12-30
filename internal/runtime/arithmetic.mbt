@@ -5,6 +5,12 @@ fn calculate(
   op : String,
 ) -> @model.Value raise Fault {
   match (a, b, op) {
+    (Zoned(x, z), Duration(y), "+") | (Duration(y), Zoned(x, z), "+") =>
+      return Zoned(x + y, z)
+    (Zoned(x, z), Duration(y), "-") => return Zoned(x - y, z)
+    (Zoned(x, _), Zoned(y, _), "-")
+    | (Timestamp(x), Zoned(y, _), "-")
+    | (Zoned(x, _), Timestamp(y), "-") => return Duration(x - y)
     (Timestamp(x), Duration(y), "+") | (Duration(y), Timestamp(x), "+") =>
       return Timestamp(x + y)
     (Timestamp(x), Duration(y), "-") => return Timestamp(x - y)

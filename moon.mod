@@ -9,3 +9,7 @@ description = "Offline OTTL log rule evaluation and safe per-statement tracing"
 readme = "README.mbt.md"
 
 preferred_target = "wasm-gc"
+
+import {
+  "walkzzz/chrono_tz-mbt@0.1.9",
+}

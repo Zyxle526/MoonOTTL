@@ -45,3 +45,5 @@
 {"id":"truncated-span","rules":["set(log.span_id,SpanID(0x00))"],"reason":"Invalid"}
 {"id":"odd-hex","rules":["set(log.body,0xabc)"],"reason":"Invalid"}
 {"id":"bad-encoding","rules":["set(log.body,Decode(\"x\",\"bogus\"))"],"reason":"Invalid"}
+{"id":"empty-format","rules":["set(log.body,Time(\"x\",\"\"))"],"reason":"Invalid"}
+{"id":"bad-zone","rules":["set(log.body,Time(\"2024\",\"%Y\",\"Invalid/Location\"))"],"reason":"Invalid"}

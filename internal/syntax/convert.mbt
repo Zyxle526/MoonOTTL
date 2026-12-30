@@ -39,6 +39,7 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
               Some(Real(x)) => x == 0.0
               Some(Flag(x)) => !x
               Some(Object(x)) => x.is_empty()
+              Some(Zoned(_, _)) => false
               Some(Duration(x)) | Some(Timestamp(x)) => x == 0L
               Some(List(x)) => x.is_empty()
             },

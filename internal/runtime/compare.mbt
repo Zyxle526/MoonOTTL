@@ -48,7 +48,10 @@ fn matches(
     }
     Compare(left, op, right) => {
       let order = match (resolve(left), resolve(right)) {
-        (Some(Timestamp(a)), Some(Timestamp(b)))
+        (Some(Zoned(a, _)), Some(Zoned(b, _)))
+        | (Some(Timestamp(a)), Some(Zoned(b, _)))
+        | (Some(Zoned(a, _)), Some(Timestamp(b)))
+        | (Some(Timestamp(a)), Some(Timestamp(b)))
         | (Some(Duration(a)), Some(Duration(b)))
         | (Some(Integer(a)), Some(Integer(b))) => a.compare(b)
         (Some(Real(a)), Some(Real(b))) => a.compare(b)

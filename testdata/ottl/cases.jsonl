@@ -159,3 +159,16 @@
 {"id":"duration-truncate","rules":["set(log.body,Microseconds(Duration(\"-999ns\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"duration-max","rules":["set(log.body,Nanoseconds(Duration(\"9223372036854775807ns\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"duration-min","rules":["set(log.body,Nanoseconds(Duration(\"-9223372036854775808ns\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"calendar-parse","rules":["set(log.time,Time(\"2024-02-29 12:34:56\",\"%Y-%m-%d %H:%M:%S\",\"UTC\"))","set(log.body,FormatTime(log.time,\"%Y-%m-%d %H:%M:%S\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Year","rules":["set(log.body,Year(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Month","rules":["set(log.body,Month(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Day","rules":["set(log.body,Day(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Hour","rules":["set(log.body,Hour(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Minute","rules":["set(log.body,Minute(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Second","rules":["set(log.body,Second(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Weekday","rules":["set(log.body,Weekday(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"Nanosecond","rules":["set(log.body,Nanosecond(Unix(1709210096,123456789)))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dst-01","rules":["set(log.body,UnixSeconds(Time(\"2024-03-10 01:30:00\",\"%Y-%m-%d %H:%M:%S\",\"America/New_York\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dst-03","rules":["set(log.body,UnixSeconds(Time(\"2024-03-10 03:30:00\",\"%Y-%m-%d %H:%M:%S\",\"America/New_York\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"truncate-time","rules":["set(log.body,UnixNano(TruncateTime(Unix(1,987654321),Duration(\"1ms\"))))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"time-zone","rules":["set(log.body,Hour(Time(\"2024-07-01 12:00:00\",\"%Y-%m-%d %H:%M:%S\",\"Asia/Shanghai\")))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

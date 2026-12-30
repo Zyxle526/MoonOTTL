@@ -89,3 +89,9 @@ shared invalid count. Unknown names report `UnknownFunction`.
 `Timestamp` 和 `Duration` 用有符号 64 位纳秒表示。时间戳换算为整秒、
 毫秒或微秒时向下取整，时长换算为整数时向零截断。相差 1 ns 的负值
 会落在不同的整数区间。当前时间戳范围受 Int64 纳秒限制。
+
+日历与时区使用 [chrono_tz-mbt 0.1.9](https://github.com/walkzzz/chrono_tz-mbt)
+及其依赖 tzif-engine 0.1.0（均为 Apache-2.0）。默认时区固定为 UTC，
+Go 快照工具也固定该默认值。显式 IANA 时区按库内数据解析。已验证闰日、
+纽约春季切换前后、上海本地时刻。格式指令、语言环境和夏令时重叠时刻
+仍需逐项对齐。`Now` 取宿主毫秒时钟，两端各自做区间断言。

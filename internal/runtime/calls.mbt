@@ -11,6 +11,18 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Time"
+    | "FormatTime"
+    | "TruncateTime"
+    | "Day"
+    | "Hour"
+    | "Minute"
+    | "Month"
+    | "Nanosecond"
+    | "Second"
+    | "Weekday"
+    | "Year"
+    | "Now" => Some(calendar(name, args, ctx))
     "Unix"
     | "UnixSeconds"
     | "UnixMilli"

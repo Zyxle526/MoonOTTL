@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl/contexts/ottllog"
 	"github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl/ottlfuncs"
@@ -121,6 +122,8 @@ func snapshot(l plog.LogRecord) record {
 	return record{tagged(l.Body().AsRaw()), l.SeverityText(), out}
 }
 func main() {
+	// Make time.Unix calendar fields independent of the host timezone.
+	time.Local = time.UTC
 	check := flag.Bool("check", false, "verify without updating")
 	flag.Parse()
 	parser, err := ottllog.NewParser(ottlfuncs.StandardFuncs[*ottllog.TransformContext](), component.TelemetrySettings{Logger: zap.NewNop()}, ottllog.EnablePathContextNames())

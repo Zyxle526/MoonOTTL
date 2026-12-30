@@ -304,7 +304,8 @@ fn edit(
         Resource(k) => Ok((log, put(current.resource, k, v, Resource(k))))
         Clock(k, typed) => {
           let n = match (typed, v) {
-            (true, Timestamp(x)) | (false, Integer(x)) => x
+            (true, Zoned(x, _)) | (true, Timestamp(x)) | (false, Integer(x)) =>
+              x
             _ => return Ok((log, Unchanged))
           }
           if current.meta.get(k).unwrap_or(Integer(0L)) == Integer(n) {

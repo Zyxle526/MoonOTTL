@@ -9,7 +9,10 @@ fn clock_call(
   args : Array[@syntax.Operand],
   ctx : Working,
 ) -> @model.Value raise Fault {
-  let x = read(args[0], ctx)
+  let x = match read(args[0], ctx) {
+    Some(Zoned(n, _)) => Some(@model.Timestamp(n))
+    v => v
+  }
   match (name, x) {
     ("Unix", Some(Integer(sec))) => {
       let n = match read(args[1], ctx) {

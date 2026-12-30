@@ -150,6 +150,46 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
     return Literal(Binary(bytes))
   }
   match tok.raw {
+    "Now" => {
+      self.pos += 1
+      self.expect("(")
+      self.expect(")")
+      return Call(tok.raw, [])
+    }
+    "Time" | "FormatTime" => {
+      self.pos += 1
+      let names = if tok.raw == "Time" {
+        ["time", "format", "location", "locale"]
+      } else {
+        ["time", "format"]
+      }
+      let args = self.arguments(names, required=2)
+      guard args[1] is Literal(Text(fmt)) && !fmt.is_empty() else {
+        raise reject(self.rule, tok.span, "expected literal format")
+      }
+      if args.length() > 2 && !(args[2] is Missing) {
+        guard args[2] is Literal(Text(zone)) &&
+          @tz.Tz::from_str(zone) is Some(_) else {
+          raise reject(self.rule, tok.span, "unknown timezone")
+        }
+      }
+      return Call(tok.raw, args)
+    }
+    "TruncateTime" => {
+      self.pos += 1
+      return Call(tok.raw, self.arguments(["time", "duration"]))
+    }
+    "Day"
+    | "Hour"
+    | "Minute"
+    | "Month"
+    | "Nanosecond"
+    | "Second"
+    | "Weekday"
+    | "Year" => {
+      self.pos += 1
+      return Call(tok.raw, self.arguments(["time"]))
+    }
     "Unix" => {
       self.pos += 1
       return Call(
