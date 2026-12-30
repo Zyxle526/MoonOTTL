@@ -11,7 +11,6 @@
 {"id":"too-big","rules":["set(log.attributes[\"n\"], 9223372036854775808)"],"reason":"Invalid"}
 {"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
 {"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
-{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
 {"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
 {"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
 {"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
@@ -33,3 +32,6 @@
 {"id":"bad-frac","rules":["set(log.body,1.0e+)"],"reason":"Invalid"}
 {"id":"bad-group","rules":["set(log.body,(1+2)"],"reason":"Invalid"}
 {"id":"bad-product","rules":["set(log.body,1*true)"],"reason":"Invalid"}
+{"id":"bad-delimiter","rules":["set(log.body,Split(\"x\",1))"],"reason":"Invalid"}
+{"id":"bad-list","rules":["set(log.body,Concat(1,\",\"))"],"reason":"Invalid"}
+{"id":"bad-keys","rules":["keep_keys(log.attributes,[1])"],"reason":"Invalid"}

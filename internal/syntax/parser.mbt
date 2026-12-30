@@ -10,6 +10,8 @@ pub(all) enum Path {
 
 ///|
 pub(all) enum Operand {
+  Call(String, Array[Operand])
+  Select(Operand, Array[Operand])
   ObjectLiteral(Array[(String, Operand)])
   ListLiteral(Array[Operand])
   Literal(@model.Value)
@@ -44,6 +46,7 @@ pub(all) enum Condition {
 ///|
 pub(all) enum Action {
   Assign(Path, Operand, @model.SourceSpan)
+  Keep(Operand)
   Delete(Operand)
 }
 
@@ -122,6 +125,21 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
   }
   if self.take("nil") {
     return Missing
+  }
+  if self.take("Concat") || self.take("Split") {
+    let names = if tok.raw == "Concat" {
+      ["vals", "delimiter"]
+    } else {
+      ["target", "delimiter"]
+    }
+    let args = self.arguments(names)
+    if tok.raw == "Concat" {
+      self.require_list(args[0], false)
+    } else {
+      self.require_string(args[0])
+    }
+    self.require_string(args[1])
+    return Call(tok.raw, args)
   }
   if self.take("ParseInt") {
     let args = [Missing, Missing]
@@ -328,6 +346,7 @@ fn Parser::slots(
   self : Parser,
   names : Array[String],
   consume : (Int32) -> Unit raise Invalid,
+  required~ : Int32 = -1,
 ) -> Unit raise Invalid {
   if self.nesting >= 64 {
     raise reject(
@@ -343,6 +362,9 @@ fn Parser::slots(
   let mut named = false
   for i in 0..<names.length() {
     let point = self.current().span
+    if required >= 0 && self.current().raw == ")" {
+      break
+    }
     if self.current().raw == ")" {
       raise reject(self.rule, point, "missing argument", problem=Signature)
     }
@@ -381,6 +403,16 @@ fn Parser::slots(
     }
     seen[index] = true
     consume(index)
+  }
+  for i in 0..<required {
+    if !seen[i] {
+      raise reject(
+        self.rule,
+        self.current().span,
+        "missing argument",
+        problem=Signature,
+      )
+    }
   }
   if self.current().raw == "," {
     raise reject(
@@ -423,6 +455,19 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
       raise reject(rule, begin, "string required", problem=TypeMismatch)
     }
     Assign(target, value, source)
+  } else if p.take("keep_keys") {
+    let mut keys : Operand = Missing
+    p.slots(["target", "keys"], i => {
+      if i == 0 {
+        p.expect("log")
+        p.expect(".")
+        p.expect("attributes")
+      } else {
+        keys = p.argument()
+        p.require_list(keys, true)
+      }
+    })
+    Keep(keys)
   } else if p.take("delete_key") {
     let mut key : Operand = Missing
     p.slots(["target", "key"], i => {

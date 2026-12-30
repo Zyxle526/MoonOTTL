@@ -17,6 +17,7 @@ pub fn convert(String, @model.Value?) -> Result[@model.Value?, Unit]
 // Types and methods
 pub(all) enum Action {
   Assign(Path, Operand, @model.SourceSpan)
+  Keep(Operand)
   Delete(Operand)
 }
 
@@ -30,6 +31,8 @@ pub(all) enum Condition {
 }
 
 pub(all) enum Operand {
+  Call(String, Array[Operand])
+  Select(Operand, Array[Operand])
   ObjectLiteral(Array[(String, Operand)])
   ListLiteral(Array[Operand])
   Literal(@model.Value)

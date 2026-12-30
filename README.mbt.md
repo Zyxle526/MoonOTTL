@@ -106,3 +106,17 @@ test "nested body" {
 Each run starts with an empty `log.cache`. The successful report exposes
 the final cache for inspection. It can contain payload data. Use the trace
 alone when reporting rule status without values.
+
+## Reuse an intermediate result
+
+```mbt check
+///|
+test "checkout preview" {
+  let p = @MoonOTTL.compile([
+    "set(log.cache[\"total\"], 2 + 3 * 4)", "set(log.body, Concat([\"checkout\", \"slow\"], \"-\")) where log.cache[\"total\"] > 10",
+  ]).unwrap()
+  let result = p.run(@MoonOTTL.LogContext::new("raw")).unwrap()
+  assert_true(result.cache.get("total") == Some(Integer(14L)))
+  assert_true(result.log.body == Text("checkout-slow"))
+}
+```

@@ -92,3 +92,14 @@
 {"id":"cache-total","rules":["set(log.cache[\"total\"], 2+3*4)","set(log.body,log.cache[\"total\"]) where log.cache[\"total\"] > 10"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"cache-object","rules":["set(log.cache[\"m\"], {\"k\":\"x\"})","set(log.body,log.cache[\"m\"][\"k\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"cache-rewrite","rules":["set(log.cache[\"v\"],true)","set(log.cache[\"v\"],true)","set(log.cache[\"v\"],false)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"ordered","rules":["set(log.cache[\"total\"], 2 + 3 * 4)","set(log.body, Concat([\"checkout\", \"slow\"], \"-\")) where log.cache[\"total\"] > 10"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"split-index","rules":["set(log.body, Split(\"alpha-beta\",\"-\")[1])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"dynamic-args","rules":["set(log.cache[\"xs\"],[\"one\",\"two\"])","set(log.body, Concat(log.cache[\"xs\"],\":\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"concat-nil","rules":["set(log.body, Concat([true,1,nil],\"|\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"split-empty","rules":["set(log.body, Split(\"月亮\",\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"nested-call","rules":["set(log.body,Concat(Split(\"x,y\",\",\"),\"-\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"keep","rules":["set(log.attributes[\"keep\"],1)","keep_keys(log.attributes, [\"keep\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"keep-dynamic","rules":["set(log.cache[\"keys\"],[\"other\"])","keep_keys(log.attributes, log.cache[\"keys\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"concat-empty","rules":["set(log.body, Concat([],\"/\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"keep-multiple","rules":["set(log.attributes[\"z\"],1)","keep_keys(log.attributes, [\"a\"])"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

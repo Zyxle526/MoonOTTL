@@ -1,6 +1,16 @@
 ///|
 fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
   let root = self.root_path(writable)
+  let indices = self.indices()
+  if indices.is_empty() {
+    root
+  } else {
+    Indexed(root, indices)
+  }
+}
+
+///|
+fn Parser::indices(self : Parser) -> Array[Operand] raise Invalid {
   let indices = []
   while self.take("[") {
     if indices.length() >= 64 {
@@ -18,11 +28,7 @@ fn Parser::path(self : Parser, writable : Bool) -> Path raise Invalid {
     indices.push(key)
     self.expect("]")
   }
-  if indices.is_empty() {
-    root
-  } else {
-    Indexed(root, indices)
-  }
+  indices
 }
 
 ///|

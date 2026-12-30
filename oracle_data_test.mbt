@@ -96,6 +96,17 @@ let oracle_cases : String =
   #|{"id":"cache-total","rules":["set(log.cache[\"total\"], 2+3*4)","set(log.body,log.cache[\"total\"]) where log.cache[\"total\"] \u003e 10"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"total":"i:14"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"total":"i:14"},"matched":true,"log":{"body":"i:14","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"cache-object","rules":["set(log.cache[\"m\"], {\"k\":\"x\"})","set(log.body,log.cache[\"m\"][\"k\"])"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"m":"m:{\"k\":\"s:x\"}"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"m":"m:{\"k\":\"s:x\"}"},"matched":true,"log":{"body":"s:x","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"cache-rewrite","rules":["set(log.cache[\"v\"],true)","set(log.cache[\"v\"],true)","set(log.cache[\"v\"],false)"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"v":"b:true"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"v":"b:true"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"v":"b:false"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:x-y","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"ordered","rules":["set(log.cache[\"total\"], 2 + 3 * 4)","set(log.body, Concat([\"checkout\", \"slow\"], \"-\")) where log.cache[\"total\"] \u003e 10"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"total":"i:14"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"total":"i:14"},"matched":true,"log":{"body":"s:checkout-slow","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"split-index","rules":["set(log.body, Split(\"alpha-beta\",\"-\")[1])"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:beta","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"dynamic-args","rules":["set(log.cache[\"xs\"],[\"one\",\"two\"])","set(log.body, Concat(log.cache[\"xs\"],\":\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"xs":"l:[\"s:one\",\"s:two\"]"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"xs":"l:[\"s:one\",\"s:two\"]"},"matched":true,"log":{"body":"s:one:two","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"concat-nil","rules":["set(log.body, Concat([true,1,nil],\"|\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:true|1|\u003cnil\u003e","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"split-empty","rules":["set(log.body, Split(\"月亮\",\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"l:[\"s:月\",\"s:亮\"]","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"nested-call","rules":["set(log.body,Concat(Split(\"x,y\",\",\"),\"-\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:x-y","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"keep","rules":["set(log.attributes[\"keep\"],1)","keep_keys(log.attributes, [\"keep\"])"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"keep":"i:1","token":"s:abc"}}},{"cache":{},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"keep":"i:1"}}}]}
+  #|{"id":"keep-dynamic","rules":["set(log.cache[\"keys\"],[\"other\"])","keep_keys(log.attributes, log.cache[\"keys\"])"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{"keys":"l:[\"s:other\"]"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}}},{"cache":{"keys":"l:[\"s:other\"]"},"matched":true,"log":{"body":"s:token","severity":"","attrs":{}}}]}
+  #|{"id":"concat-empty","rules":["set(log.body, Concat([],\"/\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"keep-multiple","rules":["set(log.attributes[\"z\"],1)","keep_keys(log.attributes, [\"a\"])"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"cache":{},"matched":true,"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc","z":"i:1"}}},{"cache":{},"matched":true,"log":{"body":"s:token","severity":"","attrs":{}}}]}
 
 ///|
 let rejection_cases : String =
@@ -112,7 +123,6 @@ let rejection_cases : String =
   #|{"id":"too-big","rules":["set(log.attributes[\"n\"], 9223372036854775808)"],"reason":"Invalid"}
   #|{"id":"second-invalid","rules":["set(log.body,\"a\")","set(log.body, )"],"reason":"Invalid"}
   #|{"id":"resource-write","rules":["set(resource.attributes[\"x\"], \"value\")"],"reason":"ReadOnly"}
-  #|{"id":"converter","rules":["set(log.body, Concat([\"x\",\"y\"], \"-\"))"],"reason":"Unsupported"}
   #|{"id":"regex","rules":["replace_pattern(log.body, \"x\", \"y\")"],"reason":"Unsupported"}
   #|{"id":"minimum-literal","rules":["set(log.attributes[\"n\"], -9223372036854775808)"],"reason":"Invalid"}
   #|{"id":"bad-order","rules":["set(target=log.body,\"x\")"],"reason":"Invalid"}
@@ -134,6 +144,9 @@ let rejection_cases : String =
   #|{"id":"bad-frac","rules":["set(log.body,1.0e+)"],"reason":"Invalid"}
   #|{"id":"bad-group","rules":["set(log.body,(1+2)"],"reason":"Invalid"}
   #|{"id":"bad-product","rules":["set(log.body,1*true)"],"reason":"Invalid"}
+  #|{"id":"bad-delimiter","rules":["set(log.body,Split(\"x\",1))"],"reason":"Invalid"}
+  #|{"id":"bad-list","rules":["set(log.body,Concat(1,\",\"))"],"reason":"Invalid"}
+  #|{"id":"bad-keys","rules":["keep_keys(log.attributes,[1])"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =

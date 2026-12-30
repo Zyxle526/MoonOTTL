@@ -49,6 +49,14 @@ fn check_condition(
 fn read(op : @syntax.Operand, ctx : Working) -> @model.Value? raise Fault {
   match op {
     Literal(v) => Some(v)
+    Select(src, indices) => {
+      let mut v = read(src, ctx)
+      for k in indices {
+        v = lookup(v, read(k, ctx))
+      }
+      v
+    }
+    Call(name, args) => invoke(name, args, ctx)
     Arithmetic(first, rest) => {
       guard read(first, ctx) is Some(v) else { raise Fault }
       let mut value = v
@@ -136,6 +144,31 @@ fn edit(
 ) -> Result[(@model.LogRecord, @model.Status), @model.Diagnostic] raise Fault {
   let log = current.log
   match stmt.action {
+    Keep(src) => {
+      guard read(src, current) is Some(List(keys)) else { raise Fault }
+      let keep = Map([])
+      for key in keys {
+        guard key is Text(k) else { raise Fault }
+        keep[k] = true
+      }
+      let removed = log.attrs.keys().filter(k => !keep.contains(k)).to_array()
+      removed.sort()
+      for k in removed {
+        log.attrs.remove(k)
+      }
+      Ok(
+        (
+          log,
+          if removed.is_empty() {
+            Unchanged
+          } else if removed.length() == 1 {
+            Changed(Attribute(removed[0]))
+          } else {
+            Changed(Attributes(removed))
+          },
+        ),
+      )
+    }
     Delete(src) => {
       guard read(src, current) is Some(Text(key)) else {
         return Err({

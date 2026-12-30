@@ -69,6 +69,7 @@ pub(all) enum Problem {
 pub(all) enum ChangePath {
   Body
   Severity
+  Attributes(Array[String])
   Attribute(String)
   Cache(String)
 }

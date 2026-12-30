@@ -48,7 +48,12 @@ fn Parser::atom(self : Parser) -> Operand raise Invalid {
     if signed && (self.current().raw == "-" || self.current().raw == "+") {
       raise reject(self.rule, self.current().span, "duplicate sign")
     }
-    self.primary()
+    let value = self.primary()
+    if self.current().raw == "[" {
+      Select(value, self.indices())
+    } else {
+      value
+    }
   }
   if signed {
     self.numeric(v)

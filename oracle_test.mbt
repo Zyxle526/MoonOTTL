@@ -77,6 +77,14 @@ fn expected(
   if before.severity != after.severity {
     return Changed(Severity)
   }
+  let removed = before.attrs
+    .keys()
+    .filter(k => !after.attrs.contains(k))
+    .to_array()
+  if removed.length() > 1 {
+    removed.sort()
+    return Changed(Attributes(removed))
+  }
   for k, v in before.attrs {
     if after.attrs.get(k) != Some(v) {
       return Changed(Attribute(k))
