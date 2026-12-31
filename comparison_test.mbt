@@ -64,3 +64,26 @@ test "limits just below, exactly at and one over" {
     @MoonOTTL.compile_condition("true", max_container_depth=0) is Err(_),
   )
 }
+
+///|
+test "destination checks bound nested assignments in every mutable map" {
+  let ctx = @MoonOTTL.LogContext::new("x", attrs={ "old": Text("x") })
+  for
+    path in [
+      "log.attributes", "resource.attributes", "log.cache", "scope.attributes",
+    ] {
+    let rule = "set(" + path + "[\"a\"], [1])"
+    let p = @MoonOTTL.compile([rule], max_container_depth=1).unwrap()
+    guard p.run(ctx) is Err(err) else { fail(path) }
+    assert_true(err.problem == Limit && err.rule == 1)
+    assert_true(
+      @MoonOTTL.compile([rule], max_container_depth=2).unwrap().run(ctx)
+      is Ok(_),
+    )
+  }
+  assert_true(
+    ctx.log.attrs.length() == 1 &&
+    ctx.resource.is_empty() &&
+    ctx.scope.is_empty(),
+  )
+}

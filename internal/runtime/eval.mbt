@@ -188,7 +188,11 @@ fn apply_edit(
         trace: [],
       })
   }
-  if result is Ok((next, Changed(_))) && !within_work({ ..current, log: next, }) {
+  // Inputs are checked on isolation. Deletions cannot add depth, and
+  // assignment only changes one destination. Avoid scanning untouched maps.
+  if result is Ok((next, Changed(path))) &&
+    stmt.action is Assign(_, _, _) &&
+    !within_destination(path, next, current) {
     return Err(limit_error(stmt.rule, stmt.span, Execute))
   }
   result

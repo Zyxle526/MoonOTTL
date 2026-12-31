@@ -56,12 +56,32 @@ fn within_input(ctx : @model.LogContext, d : Int32) -> Bool {
 }
 
 ///|
-fn within_work(w : Working) -> Bool {
-  within_input(
-    { log: w.log, resource: w.resource, scope: w.scope, meta: w.meta, },
-    w.depth,
-  ) &&
-  within_map(w.cache, w.depth)
+fn within_destination(
+  path : @model.ChangePath,
+  log : @model.LogRecord,
+  w : Working,
+) -> Bool {
+  match path {
+    Severity | Metadata(_) => true
+    Body => within(log.body, w.depth)
+    Attribute(k) =>
+      match log.attrs.get(k) {
+        None => true
+        Some(v) => within(v, w.depth - 1)
+      }
+    Attributes(keys) =>
+      keys
+      .iter()
+      .all(k => {
+        match log.attrs.get(k) {
+          None => true
+          Some(v) => within(v, w.depth - 1)
+        }
+      })
+    Resource(_) => within_map(w.resource, w.depth)
+    Scope(_) => within_map(w.scope, w.depth)
+    Cache(_) => within_map(w.cache, w.depth)
+  }
 }
 
 ///|

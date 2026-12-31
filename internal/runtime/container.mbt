@@ -62,9 +62,7 @@ fn updated(
 
 ///|
 fn isolate(ctx : @model.LogContext) -> @model.LogRecord raise Fault {
-  guard copy_value(Object(ctx.log.attrs), 0) is Object(attrs) else {
-    raise Fault
-  }
+  let attrs = isolated_map(ctx.log.attrs)
   { ..ctx.log, attrs, body: copy_value(ctx.log.body, 0), }
 }
 
@@ -98,6 +96,11 @@ fn resolve_target(
 fn isolated_map(
   m : Map[String, @model.Value],
 ) -> Map[String, @model.Value] raise Fault {
-  guard copy_value(Object(m), 0) is Object(copy) else { raise Fault }
+  let copy = Map([])
+  if !m.is_empty() {
+    for k, value in m {
+      copy[k] = copy_value(value, 1)
+    }
+  }
   copy
 }
