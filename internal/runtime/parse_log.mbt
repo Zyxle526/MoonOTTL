@@ -99,3 +99,17 @@ fn json_value(v : Json, ints : Bool) -> @model.Value raise Fault {
     }
   }
 }
+
+///|
+pub fn decode_body(line : StringView) -> @model.LogContext? {
+  let json = @json.parse(
+    line,
+    preserve_number_repr=true,
+    reject_duplicate_keys=true,
+  ) catch {
+    _ => return None
+  }
+  let body = json_value(json, true) catch { _ => return None }
+  let ctx = @model.LogContext::new("")
+  Some({ ..ctx, log: { ..ctx.log, body, }, })
+}

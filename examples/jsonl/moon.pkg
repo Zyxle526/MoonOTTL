@@ -1,0 +1,5 @@
+import {
+  "Zyxle526/MoonOTTL" @ottl,
+}
+
+pkgtype(kind: "executable")

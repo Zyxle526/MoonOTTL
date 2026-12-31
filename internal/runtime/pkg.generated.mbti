@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn decode_body(StringView) -> @model.LogContext?
+
 pub fn evaluate(@syntax.Condition, @model.LogContext, Int32, @model.SourceSpan, ((Int32) -> Bytes?)?) -> Result[Bool, @model.Diagnostic]
 
 pub fn execute(Array[@syntax.Statement], @model.LogContext, Bool, ((Int32) -> Bytes?)?) -> Result[@model.RunReport, @model.Diagnostic]

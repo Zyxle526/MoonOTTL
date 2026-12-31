@@ -13,11 +13,34 @@ pub fn compile_condition(String) -> Result[Condition, @model.Diagnostic]
 // Errors
 
 // Types and methods
+pub(all) struct BatchReport {
+  rows : Array[BatchRow]
+  processed : Int32
+  first_error : Int32?
+}
+
+pub(all) struct BatchRow {
+  line : Int32
+  result : Result[@model.RunReport, RowError]
+}
+
 type Condition
 pub fn Condition::eval(Self, @model.LogContext, entropy? : (Int32) -> Bytes?) -> Result[Bool, @model.Diagnostic]
 
+pub(all) enum ErrorMode {
+  Stop
+  Collect
+}
+
 type Program
 pub fn Program::run(Self, @model.LogContext, trace? : Bool, entropy? : (Int32) -> Bytes?) -> Result[@model.RunReport, @model.Diagnostic]
+pub fn Program::run_batch(Self, Array[@model.LogContext], mode? : ErrorMode, trace? : Bool, entropy? : (Int32) -> Bytes?) -> BatchReport
+pub fn Program::run_jsonl(Self, String, mode? : ErrorMode, trace? : Bool, entropy? : (Int32) -> Bytes?) -> BatchReport
+
+pub(all) enum RowError {
+  InvalidJson
+  RuleError(@model.Diagnostic)
+}
 
 // Type aliases
 pub using @model {type ChangePath}
