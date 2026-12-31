@@ -11,6 +11,7 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "Sort" | "SliceToMap" => Some(rearrange(name, args, ctx))
     "clear"
     | "limit"
     | "flatten"

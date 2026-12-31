@@ -224,3 +224,10 @@
 {"id":"stringify","rules":["set(log.attributes[\"n\"],42)","stringify_all(log.attributes)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"truncate","rules":["set(log.attributes[\"text\"],\"月光\")","truncate_all(log.attributes,4,true,\"!\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"flatten-collision","rules":["set(log.attributes[\"obj.x\"],1)","set(log.attributes[\"obj\"],{\"x\":2})","flatten(log.attributes,resolve_conflicts=true)"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"numeric-sort","rules":["set(log.body,[3,1,2])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"desc-sort","rules":["set(log.body,[1,2.5,-2])","set(log.body,Sort(log.body,\"desc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"mixed-sort","rules":["set(log.body,[true,\"a\",10])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"slice-map","rules":["set(log.body,[\"a\",\"b\"])","set(log.body,SliceToMap(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"slice-key","rules":["set(log.body,[{\"k\":\"x\",\"v\":1},{\"k\":\"x\",\"v\":2}])","set(log.body,SliceToMap(log.body,[\"k\"],[\"v\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"sort-object","rules":["set(log.body,[{\"x\":2},{\"x\":1}])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"sort-empty","rules":["set(log.body,[])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

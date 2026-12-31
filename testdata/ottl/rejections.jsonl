@@ -56,3 +56,4 @@
 {"id":"invalid-limit","rules":["limit(log.attributes,0,[\"x\"])"],"reason":"Invalid"}
 {"id":"invalid-marker","rules":["truncate_all(log.attributes,1,true,\"...\")"],"reason":"Invalid"}
 {"id":"invalid-depth","rules":["flatten(log.attributes,\"\",0)"],"reason":"Invalid"}
+{"id":"sort-invalid","rules":["set(log.body,Sort(log.body,\"bad\"))"],"reason":"Invalid"}

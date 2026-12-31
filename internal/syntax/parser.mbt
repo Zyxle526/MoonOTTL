@@ -247,6 +247,31 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       self.pattern(args[1], false)
       return Call(tok.raw, args)
     }
+    "Sort" | "SliceToMap" => {
+      self.pos += 1
+      let args = self.arguments(
+        if tok.raw == "Sort" {
+          ["target", "order"]
+        } else {
+          ["target", "key_path", "value_path"]
+        },
+        required=1,
+      )
+      if tok.raw == "Sort" {
+        if !(args[1] is Missing ||
+          args[1] is Literal(Text("asc")) ||
+          args[1] is Literal(Text("desc"))) {
+          raise reject(self.rule, tok.span, "unknown sort order")
+        }
+      } else {
+        for i in 1..<3 {
+          if !(args[i] is Missing) {
+            self.require_list(args[i], true)
+          }
+        }
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

@@ -27,3 +27,4 @@
 {"id":"substring-error-1","rules":["set(log.body,Substring(\"abc\",2,2))"],"stage":"editor","rule":1}
 {"id":"substring-error-2","rules":["set(log.body,Substring(\"abc\",-1,1))"],"stage":"editor","rule":1}
 {"id":"missing-group","rules":["set(log.body,ExtractPatterns(log.body,\"abc\"))"],"stage":"editor","rule":1}
+{"id":"slice-missing","rules":["set(log.body,[{\"a\":1}])","set(log.body,SliceToMap(log.body,[\"k\"]))"],"stage":"editor","rule":2}
