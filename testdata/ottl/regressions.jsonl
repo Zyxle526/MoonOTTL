@@ -1,0 +1,95 @@
+{"id":"missing path is empty","rules":["set(log.body,IsEmpty(log.attributes[\"absent\"]))"]}
+{"id":"empty text differs from whitespace","rules":["set(log.body,\"hit\") where IsEmpty(\"\") and not IsEmpty(\" \")"]}
+{"id":"zero and negative integers have distinct emptiness","rules":["set(log.body,\"hit\") where IsEmpty(0) and not IsEmpty(-1)"]}
+{"id":"empty floating point zero","rules":["set(log.body,IsEmpty(0.0))"]}
+{"id":"false is empty even though present","rules":["set(log.body,IsEmpty(false))"]}
+{"id":"binary zero byte still has length","rules":["set(log.body,IsEmpty(0x00))"]}
+{"id":"unix epoch is not the zero Go time","rules":["set(log.body,IsEmpty(Unix(0)))"]}
+{"id":"duration zero without a unit","rules":["set(log.body,IsEmpty(Duration(\"-0\")))"]}
+{"id":"time with explicit zone is not empty","rules":["set(log.body,IsEmpty(Time(\"1970-01-01\",\"%Y-%m-%d\",\"UTC\")))"]}
+{"id":"zero span identifier is empty","rules":["set(log.body,IsEmpty(log.span_id))"]}
+{"id":"length includes keys whose value is empty","rules":["set(log.body,Len({\"a\":nil,\"b\":1}))"]}
+{"id":"length of raw bytes counts zero octets","rules":["set(log.body,Len(0x0001ff))"]}
+{"id":"hex encodes IEEE float bits","rules":["set(log.body,Hex(1.5))"]}
+{"id":"hex encodes a boolean byte","rules":["set(log.body,Hex(true))"]}
+{"id":"boolean converts to double","rules":["set(log.body,Double(false))"]}
+{"id":"true converted to integer participates in arithmetic","rules":["set(log.body,Int(true) + 3)"]}
+{"id":"fractional nonzero converted to boolean","rules":["set(log.body,Bool(-0.5))"]}
+{"id":"negative integer converts to true","rules":["set(log.body,Bool(-7))"]}
+{"id":"boolean parser accepts uppercase false","rules":["set(log.body,Bool(\"FALSE\"))"]}
+{"id":"float to text keeps fractional digits","rules":["set(log.body,String(-2.75))"]}
+{"id":"real minus promoted integer","rules":["set(log.body,4.25 - 3)"]}
+{"id":"integer division by negative one","rules":["set(log.body,(-9223372036854775807 - 1) / (-1))"]}
+{"id":"base zero allows separator after prefix","rules":["set(log.body,ParseInt(\"0x_FF\",0))"]}
+{"id":"base zero recognizes signed binary","rules":["set(log.body,ParseInt(\"-0B101\",0))"]}
+{"id":"legacy octal and explicit octal agree","rules":["set(log.body,ParseInt(\"010\",0) + ParseInt(\"0o10\",0))"]}
+{"id":"base 36 accepts both letter cases","rules":["set(log.body,ParseInt(\"Zz\",36))"]}
+{"id":"negative fractions truncate toward zero","rules":["set(log.body,Microseconds(Duration(\"-1.999us\")))"]}
+{"id":"subsecond duration with omitted whole part","rules":["set(log.body,Nanoseconds(Duration(\".5ms\")))"]}
+{"id":"microsecond spellings compose","rules":["set(log.body,Nanoseconds(Duration(\"1us2µs3μs\")))"]}
+{"id":"duration on left preserves time zone","rules":["set(log.body,Hour(Duration(\"2h\") + Time(\"2024-01-01 23\",\"%Y-%m-%d %H\",\"Asia/Shanghai\")))"]}
+{"id":"zoned time subtraction crosses midnight","rules":["set(log.body,Day(Time(\"2024-03-01\",\"%Y-%m-%d\",\"UTC\") - Duration(\"1s\")))"]}
+{"id":"subtracting mixed time representations","rules":["set(log.body,Seconds(Time(\"1970-01-02\",\"%Y-%m-%d\",\"UTC\") - Unix(0)))"]}
+{"id":"one nanosecond before epoch floors to negative second","rules":["set(log.body,UnixSeconds(Unix(0) - Duration(\"1ns\")))"]}
+{"id":"negative nanosecond component is normalized","rules":["set(log.body,Nanosecond(Unix(1,-1)))"]}
+{"id":"zero truncation preserves subsecond time","rules":["set(log.body,UnixNano(TruncateTime(Unix(1,123),Duration(\"0\"))))"]}
+{"id":"non calendar duration truncates relative to year one","rules":["set(log.body,UnixSeconds(TruncateTime(Unix(0),Duration(\"7h\"))))"]}
+{"id":"format includes hexadecimal integer and bytes","rules":["set(log.body,Format(\"%x:%x\",[255,\"猫\"]))"]}
+{"id":"format handles dangling percent","rules":["set(log.body,Format(\"rate=%d%\",[3]))"]}
+{"id":"format nil follows Go rendering","rules":["set(log.body,Format(\"%v\",[log.attributes[\"missing\"]]))"]}
+{"id":"negative zero padding follows sign","rules":["set(log.body,Format(\"%05d\",[-12]))"]}
+{"id":"incorrect string verb reports integer kind","rules":["set(log.body,Format(\"%s\",[1]))"]}
+{"id":"incorrect decimal verb reports boolean kind","rules":["set(log.body,Format(\"%d\",[false]))"]}
+{"id":"extra arguments remain visible in Go format","rules":["set(log.body,Format(\"%s\",[\"ok\",42]))"]}
+{"id":"safe substring drops incomplete trailing character","rules":["set(log.body,Substring(\"a猫b\",0,3,true))"]}
+{"id":"UTF8 safe substring wholly inside one scalar","rules":["set(log.body,Substring(\"🐈\",1,2,true))"]}
+{"id":"list index finds first equal element","rules":["set(log.body,Index([\"a\",\"b\",\"a\"],\"a\"))"]}
+{"id":"missing list element has negative index","rules":["set(log.body,Index([1,2],3))"]}
+{"id":"latin1 high bytes preserve code points","rules":["set(log.body,Decode(0x80ff,\"iso-8859-1\"))"]}
+{"id":"ASCII decoder replaces a high byte","rules":["set(log.body,Decode(0x618062,\"ascii\"))"]}
+{"id":"base64 ignores carriage return and newline","rules":["set(log.body,Decode(\"YQ==\\r\\n\",\"base64\"))"]}
+{"id":"URL safe unpadded base64 round trip","rules":["set(log.body,Decode(Base64Encode(\"☃?\",\"base64-raw-url\"),\"base64-raw-url\"))"]}
+{"id":"base zero rejects doubled digit separators","rules":["set(log.body,ParseInt(\"0x1__2\",0))"],"stage":"editor","rule":1}
+{"id":"base zero rejects a trailing separator","rules":["set(log.body,ParseInt(\"123_\",0))"],"stage":"editor","rule":1}
+{"id":"duration rejects a sign without digits","rules":["set(log.body,Duration(\"+\"))"],"stage":"editor","rule":1}
+{"id":"duration rejects dot without fraction","rules":["set(log.body,Duration(\".s\"))"],"stage":"editor","rule":1}
+{"id":"duration rejects truncated microsecond suffix","rules":["set(log.body,Duration(\"42u\"))"],"stage":"editor","rule":1}
+{"id":"duration cannot end with a bare number","rules":["set(log.body,Duration(\"3m2\"))"],"stage":"editor","rule":1}
+{"id":"duration rejects unsupported day unit","rules":["set(log.body,Duration(\"1d\"))"],"stage":"editor","rule":1}
+{"id":"overflow in duration fractional addition","rules":["set(log.body,Duration(\"9223372036.854775808s\"))"],"stage":"editor","rule":1}
+{"id":"invalid base64 alphabet is an editor failure","rules":["set(log.body,Decode(\"!!!!\",\"base64\"))"],"stage":"editor","rule":1}
+{"id":"raw base64 refuses padding","rules":["set(log.body,Decode(\"YQ==\",\"base64-raw\"))"],"stage":"editor","rule":1}
+{"id":"calendar refuses impossible date","rules":["set(log.body,Time(\"2023-02-29\",\"%Y-%m-%d\"))"],"stage":"editor","rule":1}
+{"id":"missing target cannot be measured","rules":["set(log.body,Len(log.attributes[\"none\"]))"],"stage":"editor","rule":1}
+{"id":"integer conversion refuses decimal underscores","rules":["set(log.body,Int(Concat([\"1\",\"2\"],\"_\")))"],"stage":"editor","rule":1}
+{"id":"invalid dynamic clock argument","rules":["set(log.body,UnixSeconds(log.body))"],"stage":"editor","rule":1}
+{"id":"invalid UTF8 safety flag","rules":["set(log.body,Substring(\"hello\",0,1,1))"],"stage":"compile","rule":1}
+{"id":"dynamic format string rejected","rules":["set(log.body,Format(log.body,[\"a\"]))"],"stage":"compile","rule":1}
+{"id":"empty binary literal","rules":["set(log.body,0x)"],"stage":"compile","rule":1}
+{"id":"duplicate unary sign rejected","rules":["set(log.body,--2)"],"stage":"compile","rule":1}
+{"id":"decode literal with malformed escape","rules":["set(log.body,\"bad\\q\")"],"stage":"compile","rule":1}
+{"id":"boolean container index","rules":["set(log.body,log.attributes[true])"],"stage":"compile","rule":1}
+{"id":"invalid exponent with sign and no digits","rules":["set(log.body,2.0e+)"],"stage":"compile","rule":1}
+{"id":"shorter string sorts before its extension","rules":["set(log.body,\"hit\") where \"a\" < \"aa\""]}
+{"id":"fraction on left compares to integer","rules":["set(log.body,\"hit\") where 1.125 > 1"]}
+{"id":"real ordering retains fraction","rules":["set(log.body,\"hit\") where 1.2 < 1.3"]}
+{"id":"three way disjunction evaluates last alternative","rules":["set(log.body,\"hit\") where false or false or log.body == \"abc\""]}
+{"id":"three way conjunction skips final invalid predicate","rules":["set(log.body,\"hit\") where true and false and Bool(log.body)"]}
+{"id":"boolean ordering follows upstream","rules":["set(log.body,\"hit\") where true > false"]}
+{"id":"base conversion in predicate reports condition phase","rules":["set(log.body,\"hit\") where ParseInt(log.body,10) > 0"],"stage":"condition","rule":1}
+{"id":"severity requires text","rules":["set(log.severity_text,1)"],"stage":"editor","rule":1}
+{"id":"missing trace identifier source","rules":["set(log.trace_id,TraceID(log.attributes[\"none\"]))"],"stage":"editor","rule":1}
+{"id":"skipped severity assignment never inspects its source","rules":["set(log.severity_text,1) where false"]}
+{"id":"month beyond calendar range","rules":["set(log.body,Month(Time(\"2024-13-01\",\"%Y-%m-%d\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"day zero cannot roll into previous month","rules":["set(log.body,Month(Time(\"2024-03-00\",\"%Y-%m-%d\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"hour outside clock range","rules":["set(log.body,Month(Time(\"2024-04-01 24:00:00\",\"%Y-%m-%d %H:%M:%S\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"minute outside clock range","rules":["set(log.body,Month(Time(\"2024-04-01 12:60:00\",\"%Y-%m-%d %H:%M:%S\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"second outside clock range","rules":["set(log.body,Month(Time(\"2024-04-01 12:00:60\",\"%Y-%m-%d %H:%M:%S\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"trailing date garbage is not a timestamp","rules":["set(log.body,Month(Time(\"2024-03-01extra\",\"%Y-%m-%d\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"unsupported ordinal directive with numeric input","rules":["set(log.body,Month(Time(\"2024-060\",\"%Y-%j\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"abbreviated English month and abbreviated year","rules":["set(log.body,Month(Time(\"29 Feb 24\",\"%d %b %y\",\"UTC\")))"]}
+{"id":"full month accepts leap year divisible by 400","rules":["set(log.body,Month(Time(\"29 February 2000\",\"%d %B %Y\",\"UTC\")))"]}
+{"id":"century without leap day","rules":["set(log.body,Month(Time(\"29 February 1900\",\"%d %B %Y\",\"UTC\")))"],"stage":"editor","rule":1}
+{"id":"explicit numeric UTC offset","rules":["set(log.body,Month(Time(\"2024-03-01 +0000\",\"%Y-%m-%d %z\",\"UTC\")))"]}
+{"id":"named weekday and escaped percent","rules":["set(log.body,Month(Time(\"Fri 2024-03-01 %\",\"%a %Y-%m-%d %%\",\"UTC\")))"]}
+{"id":"invalid date in a predicate","rules":["set(log.body,\"bad\") where Year(Time(\"2023-02-29\",\"%Y-%m-%d\")) > 2000"],"stage":"condition","rule":1}

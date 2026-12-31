@@ -105,11 +105,53 @@ fn expected(
 ///|
 test "replay official OTTL fixtures" {
   for line in oracle_cases.split("\n") {
-    let f : Case = @json.from_json(@json.parse(line))
-    if failing_prefix(f) is Some(n) {
-      fail("\{f.id} first mismatch at prefix \{n}")
-    }
+    check_success_case(line)
   }
+}
+
+///|
+fn check_success_case(raw : StringView) -> Unit raise {
+  let f : Case = @json.from_json(@json.parse(raw))
+  if failing_prefix(f) is Some(n) {
+    fail("\{f.id} first mismatch at prefix \{n}")
+  }
+}
+
+///|
+fn check_error_case(raw : StringView) -> Unit raise {
+  let f : Boundary = @json.from_json(@json.parse(raw))
+  let ctx = @MoonOTTL.LogContext::new("abc")
+  let result = @MoonOTTL.compile(f.rules.unwrap())
+  if f.stage == Some("compile") {
+    guard result is Err(d) else { fail(f.id) }
+    assert_true(
+      d.phase == Compile && d.rule == f.rule.unwrap() && d.trace.is_empty(),
+      msg=f.id,
+    )
+    return
+  }
+  guard result is Ok(p) else { fail("unexpected rejection: " + f.id) }
+  guard p.run(ctx, trace=true) is Err(d) && p.run(ctx) is Err(off) else {
+    fail(f.id)
+  }
+  assert_true(
+    d.rule == f.rule.unwrap() &&
+    d.trace.length() == d.rule &&
+    d.trace[d.rule - 1].status == Failed,
+    msg=f.id,
+  )
+  assert_true(
+    off.trace.is_empty() &&
+    off.rule == d.rule &&
+    off.phase == d.phase &&
+    off.problem == d.problem,
+    msg=f.id,
+  )
+  assert_true(
+    (d.phase == Evaluate && f.stage == Some("condition")) ||
+    (d.phase == Execute && f.stage == Some("editor")),
+    msg=f.id,
+  )
 }
 
 ///|
@@ -248,24 +290,8 @@ test "compare condition snapshots directly and verify first failure stage" {
       let p = @MoonOTTL.compile_condition(src).unwrap()
       assert_true(p.eval(ctx).unwrap() == f.matched.unwrap(), msg=f.id)
       compared += 1
-    } else if f.stage == Some("compile") {
-      guard @MoonOTTL.compile(f.rules.unwrap()) is Err(d) else { fail(f.id) }
-      assert_true(d.phase == Compile && d.rule == f.rule.unwrap(), msg=f.id)
-      compared += 1
     } else {
-      let p = @MoonOTTL.compile(f.rules.unwrap()).unwrap()
-      guard p.run(ctx, trace=true) is Err(d) else { fail(f.id) }
-      assert_true(
-        d.rule == f.rule.unwrap() &&
-        d.trace.length() == d.rule &&
-        d.trace[d.rule - 1].status == Failed,
-        msg=f.id,
-      )
-      assert_true(
-        (d.phase == Evaluate && f.stage == Some("condition")) ||
-        (d.phase == Execute && f.stage == Some("editor")),
-        msg=f.id,
-      )
+      check_error_case(line)
       compared += 1
     }
   }

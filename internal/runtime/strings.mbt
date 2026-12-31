@@ -134,21 +134,48 @@ fn format_text(
         if verb == 'v' {
           x
         } else {
-          let kind = match v {
-            Text(_) => "string"
-            Integer(_) => "int64"
-            Real(_) => "float64"
-            Flag(_) => "bool"
-            _ => raise Fault
-          }
+          let kind = format_kind(v)
           "%!" + verb.to_string() + "(" + kind + "=" + x + ")"
         }
       }
     }
+    let sign = zero && (verb == 'd' || verb == 'x') && text.has_prefix("-")
+    if sign {
+      out.write_char('-')
+    }
     for _ in 0..<(width - text.char_length()) {
       out.write_char(if zero { '0' } else { ' ' })
     }
-    out.write_string(text)
+    out.write_string(if sign { text[1:].to_owned() } else { text })
+  }
+  if index < values.length() {
+    out.write_string("%!(EXTRA ")
+    for j in index..<values.length() {
+      if j != index {
+        out.write_string(", ")
+      }
+      let v = values[j]
+      if v is Empty {
+        out.write_string("<nil>")
+        continue
+      }
+      guard @syntax.convert("String", Some(v)) is Ok(Some(Text(x))) else {
+        raise Fault
+      }
+      out.write_string(format_kind(v) + "=" + x)
+    }
+    out.write_char(')')
   }
   out.to_string()
+}
+
+///|
+fn format_kind(v : @model.Value) -> String raise Fault {
+  match v {
+    Text(_) => "string"
+    Integer(_) => "int64"
+    Real(_) => "float64"
+    Flag(_) => "bool"
+    _ => raise Fault
+  }
 }

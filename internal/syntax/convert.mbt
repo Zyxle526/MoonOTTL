@@ -33,14 +33,15 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
           Flag(
             match v {
               None | Some(Empty) => true
-              Some(Binary(b)) | Some(Identifier(b)) => b.length() == 0
+              Some(Binary(b)) => b.length() == 0
+              Some(Identifier(b)) => b.iter().all(x => x == 0)
               Some(Text(x)) => x.is_empty()
               Some(Integer(x)) => x == 0L
               Some(Real(x)) => x == 0.0
               Some(Flag(x)) => !x
               Some(Object(x)) => x.is_empty()
-              Some(Zoned(_, _)) => false
-              Some(Duration(x)) | Some(Timestamp(x)) => x == 0L
+              Some(Zoned(_, _)) | Some(Timestamp(_)) => false
+              Some(Duration(x)) => x == 0L
               Some(List(x)) => x.is_empty()
             },
           ),
@@ -48,6 +49,7 @@ pub fn convert(name : String, v : @model.Value?) -> Result[@model.Value?, Unit] 
       )
     ("Len", _) => {
       let size = match v {
+        Some(Binary(x)) => x.length()
         Some(Object(x)) => x.length()
         Some(List(x)) => x.length()
         Some(Text(x)) => @utf8.encode(x).length()

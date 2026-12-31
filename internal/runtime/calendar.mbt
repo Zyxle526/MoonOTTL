@@ -15,6 +15,7 @@ fn calendar(
       raise Fault
     }
     guard @tz.Tz::from_str(zone) is Some(tz) else { raise Fault }
+    validate_wall_time(format, src)
     guard @tz.strptime(format, src, tz) is Some(dt) else { raise Fault }
     return Zoned(dt.timestamp() * 1000000000L, zone)
   }

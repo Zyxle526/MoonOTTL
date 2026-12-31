@@ -887,20 +887,16 @@ fn parse(src : String, rule : Int32, depth : Int32) -> Statement raise Invalid {
   let action : Action = if p.take("set") {
     let mut target : Path = Body
     let mut value : Operand = Missing
-    let mut begin = span
     let mut source = span
     p.slots(["target", "value"], i => {
       if i == 0 {
         target = p.path(true)
       } else {
-        begin = p.current().span
+        let begin = p.current().span
         value = p.operand()
         source = p.extent(begin)
       }
     })
-    if target is Severity && value is Literal(v) && !(v is Text(_)) {
-      raise reject(rule, begin, "string required", problem=TypeMismatch)
-    }
     Assign(target, value, source)
   } else if [
       "clear", "limit", "flatten", "merge_maps", "stringify_all", "truncate_all",

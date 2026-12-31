@@ -317,3 +317,13 @@ test "input rule array is not consulted after compilation" {
   rules[0] = "set(log.body,2)"
   assert_true(p.run(sample("")).unwrap().log.body == Integer(1L))
 }
+
+///|
+test "bad calendar input does not terminate JSONL collection" {
+  let p = one("set(log.body,Day(Time(log.body,\"%Y-%m-%d\")))")
+  let report = p.run_jsonl("\"2023-02-29\"\n\"2024-02-29\"", mode=Collect)
+  assert_true(
+    report.first_error == Some(1) &&
+    report.rows[1].result.unwrap().log.body == Integer(29L),
+  )
+}
