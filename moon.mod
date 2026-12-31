@@ -14,4 +14,6 @@ import {
   "walkzzz/chrono_tz-mbt@0.1.9",
   "moonbit-community/unicode-data@0.9.0",
   "jiujitong/moonbit-regexp@0.1.1",
+  "cravan371/xpath-evaluator@0.1.0",
+  "Milky2018/xml@0.6.1",
 }

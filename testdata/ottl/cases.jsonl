@@ -243,3 +243,9 @@
 {"id":"grok","rules":["set(log.body,ExtractGrokPatterns(\"abc 42\",\"%{WORD:name} %{INT:count:int}\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"grok-no","rules":["set(log.body,ExtractGrokPatterns(\"abc\",\"%{INT:count}\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"grok-define","rules":["set(log.body,ExtractGrokPatterns(\"X7\",\"%{CODE:id}\",true,[\"CODE=X[0-9]\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-parse","rules":["set(log.body,ParseXML(\"<r a=\\\"1\\\">hi<c>child</c></r>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-ns","rules":["set(log.body,ParseXML(\"<n:r xmlns:n=\\\"urn:test\\\"><n:a>v</n:a></n:r>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-simple","rules":["set(log.body,ParseSimplifiedXML(\"<r><a>1</a><a>2</a></r>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-query","rules":["set(log.body,GetXML(\"<r><a>1</a><a>2</a></r>\",\"//a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-attr","rules":["set(log.body,GetXML(\"<r a=\\\"t\\\"/>\",\"//@a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-empty","rules":["set(log.body,GetXML(\"<r/>\",\"//x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

@@ -1,4 +1,5 @@
 import {
+  "cravan371/xpath-evaluator" @xp,
   "moonbitlang/core/encoding/csv",
   "moonbitlang/core/json",
   "jiujitong/moonbit-regexp" @re,

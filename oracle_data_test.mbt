@@ -247,6 +247,12 @@ let oracle_cases : String =
   #|{"id":"grok","rules":["set(log.body,ExtractGrokPatterns(\"abc 42\",\"%{WORD:name} %{INT:count:int}\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"count\":\"i:42\",\"name\":\"s:abc\"}","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"grok-no","rules":["set(log.body,ExtractGrokPatterns(\"abc\",\"%{INT:count}\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{}","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"grok-define","rules":["set(log.body,ExtractGrokPatterns(\"X7\",\"%{CODE:id}\",true,[\"CODE=X[0-9]\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"id\":\"s:X7\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-parse","rules":["set(log.body,ParseXML(\"\u003cr a=\\\"1\\\"\u003ehi\u003cc\u003echild\u003c/c\u003e\u003c/r\u003e\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"attributes\":\"m:{\\\"a\\\":\\\"s:1\\\"}\",\"children\":\"l:[\\\"m:{\\\\\\\"content\\\\\\\":\\\\\\\"s:child\\\\\\\",\\\\\\\"tag\\\\\\\":\\\\\\\"s:c\\\\\\\"}\\\"]\",\"content\":\"s:hi\",\"tag\":\"s:r\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-ns","rules":["set(log.body,ParseXML(\"\u003cn:r xmlns:n=\\\"urn:test\\\"\u003e\u003cn:a\u003ev\u003c/n:a\u003e\u003c/n:r\u003e\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"attributes\":\"m:{\\\"n\\\":\\\"s:urn:test\\\"}\",\"children\":\"l:[\\\"m:{\\\\\\\"content\\\\\\\":\\\\\\\"s:v\\\\\\\",\\\\\\\"tag\\\\\\\":\\\\\\\"s:a\\\\\\\"}\\\"]\",\"tag\":\"s:r\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-simple","rules":["set(log.body,ParseSimplifiedXML(\"\u003cr\u003e\u003ca\u003e1\u003c/a\u003e\u003ca\u003e2\u003c/a\u003e\u003c/r\u003e\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"r\":\"m:{\\\"a\\\":\\\"l:[\\\\\\\"s:1\\\\\\\",\\\\\\\"s:2\\\\\\\"]\\\"}\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-query","rules":["set(log.body,GetXML(\"\u003cr\u003e\u003ca\u003e1\u003c/a\u003e\u003ca\u003e2\u003c/a\u003e\u003c/r\u003e\",\"//a\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003ca\u003e1\u003c/a\u003e\u003ca\u003e2\u003c/a\u003e","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-attr","rules":["set(log.body,GetXML(\"\u003cr a=\\\"t\\\"/\u003e\",\"//@a\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:t","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"xml-empty","rules":["set(log.body,GetXML(\"\u003cr/\u003e\",\"//x\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -312,6 +318,7 @@ let rejection_cases : String =
   #|{"id":"kv-sep","rules":["set(log.body, ParseKeyValue(\"a\",\",\",\",\"))"],"reason":"Invalid"}
   #|{"id":"bad-csv","rules":["set(log.body,ParseCSV(\"a\",\"b\",\"++\"))"],"reason":"Invalid"}
   #|{"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
+  #|{"id":"xpath-syntax","rules":["set(log.body,GetXML(\"abc\",\"///[\"))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -352,3 +359,4 @@ let boundary_cases : String =
   #|{"id":"json-empty","rules":["set(log.body,ParseJSON(\"\"))"],"stage":"editor","rule":1}
   #|{"id":"kv-unterminated","rules":["set(log.body,ParseKeyValue(\"x=\\\"bad\"))"],"stage":"editor","rule":1}
   #|{"id":"missing-csv","rules":["set(log.body,ParseCSV(\"a\",\"a,b\"))"],"stage":"editor","rule":1}
+  #|{"id":"xml-invalid","rules":["set(log.body,ParseXML(\"<r>\"))"],"stage":"editor","rule":1}

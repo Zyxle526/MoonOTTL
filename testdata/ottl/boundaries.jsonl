@@ -35,3 +35,4 @@
 {"id":"json-empty","rules":["set(log.body,ParseJSON(\"\"))"],"stage":"editor","rule":1}
 {"id":"kv-unterminated","rules":["set(log.body,ParseKeyValue(\"x=\\\"bad\"))"],"stage":"editor","rule":1}
 {"id":"missing-csv","rules":["set(log.body,ParseCSV(\"a\",\"a,b\"))"],"stage":"editor","rule":1}
+{"id":"xml-invalid","rules":["set(log.body,ParseXML(\"<r>\"))"],"stage":"editor","rule":1}

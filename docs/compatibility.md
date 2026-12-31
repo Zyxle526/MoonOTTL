@@ -119,3 +119,11 @@ CSV 使用 MoonBit core 的 csv 解码器。Grok 的 245 条模式定义由
 生成，采用 Apache-2.0，见 [NOTICE](../NOTICE-GROK.txt)。
 `go run . -check` 同时验证模式表。模式表条数不代表正则语法兼容度。
 实际对拍覆盖命名字段、类型提示、自定义定义和无匹配。
+
+## XML
+
+[XPath 1.0 求值器 0.1.0](https://github.com/cravan371/xpath-evaluator)（MIT）
+使用 [Milky2018/xml 0.6.1](https://github.com/moonbit-community/xml-mbt)（Apache-2.0）。
+模块显式声明 XML 版本以兼容当前工具链。解析树最大深度为 64。
+已比对命名空间声明、局部名、属性、重复子元素、查询多项与无匹配。
+带前缀的 XPath 与序列化保真度仍需核对。

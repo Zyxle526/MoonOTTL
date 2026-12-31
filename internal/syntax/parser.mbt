@@ -338,6 +338,26 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "ParseXML" | "ParseSimplifiedXML" | "GetXML" => {
+      self.pos += 1
+      let args = self.arguments(
+        if tok.raw == "GetXML" {
+          ["target", "x_path"]
+        } else {
+          ["target"]
+        },
+      )
+      self.require_string(args[0])
+      if args.length() == 2 {
+        guard args[1] is Literal(Text(path)) else {
+          raise reject(self.rule, tok.span, "expected XPath")
+        }
+        ignore(@xp.compile(path, @xp.StaticContext::new())) catch {
+          _ => raise reject(self.rule, tok.span, "invalid XPath")
+        }
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")
