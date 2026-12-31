@@ -50,7 +50,14 @@ jobs:
         run: moon build --target wasm
 
       - name: Run log preview
-        run: moon run examples/log_preview
+        run: |
+          moon run examples/log_preview
+          moon run examples/jsonl
+
+      - name: Verify an independent consumer of the local archive
+        if: matrix.target == 'wasm-gc'
+        shell: pwsh
+        run: ./tools/verify-consumer.ps1
 
   oracle:
     runs-on: ubuntu-24.04

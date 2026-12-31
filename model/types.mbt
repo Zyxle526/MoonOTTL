@@ -123,3 +123,13 @@ pub(all) struct RunReport {
   trace : Array[TraceStep]
   log : LogRecord
 }
+
+///|
+/// Numbering starts at one. None means a program ended before this rule.
+/// Changed carries the affected path, even when both sides wrote different values there.
+pub(all) struct Difference {
+  record : Int32
+  rule : Int32
+  left : Status?
+  right : Status?
+}

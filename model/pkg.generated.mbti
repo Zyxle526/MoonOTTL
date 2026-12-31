@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "Zyxle526/MoonOTTL/internal/model"
+package "Zyxle526/MoonOTTL/model"
 
 import {
   "moonbitlang/core/debug",
@@ -30,6 +30,13 @@ pub(all) struct Diagnostic {
   rule : Int32
   span : SourceSpan
   message : String
+}
+
+pub(all) struct Difference {
+  record : Int32
+  rule : Int32
+  left : Status?
+  right : Status?
 }
 
 pub(all) struct LogContext {

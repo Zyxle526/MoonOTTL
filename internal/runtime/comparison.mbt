@@ -1,14 +1,4 @@
 ///|
-/// Numbering starts at one. None means a program ended before this rule.
-/// Changed carries the affected path, even when both sides wrote different values there.
-pub(all) struct Difference {
-  record : Int32
-  rule : Int32
-  left : @model.Status?
-  right : @model.Status?
-}
-
-///|
 fn limit_error(
   rule : Int32,
   span : @model.SourceSpan,
@@ -124,7 +114,7 @@ pub fn compare(
   inputs : Array[@model.LogContext],
   ld : Int32,
   rd : Int32,
-) -> Difference? {
+) -> @model.Difference? {
   for n, ctx in inputs {
     let mut a = start_side(ctx, ld)
     let mut b = start_side(ctx, rd)

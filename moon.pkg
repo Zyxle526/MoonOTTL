@@ -1,5 +1,5 @@
 import {
-  "Zyxle526/MoonOTTL/internal/model",
+  "Zyxle526/MoonOTTL/model",
   "Zyxle526/MoonOTTL/internal/syntax",
   "Zyxle526/MoonOTTL/internal/runtime",
 }

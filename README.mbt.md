@@ -1,6 +1,12 @@
 # MoonOTTL
 
 Preview OTTL log rules offline. Run these examples with `moon test README.mbt.md --deny-warn`.
+The local build is 0.2.0. To test the packaged module from a fresh project,
+run `pwsh -File tools/verify-consumer.ps1` from the repository root. It unzips
+the local archive and runs a separate app on Native and Wasm-GC.
+In a package manifest use `import { "Zyxle526/MoonOTTL" @ottl, }`.
+The tests here use the default package name `@MoonOTTL`.
+
 See [compatibility](docs/compatibility.md) for supported syntax and reference versions.
 
 ## Remove a credential before exporting a record
@@ -35,7 +41,7 @@ test "replay" {
 
 ## Keep the input intact after a failed write
 
-The current scalar evaluator requires text for severity. Rule numbers start at one.
+MoonOTTL requires text for severity. Rule numbers start at one.
 
 ```mbt check
 ///|
@@ -169,3 +175,86 @@ test "read JSON count" {
   assert_true(p.run(ctx).unwrap().log.body == Integer(9007199254740993L))
 }
 ```
+
+## Replay JSON Lines and retain the bad line number
+
+Each JSON value becomes the log body. A blank line is invalid. A trailing
+newline is allowed. Collect continues after a failure. Stop, the default,
+includes the failing row in the processed count.
+
+```mbt check
+///|
+test "JSON Lines with one broken row" {
+  let p = @MoonOTTL.compile(["set(log.body, log.body[\"service\"])"]).unwrap()
+  let input = "{\"service\":\"cart\"}\nbad\n{\"service\":\"billing\"}\n"
+  let all = p.run_jsonl(input, mode=Collect)
+  assert_true(all.first_error == Some(2) && all.processed == 3)
+  assert_true(all.rows[1].result is Err(InvalidJson))
+  assert_true(all.rows[2].result.unwrap().log.body == Text("billing"))
+  assert_true(p.run_jsonl(input).processed == 2)
+}
+```
+
+## Compare two alert policies
+
+Use deterministic rules for comparisons. Clocks and UUIDs can differ
+between runs even with identical inputs. A Changed status includes a path.
+The comparison also detects differing writes to the same path.
+
+```mbt check
+///|
+test "alert severity changed" {
+  let inputs = [
+    @MoonOTTL.LogContext::new("ok"),
+    @MoonOTTL.LogContext::new("slow"),
+  ]
+  let a = @MoonOTTL.compile([
+    "set(log.severity_text, \"WARN\") where log.body == \"slow\"",
+  ]).unwrap()
+  let b = @MoonOTTL.compile([
+    "set(log.severity_text, \"ERROR\") where log.body == \"slow\"",
+  ]).unwrap()
+  let diff = a.first_difference(b, inputs).unwrap()
+  assert_true(diff.record == 2 && diff.rule == 1)
+  assert_true(diff.left == Some(Changed(Severity)) && diff.left == diff.right)
+  let rows = b.run_batch(inputs, trace=true)
+  assert_eq(rows.rows[1].result.unwrap().log.severity, "ERROR")
+}
+```
+
+## Limit nested input before applying changes
+
+```mbt check
+///|
+test "bound input depth" {
+  let p = @MoonOTTL.compile(["set(log.body, 1)"], max_container_depth=1).unwrap()
+  let r = p.run_jsonl("[[1]]")
+  guard r.rows[0].result is Err(RuleError(d)) else { fail("depth") }
+  assert_true(d.problem == Limit)
+}
+```
+
+## Extract a request ID
+
+```mbt check
+///|
+test "read a named capture" {
+  let p = @MoonOTTL.compile([
+    "set(log.body, ExtractPatterns(log.body, \"id=(?P<id>[0-9]+)\")[\"id\"])",
+  ]).unwrap()
+  let r = p.run(@MoonOTTL.LogContext::new("GET / id=42")).unwrap()
+  assert_true(r.log.body == Text("42"))
+}
+```
+
+Host requirements and errors
+----------------------------
+
+`UUID` and `UUIDv7` use the platform entropy source. Supply
+`entropy~` with a secure host callback returning exactly the requested bytes
+when the target lacks one, including Wasm-GC on RC3. Missing entropy is a
+runtime error. Trace paths may contain sensitive key names. Handle
+`Err` for untrusted rules and logs. The examples unwrap known inputs.
+
+See the [coverage table](docs/coverage.md), [benchmarks](docs/performance.md)
+and [third-party notices](THIRD_PARTY_NOTICES.md). Apache-2.0.

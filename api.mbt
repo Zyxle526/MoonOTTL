@@ -10,6 +10,7 @@ pub using @model {
   type LogContext,
   type SourceSpan,
   type Diagnostic,
+  type Difference,
   type RunReport,
 }
 
@@ -126,9 +127,6 @@ pub fn Condition::eval(
 fn valid_depths(expression : Int32, container : Int32) -> Bool {
   expression >= 1 && expression <= 64 && container >= 1 && container <= 64
 }
-
-///|
-pub using @runtime {type Difference}
 
 ///|
 /// Compare observable changes, including transient values, without disclosing payloads.

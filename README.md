@@ -2,20 +2,28 @@
 
 纯 MoonBit 的 OpenTelemetry 日志规则解释器。可以在本地预览属性清洗、字段补齐和严重级别调整。库本身不需要 Go、Collector 或网络，当前支持 OTTL 日志语句的一个子集。
 
-## 兼容目标与实测案例
+## 适用范围
 
-终验目标为 OpenTelemetry `pkg/ottl v1.6.0` 默认开关下的完整日志上下文，使用显式路径。当前版本只实现下方支持矩阵中的子集。可查阅[逐项交付范围与案例](docs/compatibility.md)、[上游标准函数清单](docs/standard-functions.txt)和[官方解释器测试](tools/oracle/compatibility_test.go)。清单记录的是目标，Go 测试只验证参考行为。
+以 OpenTelemetry `pkg/ottl v1.6.0` 的日志上下文、显式路径和默认功能开关为基准。适合在修改 Collector 配置前，用一批样例日志检查字段会怎样变化。比如清洗网关授权字段、补齐服务标签、比较两版告警规则。
+
+[可执行教程](README.mbt.md) · [兼容范围和差异](docs/compatibility.md) · [函数执行覆盖](docs/coverage.md) · [双后端性能](docs/performance.md)
 
 ## 本地运行
 
 需要 MoonBit 工具链。默认后端为 Wasm-GC。当前接口文件使用 moon 0.1.20261218、moonc v1.0.0-rc3 生成。使用 RC2 运行 `moon info` 会产生文件头注释差异。进入模块根目录运行以下命令。
 
+默认分支可以直接运行。首次安装需联网获取 MoonBit 依赖。
+
 ```sh
+git clone https://github.com/Zyxle526/MoonOTTL.git
+cd MoonOTTL
+moon update
 moon check --deny-warn
 moon test --deny-warn
 moon fmt --check
 moon info
 moon build
+moon test README.mbt.md --deny-warn
 moon run examples/log_preview
 ```
 
@@ -32,39 +40,43 @@ input unchanged: true
 
 `missing` 的资源属性没有服务名，因此不会写入空标签。`existing` 保留已有的 billing 标签。`replay` 再次执行时仍会尝试删除授权字段，但字段已经不存在，所以状态为 `unchanged`。
 
-## 接入方式
+## 在自己的项目里使用
 
-在包含此本地模块的 MoonBit 工程中，按 [示例包](examples/log_preview/moon.pkg) 导入 `Zyxle526/MoonOTTL`，别名为 `@ottl`。公开入口见 [pkg.generated.mbti](pkg.generated.mbti)，数据类型由根包重新导出。
+当前源码版本为 0.2.0，尚未发布到 Mooncakes。在仓库根目录用 PowerShell 7 执行 `pwsh -File tools/verify-consumer.ps1` 可以直接验证本地包。[脚本](tools/verify-consumer.ps1)调用 `moon package`，在新建的临时目录中解压为 lib，建立独立 demo 模块，用 `moon work init lib demo` 连接两个模块，再从 demo 目录运行 `moon run . --target wasm-gc` 和 `moon run . --target native`。脚本会打印临时目录供检查。两端预期输出相同。
+
+```text
+service=checkout removed=true severity=WARN
+first difference record=1 rule=1
+```
+
+手动接入时，把本地源码与自己的项目放在同一个 MoonBit 工作区。在项目的 moon.mod 中加入 `import { "Zyxle526/MoonOTTL@0.2.0", }`。发布后可使用 `moon add Zyxle526/MoonOTTL@0.2.0` 获取依赖。消费包的 moon.pkg 导入 `import { "Zyxle526/MoonOTTL" @ottl, }` 即可。[公开接口](pkg.generated.mbti)从根包提供。
 
 ```mbt
-let program = @ottl.compile([
-  "set(log.body, \"ready\") where IsString(log.body)",
-  "delete_key(log.attributes, \"authorization\")",
-]).unwrap()
-let input = @ottl.LogContext::new("incoming", attrs={"authorization": Text("demo")})
-let report = program.run(input, trace=true).unwrap()
-println(report.log.body)
+fn main {
+  let program = @ottl.compile(["delete_key(log.attributes, \"authorization\")"]).unwrap()
+  let input = @ottl.LogContext::new("incoming", attrs={"authorization": Text("demo")})
+  let report = program.run(input, trace=true).unwrap()
+  println(report.log.attrs.is_empty())
+}
 ```
 
 示例使用已知规则。对外部输入请分别处理 `compile` 和 `run` 的 `Err(Diagnostic)`。编译校验整组规则，执行时对日志做独立复制。失败在首错停止，返回诊断和可选轨迹，原记录不变。一个程序可多次运行，各次互相隔离。
 
-## 支持矩阵
+## 规则与回放
 
-| 能力 | 当前边界 | 对应验证 |
-|---|---|---|
-| `set` | 可写 `log.body`、`log.severity_text` 和 `log.attributes["key"]`。正文支持结构化值，严重级别文本使用字符串 | body、read-level、copy、bool、limit、min-input |
-| 读取 | 上述路径及可读写的 `resource.attributes["key"]`。键名内的点保留原义 | dotted、copy、demo-missing |
-| `delete_key` | 仅 `log.attributes` 和字符串键表达式。删除缺失键无副作用 | double-drop、drop-then-check |
-| 标量 | 双引号字符串采用 JSON 转义子集、布尔值、有符号 64 位整数和浮点数。属性写入 `nil` 保留键 | utf、literal、no-coercion、trace_test.mbt |
-| 比较 | `== != < <= > >=`。不做字符串和数字互转，整数与浮点数可以混合比较。缺失与空串有别 | where-1 至 where-13 |
-| 逻辑 | `where`、`IsString` 条件、括号，优先级 `not > and > or`，短路求值 | logic-1 至 logic-9、logic_wbtest.mbt |
-| 顺序和追踪 | 每个输入字符串一条规则，后续读取前面写入的值。可区分跳过、无变化、修改、失败 | sequence_test.mbt、oracle_test.mbt、trace_test.mbt |
+| 入口 | 用途 |
+|---|---|
+| `compile` / `Program::run` | 一次编译一组规则，每个字符串一条语句。支持命名参数、嵌套调用、算术、布尔短路、动态索引和条件编辑 |
+| `compile_condition` / `Condition::eval` | 独立判断是否命中，不写入字段 |
+| `run_batch` / `run_jsonl` | 按序返回独立结果。默认 Stop 在首错行结束，Collect 保留错误并继续。processed 包含失败行，行号从 1 开始 |
+| `first_difference` | 按记录、规则顺序比较两版程序的状态和中间值。返回首个分歧的序号及两侧状态，Changed 带路径。建议只比较确定性规则 |
 
-输入属性可携带完整 Int64 范围。与上游 v1.6.0 一样，字面量先解析绝对值再应用负号，因此 `-9223372036854775808` 必须通过输入属性传入。默认最多 1024 条规则，每条最多 65536 个 Unicode 码点，可用 `max_rules`、`max_chars` 调整。条件嵌套限制为 64 层因子。规则号和行列从 1 开始，列按源码码点计，结束位置不包含在内。
+`moon run examples/jsonl` 演示如何保留坏行的行号。每行 JSON 值作为正文，整数尽量保留 Int64 精度。JSONL 不是 OTLP 封装格式。遇到空行或重复键会报错，末尾单个换行符不产生新记录。
 
-追踪默认关闭。开启后只记录规则号、源码范围和状态，发生修改时带目标路径。路径包含静态属性键名，键名也应避免敏感内容。追踪不包含正文、字段值或完整规则。输出记录仍可能包含业务数据，请根据自身策略处理。
-
-还支持四则运算、嵌套容器、动态下标、`log.cache`、作用域及资源属性。所有写入仅作用于本次运行的副本。见[可执行示例](README.mbt.md)。当前不执行 Trace/Metric 规则、Collector YAML、正则、任意脚本或网络传输。
+- 正文使用 Value。可处理标量、列表、映射、字节、标识符、时间及持续时间。文本输入仍可用 LogContext::new。属性赋 nil 保留空值，删除键用 delete_key。
+- 路径包括 log、resource、scope 和 instrumentation_scope。log.cache 在同一条记录的规则间共享，每次运行从空缓存开始。默认追踪关闭，开启后记录序号、源码范围、跳过、无变化、修改或失败。路径可能含敏感键名，完整报告可能含业务数据。
+- 默认上限为 1024 条规则、每条 65536 个 Unicode 码点，可调整 max_rules 与 max_chars。max_expression_depth 按嵌套括号、列表和映射计数，max_container_depth 限制数据嵌套，二者都接受 1 到 64，默认 64。源码行、列、规则号从 1 开始。
+- 已覆盖正则替换、Grok、JSON、CSV、XML、网络字段、日期、摘要等常见场景。RC3 的 Wasm-GC 无内置安全随机源，使用 UUID 函数时须提供 entropy 回调。字符集、格式化、正则、时区和 XML 等限制见[差异表](docs/compatibility.md)。不执行 Trace/Metric 上下文、实验语法、Collector YAML 或网络传输。
 
 ## 官方差分回归
 
@@ -79,11 +91,17 @@ println(report.log.body)
 cd tools/oracle
 go mod download
 go mod verify
+go test -mod=readonly -count=1 .
 go run -mod=readonly . -check
 ```
+
+109 个确定性函数有执行对拍，Now、UUID 和 UUIDv7 单列属性测试。367 组正例包含 48 组固定种子样例。另有 179 组共同拒绝、3 组独立条件和 45 组首错定位。每个样例都能按 ID 查找。覆盖数字不代表所有参数和错误语义都与上游等价。
 
 `-check` 只校验，出现差异时返回非零状态。新增用例后在该目录运行 `go run .`，回到根目录审阅 `git diff -- oracle_data_test.mbt` 并重新运行测试。不要用重生成来掩盖未解释的差异。
 
 ## 来源与许可
 
 本库基于 [OTTL 语言说明](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/pkg/ottl/LANGUAGE.md)、[日志上下文](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/pkg/ottl/contexts/ottllog) 和 [函数说明](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/pkg/ottl/ottlfuncs) 独立实现。上游 [Collector Contrib v0.167.0](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/12e6ffebc669eb1ff62351328dc39b0fd1816791) 与对拍用 Go 模块 `pkg/ottl v1.6.0` 指向同一提交，采用 [Apache-2.0](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/v0.167.0/LICENSE)。本项目采用 [Apache-2.0](LICENSE)。
+
+
+第三方依赖和移植说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [Grok 声明](NOTICE-GROK.txt)。

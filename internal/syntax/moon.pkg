@@ -4,7 +4,7 @@ import {
   "walkzzz/chrono_tz-mbt/tz",
   "moonbitlang/core/encoding/hex",
   "moonbitlang/core/encoding/utf8",
-  "Zyxle526/MoonOTTL/internal/model",
+  "Zyxle526/MoonOTTL/model",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }

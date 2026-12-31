@@ -2,12 +2,12 @@
 package "Zyxle526/MoonOTTL/internal/runtime"
 
 import {
-  "Zyxle526/MoonOTTL/internal/model",
   "Zyxle526/MoonOTTL/internal/syntax",
+  "Zyxle526/MoonOTTL/model",
 }
 
 // Values
-pub fn compare(Array[@syntax.Statement], Array[@syntax.Statement], Array[@model.LogContext], Int32, Int32) -> Difference?
+pub fn compare(Array[@syntax.Statement], Array[@syntax.Statement], Array[@model.LogContext], Int32, Int32) -> @model.Difference?
 
 pub fn decode_body(StringView) -> @model.LogContext?
 
@@ -18,12 +18,6 @@ pub fn execute(Array[@syntax.Statement], @model.LogContext, Bool, ((Int32) -> By
 // Errors
 
 // Types and methods
-pub(all) struct Difference {
-  record : Int32
-  rule : Int32
-  left : @model.Status?
-  right : @model.Status?
-}
 
 // Type aliases
 

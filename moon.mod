@@ -1,10 +1,12 @@
 name = "Zyxle526/MoonOTTL"
 
-version = "0.1.0"
+version = "0.2.0"
+
+repository = "https://github.com/Zyxle526/MoonOTTL"
 
 license = "Apache-2.0"
 
-description = "Offline OTTL log rule evaluation and safe per-statement tracing"
+description = "Offline OTTL log evaluation, batch replay and rule comparison"
 
 readme = "README.mbt.md"
 

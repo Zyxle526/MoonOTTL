@@ -2,7 +2,7 @@
 package "Zyxle526/MoonOTTL/internal/syntax"
 
 import {
-  "Zyxle526/MoonOTTL/internal/model",
+  "Zyxle526/MoonOTTL/model",
 }
 
 // Values
