@@ -302,3 +302,18 @@
 {"id":"fingerprint-XXH128-1","rules":["set(log.body,XXH128(\"猫🐾\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"fingerprint-XXH128-2","rules":["set(log.body,XXH128(\"abc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"fingerprint-XXH128-3","rules":["set(log.body,XXH128(\"aBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcdaBcd\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"ref-resource","rules":["set(resource.attributes[\"x\"], \"value\")","set(log.body, resource.attributes[\"x\"])"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-nested","rules":["set(log.body, {\"a\": {\"b\": [\"first\", \"second\"]}})","set(log.body, log.body[\"a\"][\"b\"][1])"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-mixed","rules":["set(log.body, 1 + 1.5)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-math","rules":["set(log.body, 2 + 3 * 4)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-nil","rules":["set(log.attributes[\"x\"], nil)","set(log.body, \"missing\") where log.attributes[\"x\"] == nil"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-float","rules":["set(log.body, 1.5 * 2.0)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-concat","rules":["set(log.body, Concat([\"x\", \"y\"], \"-\"))"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-regex","rules":["replace_pattern(log.body, \"id=[0-9]+\", \"id=***\")"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-cache","rules":["set(log.cache[\"x\"], \"v\")","set(log.body, log.cache[\"x\"])"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-dynamic","rules":["set(log.attributes[\"key\"], \"region\")","set(log.attributes[\"region\"], \"east\")","set(log.body, log.attributes[log.attributes[\"key\"]])"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-named","rules":["set(value=\"ok\", target=log.body)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-enum","rules":["set(log.severity_number, SEVERITY_NUMBER_WARN)","set(log.body, log.severity_number)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-bytes","rules":["set(log.body, 0x0001)"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"ref-ordered","rules":["set(log.cache[\"total\"], 2 + 3 * 4)","set(log.body, Concat([\"checkout\", \"slow\"], \"-\")) where log.cache[\"total\"] > 10"],"log":{"body":"id=123","severity":"","attrs":{"x":"s:before"}},"resource":{}}
+{"id":"scope-alias-count","rules":["set(instrumentation_scope.dropped_attributes_count,2)","set(instrumentation_scope.schema_url,\"alias\")"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

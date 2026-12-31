@@ -106,72 +106,113 @@ fn expected(
 test "replay official OTTL fixtures" {
   for line in oracle_cases.split("\n") {
     let f : Case = @json.from_json(@json.parse(line))
-    let ctx : @MoonOTTL.LogContext = {
-      log: f.log.record(),
-      scope: Map([]),
-      meta: Map([]),
-      resource: values(f.resource),
+    if failing_prefix(f) is Some(n) {
+      fail("\{f.id} first mismatch at prefix \{n}")
     }
-    assert_true(f.rules.length() == f.steps.length())
-    let program = @MoonOTTL.compile(f.rules).unwrap()
-    let traced = program.run(ctx, trace=true).unwrap()
-    let plain = program.run(ctx).unwrap()
-    assert_true(plain.log == traced.log && plain.trace.is_empty())
-    assert_true(traced.trace.length() == f.steps.length())
-    let mut previous : Map[String, @MoonOTTL.Value] = Map([])
-    let mut res = ctx.resource
-    let mut scope = ctx.scope
-    let mut meta = ctx.meta
-    let mut before = ctx.log
-    let prefix = []
-    for i, step in f.steps {
-      prefix.push(f.rules[i])
-      let result = @MoonOTTL.compile(prefix).unwrap().run(ctx).unwrap()
-      assert_true(result.log == step.log.record(), msg=f.id)
-      assert_true(result.cache == values(step.cache), msg=f.id)
-      let mut status = expected(before, result.log, step.matched)
-      for k, v in result.cache {
-        if previous.get(k) != Some(v) {
-          status = Changed(Cache(k))
-        }
-      }
-      assert_true(
-        result.resource == values(step.resource) &&
-        result.scope == values(step.scope) &&
-        result.meta == values(step.meta),
-        msg=f.id,
-      )
-      for k, v in result.resource {
-        if res.get(k) != Some(v) {
-          status = Changed(Resource(k))
-        }
-      }
-      for k, v in result.scope {
-        if scope.get(k) != Some(v) {
-          status = Changed(Scope(k))
-        }
-      }
-      for k, v in result.meta {
-        if meta.get(k) != Some(v) {
-          status = Changed(Metadata(k))
-        }
-      }
-      res = result.resource
-      scope = result.scope
-      meta = result.meta
-      assert_true(traced.trace[i].status == status, msg=f.id)
-      previous = result.cache
-      before = result.log
-    }
-    assert_true(
-      ctx.resource == values(f.resource) &&
-      res == traced.resource &&
-      scope == traced.scope &&
-      meta == traced.meta,
-    )
-    assert_true(previous == traced.cache && plain.cache == previous)
-    assert_true(before == traced.log && ctx.log == f.log.record())
   }
+}
+
+///|
+/// Each replay starts fresh, so even non-monotonic failures shrink to the
+/// shortest failing prefix without assuming the final state diverges.
+fn failing_prefix(f : Case) -> Int32? raise {
+  let ctx : @MoonOTTL.LogContext = {
+    log: f.log.record(),
+    scope: Map([]),
+    meta: Map([]),
+    resource: values(f.resource),
+  }
+  assert_true(f.rules.length() == f.steps.length())
+  let mut previous : Map[String, @MoonOTTL.Value] = Map([])
+  let mut res = ctx.resource
+  let mut scope = ctx.scope
+  let mut meta = ctx.meta
+  let mut before = ctx.log
+  let prefix = []
+  for i, step in f.steps {
+    prefix.push(f.rules[i])
+    guard @MoonOTTL.compile(prefix) is Ok(program) &&
+      program.run(ctx, trace=true) is Ok(traced) &&
+      program.run(ctx) is Ok(result) else {
+      return Some(i + 1)
+    }
+    if result.log != step.log.record() ||
+      result.cache != values(step.cache) ||
+      result.log != traced.log ||
+      result.resource != traced.resource ||
+      result.scope != traced.scope ||
+      result.cache != traced.cache ||
+      result.meta != traced.meta ||
+      !result.trace.is_empty() ||
+      traced.trace.length() != i + 1 {
+      return Some(i + 1)
+    }
+    let mut status = expected(before, result.log, step.matched)
+    for k, v in result.cache {
+      if previous.get(k) != Some(v) {
+        status = Changed(Cache(k))
+      }
+    }
+    if result.resource != values(step.resource) ||
+      result.scope != values(step.scope) ||
+      result.meta != values(step.meta) {
+      return Some(i + 1)
+    }
+    for k, v in result.resource {
+      if res.get(k) != Some(v) {
+        status = Changed(Resource(k))
+      }
+    }
+    for k, v in result.scope {
+      if scope.get(k) != Some(v) {
+        status = Changed(Scope(k))
+      }
+    }
+    for k, v in result.meta {
+      if meta.get(k) != Some(v) {
+        status = Changed(Metadata(k))
+      }
+    }
+    res = result.resource
+    scope = result.scope
+    meta = result.meta
+    if traced.trace[i].status != status {
+      return Some(i + 1)
+    }
+    previous = result.cache
+    before = result.log
+  }
+  assert_true(ctx.resource == values(f.resource) && ctx.log == f.log.record())
+  None
+}
+
+///|
+test "mutated typed value, cache and hit shrink to a reproducible prefix" {
+  for line in oracle_cases.split("\n") {
+    let f : Case = @json.from_json(@json.parse(line))
+    if f.id != "seed-00" {
+      continue
+    }
+    let first = f.steps[0]
+    let second = f.steps[1]
+    f.steps[0] = { ..first, cache: Map([]), }
+    assert_true(failing_prefix(f) == Some(1))
+    f.steps[0] = first
+    f.steps[1] = { ..second, log: { ..second.log, body: "i:1", }, }
+    assert_true(failing_prefix(f) == Some(2))
+    let reduced : Case = {
+      ..f,
+      rules: f.rules[:2].to_owned(),
+      steps: f.steps[:2].to_owned(),
+    }
+    assert_true(failing_prefix(reduced) == Some(2))
+    f.steps[1] = { ..second, matched: !second.matched, }
+    assert_true(failing_prefix(f) == Some(2))
+    f.steps[1] = second
+    assert_true(failing_prefix(f) is None)
+    return
+  }
+  fail("missing seeded case")
 }
 
 ///|

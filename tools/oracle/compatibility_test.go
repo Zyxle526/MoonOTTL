@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"go.opentelemetry.io/collector/featuregate"
 	"maps"
 	"os"
 	"reflect"
@@ -173,5 +174,18 @@ func TestUUIDs(t *testing.T) {
 				t.Fatal(id)
 			}
 		}
+	}
+}
+
+func TestDefaultGates(t *testing.T) {
+	want := map[string]bool{"ottl.functions.enableLambda": false, "pkg.ottl.enableDynamicMapKeys": false, "pkg.ottl.functions.enableDynamicSliceArguments": true, "pkg.ottl.functions.enableExperimental": false, "pkg.ottl.otelcol.enableResourcePaths": false}
+	got := map[string]bool{}
+	featuregate.GlobalRegistry().VisitAll(func(g *featuregate.Gate) {
+		if strings.HasPrefix(g.ID(), "ottl.") || strings.HasPrefix(g.ID(), "pkg.ottl.") {
+			got[g.ID()] = g.IsEnabled()
+		}
+	})
+	if !maps.Equal(got, want) {
+		t.Fatal(got)
 	}
 }
