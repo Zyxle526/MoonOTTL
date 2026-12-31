@@ -20,8 +20,8 @@ fn within(v : @model.Value, remaining : Int32) -> Bool {
     return false
   }
   match v {
-    Object(m) => within_map(m, remaining)
-    List(xs) => xs.iter().all(x => within(x, remaining - 1))
+    Object(m) => remaining > 0 && within_map(m, remaining)
+    List(xs) => remaining > 0 && xs.iter().all(x => within(x, remaining - 1))
     _ => true
   }
 }

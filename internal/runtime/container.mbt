@@ -1,6 +1,6 @@
 ///|
 fn copy_value(v : @model.Value, depth : Int32) -> @model.Value raise Fault {
-  if depth > 64 {
+  if depth > 64 || (depth == 64 && (v is Object(_) || v is List(_))) {
     raise Fault
   }
   match v {
