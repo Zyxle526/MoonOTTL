@@ -231,3 +231,9 @@
 {"id":"slice-key","rules":["set(log.body,[{\"k\":\"x\",\"v\":1},{\"k\":\"x\",\"v\":2}])","set(log.body,SliceToMap(log.body,[\"k\"],[\"v\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"sort-object","rules":["set(log.body,[{\"x\":2},{\"x\":1}])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"sort-empty","rules":["set(log.body,[])","set(log.body,Sort(log.body))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"json-default","rules":["set(log.body,ParseJSON(\"{\\\"n\\\":1,\\\"x\\\":[true,null]}\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"json-ints","rules":["set(log.body,ParseJSON(\"[9007199254740993,2.0,1e2]\",true))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"kv-log","rules":["set(log.body,ParseKeyValue(\"a=1 b=\\\"hello world\\\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"kv-custom","rules":["set(log.body,ParseKeyValue(\"a:1,b:two\",\":\",\",\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"kv-dup","rules":["set(log.body,ParseKeyValue(\"a=1 a=2\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"kv-escaped","rules":["set(log.body,ParseKeyValue(\"a=\\\"x=y\\\" b=\\\"hello \\\\\\\"world\\\\\\\"\\\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

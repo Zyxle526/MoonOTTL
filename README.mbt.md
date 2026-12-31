@@ -156,3 +156,16 @@ test "grade an HTTP log" {
 
 Use non-overlapping criteria. The upstream mapping has no guaranteed
 iteration order when several levels match.
+
+## Retain integer precision in JSON logs
+
+```mbt check
+///|
+test "read JSON count" {
+  let p = @MoonOTTL.compile([
+    "set(log.body, ParseJSON(log.body, true)[\"count\"])",
+  ]).unwrap()
+  let ctx = @MoonOTTL.LogContext::new("{\"count\":9007199254740993}")
+  assert_true(p.run(ctx).unwrap().log.body == Integer(9007199254740993L))
+}
+```

@@ -11,6 +11,7 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "ParseJSON" | "ParseKeyValue" => Some(parse_log(name, args, ctx))
     "Sort" | "SliceToMap" => Some(rearrange(name, args, ctx))
     "clear"
     | "limit"

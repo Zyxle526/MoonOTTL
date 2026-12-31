@@ -28,3 +28,9 @@
 {"id":"substring-error-2","rules":["set(log.body,Substring(\"abc\",-1,1))"],"stage":"editor","rule":1}
 {"id":"missing-group","rules":["set(log.body,ExtractPatterns(log.body,\"abc\"))"],"stage":"editor","rule":1}
 {"id":"slice-missing","rules":["set(log.body,[{\"a\":1}])","set(log.body,SliceToMap(log.body,[\"k\"]))"],"stage":"editor","rule":2}
+{"id":"json-scalar","rules":["set(log.body,ParseJSON(\"1\"))"],"stage":"editor","rule":1}
+{"id":"json-null","rules":["set(log.body,ParseJSON(\"null\"))"],"stage":"editor","rule":1}
+{"id":"json-bad","rules":["set(log.body,ParseJSON(\"[\"))"],"stage":"editor","rule":1}
+{"id":"kv-empty","rules":["set(log.body,ParseKeyValue(\"\"))"],"stage":"editor","rule":1}
+{"id":"json-empty","rules":["set(log.body,ParseJSON(\"\"))"],"stage":"editor","rule":1}
+{"id":"kv-unterminated","rules":["set(log.body,ParseKeyValue(\"x=\\\"bad\"))"],"stage":"editor","rule":1}

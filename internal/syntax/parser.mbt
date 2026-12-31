@@ -272,6 +272,39 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "ParseJSON" | "ParseKeyValue" => {
+      self.pos += 1
+      let json = tok.raw == "ParseJSON"
+      let args = self.arguments(
+        if json {
+          ["target", "parse_ints"]
+        } else {
+          ["target", "delimiter", "pair_delimiter"]
+        },
+        required=1,
+      )
+      self.require_string(args[0])
+      if json {
+        if !(args[1] is Missing || args[1] is Literal(Flag(_))) {
+          raise reject(self.rule, tok.span, "expected boolean")
+        }
+      } else {
+        let d = match args[1] {
+          Missing => "="
+          Literal(Text(s)) => s
+          _ => raise reject(self.rule, tok.span, "expected delimiter")
+        }
+        let p = match args[2] {
+          Missing => " "
+          Literal(Text(s)) => s
+          _ => raise reject(self.rule, tok.span, "expected separator")
+        }
+        if d == p || d.is_empty() || p.is_empty() {
+          raise reject(self.rule, tok.span, "invalid separators")
+        }
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

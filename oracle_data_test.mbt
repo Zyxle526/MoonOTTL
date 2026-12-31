@@ -235,6 +235,12 @@ let oracle_cases : String =
   #|{"id":"slice-key","rules":["set(log.body,[{\"k\":\"x\",\"v\":1},{\"k\":\"x\",\"v\":2}])","set(log.body,SliceToMap(log.body,[\"k\"],[\"v\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"m:{\\\"k\\\":\\\"s:x\\\",\\\"v\\\":\\\"i:1\\\"}\",\"m:{\\\"k\\\":\\\"s:x\\\",\\\"v\\\":\\\"i:2\\\"}\"]","severity":"","attrs":{"token":"s:abc"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"x\":\"i:2\"}","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"sort-object","rules":["set(log.body,[{\"x\":2},{\"x\":1}])","set(log.body,Sort(log.body))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"m:{\\\"x\\\":\\\"i:2\\\"}\",\"m:{\\\"x\\\":\\\"i:1\\\"}\"]","severity":"","attrs":{"token":"s:abc"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"m:{\\\"x\\\":\\\"i:2\\\"}\",\"m:{\\\"x\\\":\\\"i:1\\\"}\"]","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"sort-empty","rules":["set(log.body,[])","set(log.body,Sort(log.body))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[]","severity":"","attrs":{"token":"s:abc"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[]","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"json-default","rules":["set(log.body,ParseJSON(\"{\\\"n\\\":1,\\\"x\\\":[true,null]}\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"n\":\"f:1\",\"x\":\"l:[\\\"b:true\\\",\\\"n:\\\"]\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"json-ints","rules":["set(log.body,ParseJSON(\"[9007199254740993,2.0,1e2]\",true))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"i:9007199254740993\",\"f:2\",\"f:100\"]","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"kv-log","rules":["set(log.body,ParseKeyValue(\"a=1 b=\\\"hello world\\\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:1\",\"b\":\"s:hello world\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"kv-custom","rules":["set(log.body,ParseKeyValue(\"a:1,b:two\",\":\",\",\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:1\",\"b\":\"s:two\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"kv-dup","rules":["set(log.body,ParseKeyValue(\"a=1 a=2\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:2\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"kv-escaped","rules":["set(log.body,ParseKeyValue(\"a=\\\"x=y\\\" b=\\\"hello \\\\\\\"world\\\\\\\"\\\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:x=y\",\"b\":\"s:hello \\\\\\\"world\\\\\\\"\"}","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -297,6 +303,7 @@ let rejection_cases : String =
   #|{"id":"invalid-marker","rules":["truncate_all(log.attributes,1,true,\"...\")"],"reason":"Invalid"}
   #|{"id":"invalid-depth","rules":["flatten(log.attributes,\"\",0)"],"reason":"Invalid"}
   #|{"id":"sort-invalid","rules":["set(log.body,Sort(log.body,\"bad\"))"],"reason":"Invalid"}
+  #|{"id":"kv-sep","rules":["set(log.body, ParseKeyValue(\"a\",\",\",\",\"))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -330,3 +337,9 @@ let boundary_cases : String =
   #|{"id":"substring-error-2","rules":["set(log.body,Substring(\"abc\",-1,1))"],"stage":"editor","rule":1}
   #|{"id":"missing-group","rules":["set(log.body,ExtractPatterns(log.body,\"abc\"))"],"stage":"editor","rule":1}
   #|{"id":"slice-missing","rules":["set(log.body,[{\"a\":1}])","set(log.body,SliceToMap(log.body,[\"k\"]))"],"stage":"editor","rule":2}
+  #|{"id":"json-scalar","rules":["set(log.body,ParseJSON(\"1\"))"],"stage":"editor","rule":1}
+  #|{"id":"json-null","rules":["set(log.body,ParseJSON(\"null\"))"],"stage":"editor","rule":1}
+  #|{"id":"json-bad","rules":["set(log.body,ParseJSON(\"[\"))"],"stage":"editor","rule":1}
+  #|{"id":"kv-empty","rules":["set(log.body,ParseKeyValue(\"\"))"],"stage":"editor","rule":1}
+  #|{"id":"json-empty","rules":["set(log.body,ParseJSON(\"\"))"],"stage":"editor","rule":1}
+  #|{"id":"kv-unterminated","rules":["set(log.body,ParseKeyValue(\"x=\\\"bad\"))"],"stage":"editor","rule":1}
