@@ -305,6 +305,39 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "ParseCSV" | "ExtractGrokPatterns" => {
+      self.pos += 1
+      let csv = tok.raw == "ParseCSV"
+      let args = self.arguments(
+        if csv {
+          ["target", "header", "delimiter", "header_delimiter", "mode"]
+        } else {
+          ["target", "pattern", "named_captures_only", "pattern_definitions"]
+        },
+        required=2,
+      )
+      self.require_string(args[0])
+      self.require_string(args[1])
+      if csv {
+        for i in 2..<4 {
+          if !(args[i] is Missing) {
+            guard args[i] is Literal(Text(s)) && s.char_length() == 1 else {
+              raise reject(self.rule, tok.span, "expected a single delimiter")
+            }
+          }
+        }
+        if !(args[4] is Missing) {
+          guard args[4] is Literal(Text(x)) &&
+            ["strict", "lazyQuotes", "ignoreQuotes"].contains(x) else {
+            raise reject(self.rule, tok.span, "unknown CSV mode")
+          }
+        }
+      } else if args[1] is Literal(Text(pattern)) &&
+        grok(pattern, args[2], args[3]) is None {
+        raise reject(self.rule, tok.span, "invalid Grok pattern")
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

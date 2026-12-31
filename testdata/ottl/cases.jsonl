@@ -237,3 +237,9 @@
 {"id":"kv-custom","rules":["set(log.body,ParseKeyValue(\"a:1,b:two\",\":\",\",\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"kv-dup","rules":["set(log.body,ParseKeyValue(\"a=1 a=2\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"kv-escaped","rules":["set(log.body,ParseKeyValue(\"a=\\\"x=y\\\" b=\\\"hello \\\\\\\"world\\\\\\\"\\\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"csv","rules":["set(log.body,ParseCSV(\"abc,\\\"a,b\\\"\",\"k,v\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"csv-split","rules":["set(log.body,ParseCSV(\"a;b\",\"k,v\",\";\",\",\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"csv-ignore","rules":["set(log.body,ParseCSV(\"a,b\",\"k,v\",mode=\"ignoreQuotes\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"grok","rules":["set(log.body,ExtractGrokPatterns(\"abc 42\",\"%{WORD:name} %{INT:count:int}\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"grok-no","rules":["set(log.body,ExtractGrokPatterns(\"abc\",\"%{INT:count}\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"grok-define","rules":["set(log.body,ExtractGrokPatterns(\"X7\",\"%{CODE:id}\",true,[\"CODE=X[0-9]\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

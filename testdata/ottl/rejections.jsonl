@@ -58,3 +58,5 @@
 {"id":"invalid-depth","rules":["flatten(log.attributes,\"\",0)"],"reason":"Invalid"}
 {"id":"sort-invalid","rules":["set(log.body,Sort(log.body,\"bad\"))"],"reason":"Invalid"}
 {"id":"kv-sep","rules":["set(log.body, ParseKeyValue(\"a\",\",\",\",\"))"],"reason":"Invalid"}
+{"id":"bad-csv","rules":["set(log.body,ParseCSV(\"a\",\"b\",\"++\"))"],"reason":"Invalid"}
+{"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}

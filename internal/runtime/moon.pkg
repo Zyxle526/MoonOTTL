@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/encoding/csv",
   "moonbitlang/core/json",
   "jiujitong/moonbit-regexp" @re,
   "moonbit-community/unicode-data" @ucd,

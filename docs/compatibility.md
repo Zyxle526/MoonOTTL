@@ -111,3 +111,11 @@ Go fmt 的全部动词、标志及参数索引仍有差距。
 Unicode 属性类、Go regexp 的全部选项、glob 花括号分支和任意转换器引用
 尚未完全覆盖。替换函数参数可用 ToLowerCase、ToUpperCase、ToCamelCase、
 ToSnakeCase、Trim、Hex 和 Base64Encode。
+
+## CSV 与 Grok
+
+CSV 使用 MoonBit core 的 csv 解码器。Grok 的 245 条模式定义由
+[elastic/go-grok v0.3.1](https://github.com/elastic/go-grok/tree/v0.3.1/patterns)
+生成，采用 Apache-2.0，见 [NOTICE](../NOTICE-GROK.txt)。
+`go run . -check` 同时验证模式表。模式表条数不代表正则语法兼容度。
+实际对拍覆盖命名字段、类型提示、自定义定义和无匹配。

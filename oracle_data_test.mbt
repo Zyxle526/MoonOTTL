@@ -241,6 +241,12 @@ let oracle_cases : String =
   #|{"id":"kv-custom","rules":["set(log.body,ParseKeyValue(\"a:1,b:two\",\":\",\",\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:1\",\"b\":\"s:two\"}","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"kv-dup","rules":["set(log.body,ParseKeyValue(\"a=1 a=2\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:2\"}","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"kv-escaped","rules":["set(log.body,ParseKeyValue(\"a=\\\"x=y\\\" b=\\\"hello \\\\\\\"world\\\\\\\"\\\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"a\":\"s:x=y\",\"b\":\"s:hello \\\\\\\"world\\\\\\\"\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"csv","rules":["set(log.body,ParseCSV(\"abc,\\\"a,b\\\"\",\"k,v\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"k\":\"s:abc\",\"v\":\"s:a,b\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"csv-split","rules":["set(log.body,ParseCSV(\"a;b\",\"k,v\",\";\",\",\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"k\":\"s:a\",\"v\":\"s:b\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"csv-ignore","rules":["set(log.body,ParseCSV(\"a,b\",\"k,v\",mode=\"ignoreQuotes\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"k\":\"s:a\",\"v\":\"s:b\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"grok","rules":["set(log.body,ExtractGrokPatterns(\"abc 42\",\"%{WORD:name} %{INT:count:int}\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"count\":\"i:42\",\"name\":\"s:abc\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"grok-no","rules":["set(log.body,ExtractGrokPatterns(\"abc\",\"%{INT:count}\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"grok-define","rules":["set(log.body,ExtractGrokPatterns(\"X7\",\"%{CODE:id}\",true,[\"CODE=X[0-9]\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"id\":\"s:X7\"}","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -304,6 +310,8 @@ let rejection_cases : String =
   #|{"id":"invalid-depth","rules":["flatten(log.attributes,\"\",0)"],"reason":"Invalid"}
   #|{"id":"sort-invalid","rules":["set(log.body,Sort(log.body,\"bad\"))"],"reason":"Invalid"}
   #|{"id":"kv-sep","rules":["set(log.body, ParseKeyValue(\"a\",\",\",\",\"))"],"reason":"Invalid"}
+  #|{"id":"bad-csv","rules":["set(log.body,ParseCSV(\"a\",\"b\",\"++\"))"],"reason":"Invalid"}
+  #|{"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -343,3 +351,4 @@ let boundary_cases : String =
   #|{"id":"kv-empty","rules":["set(log.body,ParseKeyValue(\"\"))"],"stage":"editor","rule":1}
   #|{"id":"json-empty","rules":["set(log.body,ParseJSON(\"\"))"],"stage":"editor","rule":1}
   #|{"id":"kv-unterminated","rules":["set(log.body,ParseKeyValue(\"x=\\\"bad\"))"],"stage":"editor","rule":1}
+  #|{"id":"missing-csv","rules":["set(log.body,ParseCSV(\"a\",\"a,b\"))"],"stage":"editor","rule":1}
