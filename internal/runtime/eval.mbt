@@ -5,6 +5,7 @@ priv suberror Fault {
 
 ///|
 priv struct Working {
+  entropy : ((Int32) -> Bytes?)?
   scope : Map[String, @model.Value]
   meta : Map[String, @model.Value]
   log : @model.LogRecord
@@ -18,10 +19,12 @@ pub fn evaluate(
   ctx : @model.LogContext,
   rule : Int32,
   span : @model.SourceSpan,
+  entropy : ((Int32) -> Bytes?)?,
 ) -> Result[Bool, @model.Diagnostic] {
   check_condition(
     cond,
     {
+      entropy,
       log: ctx.log,
       scope: ctx.scope,
       meta: ctx.meta,
@@ -419,6 +422,7 @@ pub fn execute(
   statements : Array[@syntax.Statement],
   ctx : @model.LogContext,
   trace_enabled : Bool,
+  entropy : ((Int32) -> Bytes?)?,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
   let (original, resource, scope, meta) = (
     isolate(ctx),
@@ -440,7 +444,7 @@ pub fn execute(
   let trace : Array[@model.TraceStep] = []
   let cache = Map([])
   for stmt in statements {
-    match apply_edit(stmt, { resource, scope, meta, log, cache, }) {
+    match apply_edit(stmt, { resource, scope, meta, log, cache, entropy, }) {
       Ok((next, status)) => {
         if trace_enabled {
           trace.push({ rule: stmt.rule, span: stmt.span, status, })

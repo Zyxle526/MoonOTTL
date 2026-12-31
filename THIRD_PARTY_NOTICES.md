@@ -1,5 +1,7 @@
 # Case conversion adapted from iancoleman/strcase v0.3.0
 
+[moonbitstack/mooncrypt 0.9.1](https://github.com/moonbitstack/mooncrypt) (Apache-2.0) supplies the FNV, Murmur3 and XXH3 checksum packages.
+
 https://github.com/iancoleman/strcase/tree/v0.3.0
 
 The MIT License (MIT)

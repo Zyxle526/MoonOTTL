@@ -5,7 +5,9 @@ import (
 	"maps"
 	"os"
 	"reflect"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -142,5 +144,34 @@ func TestNowInterval(t *testing.T) {
 	_, hit, err := stmt.Execute(context.Background(), ottllog.NewTransformContext(rl, sl, log))
 	if err != nil || !hit || log.Body().Int() < start || log.Body().Int() > time.Now().UnixMilli() {
 		t.Fatalf("Now outside interval: %v %v", log.Body().AsRaw(), err)
+	}
+}
+
+func TestUUIDs(t *testing.T) {
+	p, err := ottllog.NewParser(ottlfuncs.StandardFuncs[*ottllog.TransformContext](), component.TelemetrySettings{Logger: zap.NewNop()}, ottllog.EnablePathContextNames())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, v := range map[string]string{"UUID": "4", "UUIDv7": "7"} {
+		stmt, err := p.ParseStatement("set(log.body," + name + "())")
+		if err != nil {
+			t.Fatal(err)
+		}
+		rl := plog.NewResourceLogs()
+		sl := rl.ScopeLogs().AppendEmpty()
+		log := sl.LogRecords().AppendEmpty()
+		start := time.Now().UnixMilli()
+		_, hit, err := stmt.Execute(context.Background(), ottllog.NewTransformContext(rl, sl, log))
+		end := time.Now().UnixMilli()
+		id := log.Body().Str()
+		if err != nil || !hit || !regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-"+v+"[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").MatchString(id) {
+			t.Fatal(name, id, err)
+		}
+		if v == "7" {
+			ms, err := strconv.ParseInt(id[:8]+id[9:13], 16, 64)
+			if err != nil || ms < start || ms > end {
+				t.Fatal(id)
+			}
+		}
 	}
 }

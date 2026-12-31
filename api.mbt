@@ -61,8 +61,9 @@ pub fn Program::run(
   self : Program,
   ctx : LogContext,
   trace~ : Bool = false,
+  entropy? : (Int32) -> Bytes?,
 ) -> Result[RunReport, Diagnostic] {
-  @runtime.execute(self.statements, ctx, trace)
+  @runtime.execute(self.statements, ctx, trace, entropy)
 }
 
 ///|
@@ -93,6 +94,7 @@ pub fn compile_condition(src : String) -> Result[Condition, Diagnostic] {
 pub fn Condition::eval(
   self : Condition,
   ctx : LogContext,
+  entropy? : (Int32) -> Bytes?,
 ) -> Result[Bool, Diagnostic] {
-  @runtime.evaluate(self.expr, ctx, 1, self.span)
+  @runtime.evaluate(self.expr, ctx, 1, self.span, entropy)
 }

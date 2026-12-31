@@ -43,3 +43,56 @@ test "Now falls between host clock samples" {
   guard result.log.body is Integer(t) else { fail("timestamp") }
   assert_true(t >= before && t <= after)
 }
+
+///|
+test "UUID format, variant, freshness and UUIDv7 clock" {
+  for (name, version) in [("UUID", '4'), ("UUIDv7", '7')] {
+    let p = @MoonOTTL.compile(["set(log.body, " + name + "())"]).unwrap()
+    let input = @MoonOTTL.LogContext::new("")
+    assert_true(p.run(input, entropy=_ => Some(b"")) is Err(_))
+    if @env.rand(16) is None {
+      assert_true(p.run(input) is Err(_))
+    } else {
+      assert_true(p.run(input) is Ok(_))
+    }
+    let mut sequence = 0
+    let mut previous = ""
+    for _ in 0..<8 {
+      let start = @env.now()
+      let r = p
+        .run(input, entropy=n => {
+          sequence += 1
+          Some(Bytes::make(n, sequence.to_byte()))
+        })
+        .unwrap()
+      let end = @env.now()
+      guard r.log.body is Text(id) else { fail("id") }
+      assert_true(id.length() == 36 && id != previous)
+      previous = id
+      let mut stamp = 0UL
+      for i, c in id {
+        if i == 8 || i == 13 || i == 18 || i == 23 {
+          assert_true(c == '-')
+          continue
+        }
+        let n = match c {
+          '0'..<='9' => c.to_int() - 48
+          'a'..<='f' => c.to_int() - 87
+          _ => fail("hex")
+        }
+        if i == 14 {
+          assert_true(c == version)
+        }
+        if i == 19 {
+          assert_true(n >= 8 && n <= 11)
+        }
+        if i < 13 {
+          stamp = stamp * 16UL + n.to_uint64()
+        }
+      }
+      if name == "UUIDv7" {
+        assert_true(start <= stamp && stamp <= end)
+      }
+    }
+  }
+}

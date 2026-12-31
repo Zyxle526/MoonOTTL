@@ -7,9 +7,9 @@ import {
 }
 
 // Values
-pub fn evaluate(@syntax.Condition, @model.LogContext, Int32, @model.SourceSpan) -> Result[Bool, @model.Diagnostic]
+pub fn evaluate(@syntax.Condition, @model.LogContext, Int32, @model.SourceSpan, ((Int32) -> Bytes?)?) -> Result[Bool, @model.Diagnostic]
 
-pub fn execute(Array[@syntax.Statement], @model.LogContext, Bool) -> Result[@model.RunReport, @model.Diagnostic]
+pub fn execute(Array[@syntax.Statement], @model.LogContext, Bool, ((Int32) -> Bytes?)?) -> Result[@model.RunReport, @model.Diagnostic]
 
 // Errors
 

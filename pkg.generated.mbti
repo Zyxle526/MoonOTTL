@@ -14,10 +14,10 @@ pub fn compile_condition(String) -> Result[Condition, @model.Diagnostic]
 
 // Types and methods
 type Condition
-pub fn Condition::eval(Self, @model.LogContext) -> Result[Bool, @model.Diagnostic]
+pub fn Condition::eval(Self, @model.LogContext, entropy? : (Int32) -> Bytes?) -> Result[Bool, @model.Diagnostic]
 
 type Program
-pub fn Program::run(Self, @model.LogContext, trace? : Bool) -> Result[@model.RunReport, @model.Diagnostic]
+pub fn Program::run(Self, @model.LogContext, trace? : Bool, entropy? : (Int32) -> Bytes?) -> Result[@model.RunReport, @model.Diagnostic]
 
 // Type aliases
 pub using @model {type ChangePath}

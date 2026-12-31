@@ -66,3 +66,4 @@
 {"id":"SHA1-bytes","rules":["set(log.body,SHA1(0x6162))"],"reason":"Invalid"}
 {"id":"SHA256-bytes","rules":["set(log.body,SHA256(0x6162))"],"reason":"Invalid"}
 {"id":"SHA512-bytes","rules":["set(log.body,SHA512(0x6162))"],"reason":"Invalid"}
+{"id":"fnv-argument","rules":["set(log.body,FNV())"],"reason":"Invalid"}

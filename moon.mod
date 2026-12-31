@@ -16,4 +16,5 @@ import {
   "jiujitong/moonbit-regexp@0.1.1",
   "cravan371/xpath-evaluator@0.1.0",
   "Milky2018/xml@0.6.1",
+  "moonbitstack/mooncrypt@0.9.1",
 }

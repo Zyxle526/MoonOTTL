@@ -431,13 +431,21 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
-    "MD5" | "SHA1" | "SHA256" | "SHA512" => {
+    "FNV"
+    | "Murmur3Hash"
+    | "Murmur3Hash128"
+    | "XXH3"
+    | "XXH128"
+    | "MD5"
+    | "SHA1"
+    | "SHA256"
+    | "SHA512" => {
       self.pos += 1
       let arg = self.predicate_arg()
       self.require_string(arg)
       return Call(tok.raw, [arg])
     }
-    "Now" => {
+    "UUID" | "UUIDv7" | "Now" => {
       self.pos += 1
       self.expect("(")
       self.expect(")")

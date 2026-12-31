@@ -1,4 +1,7 @@
 import {
+  "moonbitstack/mooncrypt/sum/fnv",
+  "moonbitstack/mooncrypt/sum/murmur3",
+  "moonbitstack/mooncrypt/sum/xxhash",
   "moonbitlang/core/crypto/md5",
   "moonbitlang/core/crypto/sha256",
   "moonbitlang/core/crypto/sha512",

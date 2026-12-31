@@ -11,6 +11,9 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "UUID" | "UUIDv7" => Some(Text(random_id(name == "UUIDv7", ctx.entropy)))
+    "FNV" | "Murmur3Hash" | "Murmur3Hash128" | "XXH3" | "XXH128" =>
+      Some(fingerprint(name, @utf8.encode(text_arg(args[0], ctx))))
     "MD5" | "SHA1" | "SHA256" | "SHA512" => {
       let bytes = @utf8.encode(text_arg(args[0], ctx))
       let digest = match name {
