@@ -16,6 +16,10 @@ pub fn glob_pattern(String) -> String
 
 pub fn grok(String, Operand, Operand) -> (String, Map[String, String])?
 
+pub fn ip(String) -> Bytes?
+
+pub fn subnet(String) -> (Bytes, Int32)?
+
 // Errors
 
 // Types and methods

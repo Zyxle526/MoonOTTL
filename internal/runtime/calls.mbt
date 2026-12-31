@@ -11,6 +11,8 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "URL" | "IsInCIDR" | "CommunityID" =>
+      Some(network(name, args, ctx) catch { _ => raise Fault })
     "InsertXML"
     | "RemoveXML"
     | "ConvertAttributesToElementsXML"

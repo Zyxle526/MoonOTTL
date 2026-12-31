@@ -1,4 +1,7 @@
 import {
+  "moonbitlang/core/crypto/sha1",
+  "moonbitlang/core/net/url",
+  "moonbitlang/core/encoding/percent",
   "cravan371/xpath-evaluator" @xp,
   "moonbitlang/core/encoding/csv",
   "moonbitlang/core/json",

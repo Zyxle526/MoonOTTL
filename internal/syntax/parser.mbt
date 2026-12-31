@@ -384,6 +384,34 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "URL" | "IsInCIDR" | "CommunityID" => {
+      self.pos += 1
+      let (names, min) = match tok.raw {
+        "URL" => (["uri"], 1)
+        "CommunityID" =>
+          (
+            [
+              "source_ip", "source_port", "destination_ip", "destination_port", "protocol",
+              "seed",
+            ],
+            4,
+          )
+        _ => (["target", "networks"], 2)
+      }
+      let args = self.arguments(names, required=min)
+      self.require_string(args[0])
+      if tok.raw == "IsInCIDR" {
+        guard args[1] is ListLiteral(items) else {
+          raise reject(self.rule, tok.span, "expected networks")
+        }
+        for item in items {
+          if item is Literal(Text(s)) && subnet(s) is None {
+            raise reject(self.rule, tok.span, "invalid network")
+          }
+        }
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

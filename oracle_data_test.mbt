@@ -258,6 +258,16 @@ let oracle_cases : String =
   #|{"id":"xml-insert","rules":["set(log.body,InsertXML(\"\u003cr\u003e\u003ca/\u003e\u003c/r\u003e\",\"//a\",\"\u003cv\u003e1\u003c/v\u003e\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr\u003e\u003ca\u003e\u003cv\u003e1\u003c/v\u003e\u003c/a\u003e\u003c/r\u003e","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"xml-remove","rules":["set(log.body,RemoveXML(\"\u003cr\u003e\u003ca/\u003e\u003cb/\u003e\u003c/r\u003e\",\"//a\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr\u003e\u003cb\u003e\u003c/b\u003e\u003c/r\u003e","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"xml-remove-attr","rules":["set(log.body,RemoveXML(\"\u003cr x=\\\"1\\\"/\u003e\",\"//@x\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr\u003e\u003c/r\u003e","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"url-fields","rules":["set(log.body,URL(\"https://example.org:8443/a%20b?q=test#here\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"url.domain\":\"s:example.org\",\"url.fragment\":\"s:here\",\"url.original\":\"s:https://example.org:8443/a%20b?q=test#here\",\"url.path\":\"s:/a b\",\"url.port\":\"i:8443\",\"url.query\":\"s:q=test\",\"url.scheme\":\"s:https\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"url-query","rules":["set(log.body,URL(\"?a=1\u0026a=2\u0026b=x+y\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"query\":\"m:{\\\"a\\\":\\\"l:[\\\\\\\"s:1\\\\\\\",\\\\\\\"s:2\\\\\\\"]\\\",\\\"b\\\":\\\"l:[\\\\\\\"s:x y\\\\\\\"]\\\"}\"}","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"cidr4","rules":["set(log.body,IsInCIDR(\"192.0.2.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"cidr6","rules":["set(log.body,IsInCIDR(\"2001:db8::1\",[\"2001:db8::/32\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"cidr-invalid","rules":["set(log.body,IsInCIDR(\"x\",[\"192.0.2.0/24\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"flow","rules":["set(log.body,CommunityID(\"192.0.2.1\",42,\"192.0.2.2\",80))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1:5ecavJXxlW5Xfmd2ioT5+9vYsPA=","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"flow-reverse","rules":["set(log.body,CommunityID(\"192.0.2.2\",80,\"192.0.2.1\",42))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1:5ecavJXxlW5Xfmd2ioT5+9vYsPA=","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"flow6","rules":["set(log.body,CommunityID(\"2001:db8::1\",42,\"2001:db8::2\",53,\"UDP\",9))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1:r6Jy9IgxmlrydYDIfiBaHpAkDm8=","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"cidr-miss","rules":["set(log.body,IsInCIDR(\"192.0.3.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"cidr-zero","rules":["set(log.body,IsInCIDR(\"::1\",[\"::/0\"]))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -324,6 +334,7 @@ let rejection_cases : String =
   #|{"id":"bad-csv","rules":["set(log.body,ParseCSV(\"a\",\"b\",\"++\"))"],"reason":"Invalid"}
   #|{"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
   #|{"id":"xpath-syntax","rules":["set(log.body,GetXML(\"abc\",\"///[\"))"],"reason":"Invalid"}
+  #|{"id":"bad-subnet","rules":["set(log.body,IsInCIDR(log.body,[\"bad\"]))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -366,3 +377,6 @@ let boundary_cases : String =
   #|{"id":"missing-csv","rules":["set(log.body,ParseCSV(\"a\",\"a,b\"))"],"stage":"editor","rule":1}
   #|{"id":"xml-invalid","rules":["set(log.body,ParseXML(\"<r>\"))"],"stage":"editor","rule":1}
   #|{"id":"xml-bad-sub","rules":["set(log.body,InsertXML(\"<r/>\",\"//r\",\"<a>\"))"],"stage":"editor","rule":1}
+  #|{"id":"bad-port","rules":["set(log.body,CommunityID(\"::1\",70000,\"::2\",80))"],"stage":"editor","rule":1}
+  #|{"id":"url-empty","rules":["set(log.body,URL(\"\"))"],"stage":"editor","rule":1}
+  #|{"id":"flow-protocol","rules":["set(log.body,CommunityID(\"::1\",1,\"::2\",2,\"bad\"))"],"stage":"editor","rule":1}

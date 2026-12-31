@@ -61,3 +61,4 @@
 {"id":"bad-csv","rules":["set(log.body,ParseCSV(\"a\",\"b\",\"++\"))"],"reason":"Invalid"}
 {"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
 {"id":"xpath-syntax","rules":["set(log.body,GetXML(\"abc\",\"///[\"))"],"reason":"Invalid"}
+{"id":"bad-subnet","rules":["set(log.body,IsInCIDR(log.body,[\"bad\"]))"],"reason":"Invalid"}

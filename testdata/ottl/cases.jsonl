@@ -254,3 +254,13 @@
 {"id":"xml-insert","rules":["set(log.body,InsertXML(\"<r><a/></r>\",\"//a\",\"<v>1</v>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"xml-remove","rules":["set(log.body,RemoveXML(\"<r><a/><b/></r>\",\"//a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"xml-remove-attr","rules":["set(log.body,RemoveXML(\"<r x=\\\"1\\\"/>\",\"//@x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"url-fields","rules":["set(log.body,URL(\"https://example.org:8443/a%20b?q=test#here\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"url-query","rules":["set(log.body,URL(\"?a=1&a=2&b=x+y\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cidr4","rules":["set(log.body,IsInCIDR(\"192.0.2.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cidr6","rules":["set(log.body,IsInCIDR(\"2001:db8::1\",[\"2001:db8::/32\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cidr-invalid","rules":["set(log.body,IsInCIDR(\"x\",[\"192.0.2.0/24\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"flow","rules":["set(log.body,CommunityID(\"192.0.2.1\",42,\"192.0.2.2\",80))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"flow-reverse","rules":["set(log.body,CommunityID(\"192.0.2.2\",80,\"192.0.2.1\",42))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"flow6","rules":["set(log.body,CommunityID(\"2001:db8::1\",42,\"2001:db8::2\",53,\"UDP\",9))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cidr-miss","rules":["set(log.body,IsInCIDR(\"192.0.3.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"cidr-zero","rules":["set(log.body,IsInCIDR(\"::1\",[\"::/0\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
