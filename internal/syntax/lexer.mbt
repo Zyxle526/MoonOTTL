@@ -31,7 +31,8 @@ fn word(c : Char) -> Bool {
 // Keep offsets in Unicode scalar values, independent of backend string encoding.
 
 ///|
-fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
+fn lex(src : String, rule : Int32, depth : Int32) -> Array[Token] raise Invalid {
+  let mut level = 0
   let cs = src.to_array()
   let out = []
   let mut i = 0
@@ -117,11 +118,18 @@ fn lex(src : String, rule : Int32) -> Array[Token] raise Invalid {
         i += 1
       }
     }
-    out.push({
-      raw: String::from_array(cs[start:i]),
-      quoted,
-      span: { ..point, end_column: i - base + 1, },
-    })
+    let raw = String::from_array(cs[start:i])
+    match raw {
+      "(" | "[" | "{" => {
+        level += 1
+        if level > depth {
+          raise reject(rule, point, "expression nesting limit", problem=Limit)
+        }
+      }
+      ")" | "]" | "}" => level -= 1
+      _ => ()
+    }
+    out.push({ raw, quoted, span: { ..point, end_column: i - base + 1, }, })
   }
   let column = i - base + 1
   out.push({

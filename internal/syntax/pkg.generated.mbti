@@ -6,9 +6,9 @@ import {
 }
 
 // Values
-pub fn bind(String, Int32) -> Result[Statement, @model.Diagnostic]
+pub fn bind(String, Int32, Int32) -> Result[Statement, @model.Diagnostic]
 
-pub fn bind_condition(String) -> Result[Condition, @model.Diagnostic]
+pub fn bind_condition(String, Int32) -> Result[Condition, @model.Diagnostic]
 
 pub fn convert(String, @model.Value?) -> Result[@model.Value?, Unit]
 

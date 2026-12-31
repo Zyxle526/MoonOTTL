@@ -881,8 +881,8 @@ fn Parser::predicate_arg(self : Parser) -> Operand raise Invalid {
 }
 
 ///|
-fn parse(src : String, rule : Int32) -> Statement raise Invalid {
-  let p = Parser::{ tokens: lex(src, rule), rule, pos: 0, nesting: 0, }
+fn parse(src : String, rule : Int32, depth : Int32) -> Statement raise Invalid {
+  let p = Parser::{ tokens: lex(src, rule, depth), rule, pos: 0, nesting: 0, }
   let span = p.current().span
   let action : Action = if p.take("set") {
     let mut target : Path = Body
@@ -1045,8 +1045,12 @@ fn parse(src : String, rule : Int32) -> Statement raise Invalid {
 }
 
 ///|
-pub fn bind(src : String, rule : Int32) -> Result[Statement, @model.Diagnostic] {
-  Ok(parse(src, rule)) catch {
+pub fn bind(
+  src : String,
+  rule : Int32,
+  depth : Int32,
+) -> Result[Statement, @model.Diagnostic] {
+  Ok(parse(src, rule, depth)) catch {
     Invalid(d) => Err(d)
   }
 }
@@ -1172,9 +1176,12 @@ fn classify_function(name : String) -> @model.Problem {
 }
 
 ///|
-pub fn bind_condition(src : String) -> Result[Condition, @model.Diagnostic] {
+pub fn bind_condition(
+  src : String,
+  depth : Int32,
+) -> Result[Condition, @model.Diagnostic] {
   try {
-    let p = Parser::{ tokens: lex(src, 1), rule: 1, pos: 0, nesting: 0, }
+    let p = Parser::{ tokens: lex(src, 1, depth), rule: 1, pos: 0, nesting: 0, }
     let c = p.condition(0)
     p.expect("")
     Ok(c)

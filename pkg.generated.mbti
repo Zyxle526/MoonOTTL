@@ -3,12 +3,13 @@ package "Zyxle526/MoonOTTL"
 
 import {
   "Zyxle526/MoonOTTL/internal/model",
+  "Zyxle526/MoonOTTL/internal/runtime",
 }
 
 // Values
-pub fn compile(Array[String], max_rules? : Int32, max_chars? : Int32) -> Result[Program, @model.Diagnostic]
+pub fn compile(Array[String], max_rules? : Int32, max_chars? : Int32, max_expression_depth? : Int32, max_container_depth? : Int32) -> Result[Program, @model.Diagnostic]
 
-pub fn compile_condition(String) -> Result[Condition, @model.Diagnostic]
+pub fn compile_condition(String, max_chars? : Int32, max_expression_depth? : Int32, max_container_depth? : Int32) -> Result[Condition, @model.Diagnostic]
 
 // Errors
 
@@ -33,6 +34,7 @@ pub(all) enum ErrorMode {
 }
 
 type Program
+pub fn Program::first_difference(Self, Self, Array[@model.LogContext]) -> @runtime.Difference?
 pub fn Program::run(Self, @model.LogContext, trace? : Bool, entropy? : (Int32) -> Bytes?) -> Result[@model.RunReport, @model.Diagnostic]
 pub fn Program::run_batch(Self, Array[@model.LogContext], mode? : ErrorMode, trace? : Bool, entropy? : (Int32) -> Bytes?) -> BatchReport
 pub fn Program::run_jsonl(Self, String, mode? : ErrorMode, trace? : Bool, entropy? : (Int32) -> Bytes?) -> BatchReport
@@ -46,6 +48,8 @@ pub(all) enum RowError {
 pub using @model {type ChangePath}
 
 pub using @model {type Diagnostic}
+
+pub using @runtime {type Difference}
 
 pub using @model {type LogContext}
 

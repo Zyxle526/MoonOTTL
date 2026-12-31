@@ -5,6 +5,7 @@ priv suberror Fault {
 
 ///|
 priv struct Working {
+  depth : Int32
   entropy : ((Int32) -> Bytes?)?
   scope : Map[String, @model.Value]
   meta : Map[String, @model.Value]
@@ -20,11 +21,16 @@ pub fn evaluate(
   rule : Int32,
   span : @model.SourceSpan,
   entropy : ((Int32) -> Bytes?)?,
+  depth : Int32,
 ) -> Result[Bool, @model.Diagnostic] {
+  if !within_input(ctx, depth) {
+    return Err(limit_error(rule, span, Evaluate))
+  }
   check_condition(
     cond,
     {
       entropy,
+      depth,
       log: ctx.log,
       scope: ctx.scope,
       meta: ctx.meta,
@@ -171,7 +177,7 @@ fn apply_edit(
     Err(d) => return Err(d)
     Ok(true) => ()
   }
-  edit(stmt, current) catch {
+  let result = edit(stmt, current) catch {
     Fault =>
       Err({
         rule: stmt.rule,
@@ -182,6 +188,10 @@ fn apply_edit(
         trace: [],
       })
   }
+  if result is Ok((next, Changed(_))) && !within_work({ ..current, log: next, }) {
+    return Err(limit_error(stmt.rule, stmt.span, Execute))
+  }
+  result
 }
 
 ///|
@@ -423,7 +433,11 @@ pub fn execute(
   ctx : @model.LogContext,
   trace_enabled : Bool,
   entropy : ((Int32) -> Bytes?)?,
+  depth : Int32,
 ) -> Result[@model.RunReport, @model.Diagnostic] {
+  if depth < 64 && !within_input(ctx, depth) {
+    return Err(limit_error(1, statements[0].span, Execute))
+  }
   let (original, resource, scope, meta) = (
     isolate(ctx),
     isolated_map(ctx.resource),
@@ -444,7 +458,8 @@ pub fn execute(
   let trace : Array[@model.TraceStep] = []
   let cache = Map([])
   for stmt in statements {
-    match apply_edit(stmt, { resource, scope, meta, log, cache, entropy, }) {
+    match
+      apply_edit(stmt, { resource, scope, meta, log, cache, entropy, depth, }) {
       Ok((next, status)) => {
         if trace_enabled {
           trace.push({ rule: stmt.rule, span: stmt.span, status, })
