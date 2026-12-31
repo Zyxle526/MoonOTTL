@@ -62,3 +62,7 @@
 {"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
 {"id":"xpath-syntax","rules":["set(log.body,GetXML(\"abc\",\"///[\"))"],"reason":"Invalid"}
 {"id":"bad-subnet","rules":["set(log.body,IsInCIDR(log.body,[\"bad\"]))"],"reason":"Invalid"}
+{"id":"MD5-bytes","rules":["set(log.body,MD5(0x6162))"],"reason":"Invalid"}
+{"id":"SHA1-bytes","rules":["set(log.body,SHA1(0x6162))"],"reason":"Invalid"}
+{"id":"SHA256-bytes","rules":["set(log.body,SHA256(0x6162))"],"reason":"Invalid"}
+{"id":"SHA512-bytes","rules":["set(log.body,SHA512(0x6162))"],"reason":"Invalid"}

@@ -42,3 +42,7 @@
 {"id":"flow-protocol","rules":["set(log.body,CommunityID(\"::1\",1,\"::2\",2,\"bad\"))"],"stage":"editor","rule":1}
 {"id":"log-zero","rules":["set(log.body,Log(0))"],"stage":"editor","rule":1}
 {"id":"luhn-letter","rules":["set(log.body,IsValidLuhn(\"abc\"))"],"stage":"editor","rule":1}
+{"id":"MD5-missing","rules":["set(log.body,MD5(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+{"id":"SHA1-missing","rules":["set(log.body,SHA1(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+{"id":"SHA256-missing","rules":["set(log.body,SHA256(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+{"id":"SHA512-missing","rules":["set(log.body,SHA512(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}

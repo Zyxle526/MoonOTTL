@@ -11,6 +11,16 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "MD5" | "SHA1" | "SHA256" | "SHA512" => {
+      let bytes = @utf8.encode(text_arg(args[0], ctx))
+      let digest = match name {
+        "MD5" => @md5.sum(bytes)
+        "SHA1" => @sha1.sum(bytes)
+        "SHA256" => @sha256.sum256(bytes)
+        _ => @sha512.sum512(bytes)
+      }
+      Some(Text(@hex.encode(digest)))
+    }
     "UserAgent" => Some(user_agent(text_arg(args[0], ctx)))
     "Log" => {
       guard @syntax.convert("Double", read(args[0], ctx)) is Ok(Some(Real(n))) &&

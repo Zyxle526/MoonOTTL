@@ -270,3 +270,15 @@
 {"id":"luhn","rules":["set(log.body,IsValidLuhn(\"7992 7398 713\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"luhn-invalid","rules":["set(log.body,IsValidLuhn(\"123\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"natural-log","rules":["set(log.body,Log(2))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"MD5-0","rules":["set(log.body,MD5(\"abc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"MD5-1","rules":["set(log.body,MD5(\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"MD5-2","rules":["set(log.body,MD5(\"月亮\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA1-0","rules":["set(log.body,SHA1(\"abc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA1-1","rules":["set(log.body,SHA1(\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA1-2","rules":["set(log.body,SHA1(\"月亮\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA256-0","rules":["set(log.body,SHA256(\"abc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA256-1","rules":["set(log.body,SHA256(\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA256-2","rules":["set(log.body,SHA256(\"月亮\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA512-0","rules":["set(log.body,SHA512(\"abc\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA512-1","rules":["set(log.body,SHA512(\"\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"SHA512-2","rules":["set(log.body,SHA512(\"月亮\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

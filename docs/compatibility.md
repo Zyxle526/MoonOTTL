@@ -135,3 +135,9 @@ CSV 使用 MoonBit core 的 csv 解码器。Grok 的 245 条模式定义由
 版权和授权见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
 测试核对 567 条都能编译。curl、Windows Firefox 及未知客户端会逐字段对拍。
 其他规则仍可能受两端正则方言差异影响。
+
+## 摘要
+
+MD5、SHA1、SHA256、SHA512 调用 MoonBit core 的标准接口，以 UTF-8 编码字符串，
+返回小写十六进制。上游 StringGetter 拒绝裸字节字面量。兼容旧日志中的 MD5 和
+SHA1 字段时可用这两个接口，安全敏感的完整性验证应使用合适的现代认证方案。

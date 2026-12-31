@@ -274,6 +274,18 @@ let oracle_cases : String =
   #|{"id":"luhn","rules":["set(log.body,IsValidLuhn(\"7992 7398 713\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"luhn-invalid","rules":["set(log.body,IsValidLuhn(\"123\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{"token":"s:abc"}}}]}
   #|{"id":"natural-log","rules":["set(log.body,Log(2))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"f:0.6931471805599453","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"MD5-0","rules":["set(log.body,MD5(\"abc\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:900150983cd24fb0d6963f7d28e17f72","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"MD5-1","rules":["set(log.body,MD5(\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:d41d8cd98f00b204e9800998ecf8427e","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"MD5-2","rules":["set(log.body,MD5(\"月亮\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:3b373249de714a89a8f30d2b8a7a2ff4","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA1-0","rules":["set(log.body,SHA1(\"abc\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a9993e364706816aba3e25717850c26c9cd0d89d","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA1-1","rules":["set(log.body,SHA1(\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:da39a3ee5e6b4b0d3255bfef95601890afd80709","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA1-2","rules":["set(log.body,SHA1(\"月亮\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a6a01d14a2b3e60b78e9fc98318090fb8347b764","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA256-0","rules":["set(log.body,SHA256(\"abc\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA256-1","rules":["set(log.body,SHA256(\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA256-2","rules":["set(log.body,SHA256(\"月亮\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:917705b6ba5e02dd551c971f5833d9fc440dbf323c2df8adc05cca91da4490b7","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA512-0","rules":["set(log.body,SHA512(\"abc\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA512-1","rules":["set(log.body,SHA512(\"\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e","severity":"","attrs":{"token":"s:abc"}}}]}
+  #|{"id":"SHA512-2","rules":["set(log.body,SHA512(\"月亮\"))"],"log":{"body":"s:token","severity":"","attrs":{"token":"s:abc"}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1cc6d52845ebfe3c8e304bc272a54c20342e197f8dcc1ab17a5f5079a84c0aa0de2dc0999d3c6c6727a4036dc5ce3c14265d0b484fa37db135da602eb4bade79","severity":"","attrs":{"token":"s:abc"}}}]}
 
 ///|
 let rejection_cases : String =
@@ -341,6 +353,10 @@ let rejection_cases : String =
   #|{"id":"bad-grok","rules":["set(log.body,ExtractGrokPatterns(\"a\",\"%{UNKNOWN}\"))"],"reason":"Invalid"}
   #|{"id":"xpath-syntax","rules":["set(log.body,GetXML(\"abc\",\"///[\"))"],"reason":"Invalid"}
   #|{"id":"bad-subnet","rules":["set(log.body,IsInCIDR(log.body,[\"bad\"]))"],"reason":"Invalid"}
+  #|{"id":"MD5-bytes","rules":["set(log.body,MD5(0x6162))"],"reason":"Invalid"}
+  #|{"id":"SHA1-bytes","rules":["set(log.body,SHA1(0x6162))"],"reason":"Invalid"}
+  #|{"id":"SHA256-bytes","rules":["set(log.body,SHA256(0x6162))"],"reason":"Invalid"}
+  #|{"id":"SHA512-bytes","rules":["set(log.body,SHA512(0x6162))"],"reason":"Invalid"}
 
 ///|
 let boundary_cases : String =
@@ -388,3 +404,7 @@ let boundary_cases : String =
   #|{"id":"flow-protocol","rules":["set(log.body,CommunityID(\"::1\",1,\"::2\",2,\"bad\"))"],"stage":"editor","rule":1}
   #|{"id":"log-zero","rules":["set(log.body,Log(0))"],"stage":"editor","rule":1}
   #|{"id":"luhn-letter","rules":["set(log.body,IsValidLuhn(\"abc\"))"],"stage":"editor","rule":1}
+  #|{"id":"MD5-missing","rules":["set(log.body,MD5(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+  #|{"id":"SHA1-missing","rules":["set(log.body,SHA1(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+  #|{"id":"SHA256-missing","rules":["set(log.body,SHA256(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
+  #|{"id":"SHA512-missing","rules":["set(log.body,SHA512(log.attributes[\"absent\"]))"],"stage":"editor","rule":1}
