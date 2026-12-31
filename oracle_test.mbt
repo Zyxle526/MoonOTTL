@@ -190,6 +190,21 @@ fn failing_prefix(f : Case) -> Int32? raise {
       return Some(i + 1)
     }
     let mut status = expected(before, result.log, step.matched)
+    // A whole-map operation may remove all keys. Inspect the old map too.
+    if previous.keys().any(k => !result.cache.contains(k)) {
+      status = Changed(Cache("*"))
+    }
+    if res.keys().any(k => !result.resource.contains(k)) {
+      status = Changed(Resource("attributes"))
+    }
+    if scope.keys().any(k => !result.scope.contains(k)) {
+      status = Changed(Scope("attributes"))
+    }
+    for k, _ in meta {
+      if !result.meta.contains(k) {
+        status = Changed(Metadata(k))
+      }
+    }
     for k, v in result.cache {
       if previous.get(k) != Some(v) {
         status = Changed(Cache(k))

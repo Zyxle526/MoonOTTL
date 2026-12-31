@@ -247,3 +247,12 @@ test "comparison detects a metadata change invisible in the output log" {
     d.left == Some(Changed(Metadata("log.flags"))) && d.right == d.left,
   )
 }
+
+///|
+/// The Go v1.6.0 adapter panics on a ByteSliceLikeGetter callback.
+/// Keep this out of the shared oracle and verify local handling explicitly.
+test "Hex as replacement callback transforms only the captured bytes" {
+  let p = one("replace_pattern(log.body,\"(bc)\",\"$1\",Hex)")
+  let r = p.run(sample("abc"), trace=true).unwrap()
+  assert_true(r.log.body == Text("a6263") && r.trace[0].status == Changed(Body))
+}

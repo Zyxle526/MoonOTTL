@@ -80,7 +80,9 @@ fn main {
 
 ## 官方差分回归
 
-普通 `moon test` 从 [离线快照](oracle_data_test.mbt) 回放，测试函数数与夹具数分别统计。输入为合成数据。快照用类型前缀区分字符串、整数、浮点数、布尔、空值、列表和映射。
+Native 和 Wasm-GC 各运行 291 项测试，其中包含 14 个文档示例。CI 分别检查每个后端至少通过 200 项，并单独运行 README 示例。后者不重复计数。覆盖率和回归方法见[验证记录](docs/compatibility.md#验证范围)。
+
+普通 `moon test` 从[原始快照](oracle_data_test.mbt)和[按场景命名的回归测试](regressions_test.mbt)回放，测试函数数与夹具数分别统计。输入为合成数据。快照用类型前缀区分字符串、整数、浮点数、布尔、空值、列表和映射。
 
 - [成功用例](testdata/ottl/cases.jsonl) 逐条回放，核对正文、日志属性、缓存、资源、作用域、命中及变更路径。
 - [解析负例](testdata/ottl/rejections.jsonl) 区分共同拒绝与暂未支持的语法。[独立条件和首错样例](testdata/ottl/boundaries.jsonl) 核对求值结果、阶段及首个失败序号。
@@ -95,9 +97,9 @@ go test -mod=readonly -count=1 .
 go run -mod=readonly . -check
 ```
 
-109 个确定性函数有执行对拍，Now、UUID 和 UUIDv7 单列属性测试。429 组正例包含 48 组固定种子样例。另有 179 组共同拒绝、3 组独立条件和 78 组首错定位。每个样例都能按 ID 查找。覆盖数字不代表所有参数和错误语义都与上游等价。
+109 个确定性函数有执行对拍，Now、UUID 和 UUIDv7 单列属性测试。500 组正例包含 48 组固定种子样例。另有 179 组共同拒绝、3 组独立条件和 107 组首错定位。每个样例都能按 ID 查找。覆盖数字不代表所有参数和错误语义都与上游等价。
 
-`-check` 只校验，出现差异时返回非零状态。新增用例后在该目录运行 `go run .`，回到根目录审阅 `git diff -- oracle_data_test.mbt` 并重新运行测试。不要用重生成来掩盖未解释的差异。
+`-check` 只校验，出现差异时返回非零状态。新增用例后在该目录运行 `go run .`，回到根目录审阅 `git diff -- oracle_data_test.mbt regressions_test.mbt docs/coverage.md` 并重新运行测试。不要用重生成来掩盖未解释的差异。
 
 ## 来源与许可
 

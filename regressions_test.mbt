@@ -232,6 +232,209 @@ test "oracle invalid date in a predicate" {
 }
 
 ///|
+test "oracle regex replacement trims captured padding" {
+  let raw =
+    #|{"id":"regex replacement trims captured padding","rules":["replace_pattern(log.body,\"abc\",\" a \",Trim)"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle regex callback encodes group bytes" {
+  let raw =
+    #|{"id":"regex callback encodes group bytes","rules":["replace_pattern(log.body,\"(ab)\",\"$1\",Base64Encode)"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle callback format without string verb" {
+  let raw =
+    #|{"id":"callback format without string verb","rules":["replace_pattern(log.body,\"a\",\"A\",ToUpperCase,\"word\")"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle truncate negative limit" {
+  let raw =
+    #|{"id":"truncate negative limit","rules":["truncate_all(log.attributes,-1)"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle truncate marker too long in UTF8" {
+  let raw =
+    #|{"id":"truncate marker too long in UTF8","rules":["truncate_all(log.attributes,2,true,\"猫\")"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle truncate safety flag must be boolean" {
+  let raw =
+    #|{"id":"truncate safety flag must be boolean","rules":["truncate_all(log.attributes,2,1)"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle limit keys are static strings" {
+  let raw =
+    #|{"id":"limit keys are static strings","rules":["limit(log.attributes,1,[1])"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle flatten prefix must be literal" {
+  let raw =
+    #|{"id":"flatten prefix must be literal","rules":["flatten(log.attributes,log.body)"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle flatten conflict flag must be boolean" {
+  let raw =
+    #|{"id":"flatten conflict flag must be boolean","rules":["flatten(log.attributes,\"key\",1,1)"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle unknown replacement function" {
+  let raw =
+    #|{"id":"unknown replacement function","rules":["replace_pattern(log.body,\"abc\",\"x\",NotAFunction)"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid replace all mode" {
+  let raw =
+    #|{"id":"invalid replace all mode","rules":["replace_all_patterns(log.attributes,\"other\",\"x\",\"y\")"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle append to map fails" {
+  let raw =
+    #|{"id":"append to map fails","rules":["set(log.body,{\"k\":1})","append(log.body,2)"],"stage":"editor","rule":2}
+  check_error_case(raw)
+}
+
+///|
+test "oracle non matching map editor input" {
+  let raw =
+    #|{"id":"non matching map editor input","rules":["flatten(log.body)"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle severity missing maximum" {
+  let raw =
+    #|{"id":"severity missing maximum","rules":["set(log.body,ParseSeverity(4,{\"WARN\":[{\"range\":{\"min\":2}}]}))"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle malformed CSV closing quote" {
+  let raw =
+    #|{"id":"malformed CSV closing quote","rules":["set(log.body,ParseCSV(\"\\\"broken,c\",\"k,v\"))"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle CSV missing header source" {
+  let raw =
+    #|{"id":"CSV missing header source","rules":["set(log.body,ParseCSV(\"r\",\"\"))"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle CSV unknown parser strategy" {
+  let raw =
+    #|{"id":"CSV unknown parser strategy","rules":["set(log.body,ParseCSV(\"a\",\"key\",mode=\"permissive\"))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle JSON parse flag must be boolean" {
+  let raw =
+    #|{"id":"JSON parse flag must be boolean","rules":["set(log.body,ParseJSON(\"[]\",\"true\"))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle key value delimiter cannot be a path" {
+  let raw =
+    #|{"id":"key value delimiter cannot be a path","rules":["set(log.body,ParseKeyValue(\"a=1\",log.body))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid Grok definition syntax" {
+  let raw =
+    #|{"id":"invalid Grok definition syntax","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{X:name}\",true,[\"X\"]))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle Grok definition forbids colon in key" {
+  let raw =
+    #|{"id":"Grok definition forbids colon in key","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{X:name}\",true,[\"X:Y=abc\"]))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle Grok requires at least one named capture" {
+  let raw =
+    #|{"id":"Grok requires at least one named capture","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{WORD}\",true))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle XML XPath cannot come from log body" {
+  let raw =
+    #|{"id":"XML XPath cannot come from log body","rules":["set(log.body,GetXML(\"<r/>\",log.body))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid remove XPath" {
+  let raw =
+    #|{"id":"invalid remove XPath","rules":["set(log.body,RemoveXML(\"<r/>\",\"//[\"))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle network prefix exceeds address width" {
+  let raw =
+    #|{"id":"network prefix exceeds address width","rules":["set(log.body,IsInCIDR(\"::1\",[\"::/129\"]))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle CIDR list required" {
+  let raw =
+    #|{"id":"CIDR list required","rules":["set(log.body,IsInCIDR(\"::1\",\"::/0\"))"],"stage":"compile","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid flow source address" {
+  let raw =
+    #|{"id":"invalid flow source address","rules":["set(log.body,CommunityID(\"bad\",42,\"192.0.2.2\",80))"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid URL escape" {
+  let raw =
+    #|{"id":"invalid URL escape","rules":["set(log.body,URL(\"https://example.org/%GG\"))"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
+test "oracle invalid additional replacement verb" {
+  let raw =
+    #|{"id":"invalid additional replacement verb","rules":["replace_pattern(log.body,\"a\",\"x\",ToUpperCase,\"%s %d\")"],"stage":"editor","rule":1}
+  check_error_case(raw)
+}
+
+///|
 test "oracle missing path is empty" {
   let raw =
     #|{"id":"missing path is empty","rules":["set(log.body,IsEmpty(log.attributes[\"absent\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
@@ -662,5 +865,502 @@ test "oracle explicit numeric UTC offset" {
 test "oracle named weekday and escaped percent" {
   let raw =
     #|{"id":"named weekday and escaped percent","rules":["set(log.body,Month(Time(\"Fri 2024-03-01 %\",\"%a %Y-%m-%d %%\",\"UTC\")))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"i:3","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob question mark matches one scalar" {
+  let raw =
+    #|{"id":"glob question mark matches one scalar","rules":["replace_match(log.body,\"a?c\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob bracket range" {
+  let raw =
+    #|{"id":"glob bracket range","rules":["replace_match(log.body,\"[a-z]bc\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob negated class" {
+  let raw =
+    #|{"id":"glob negated class","rules":["replace_match(log.body,\"[!x]bc\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob alternative group" {
+  let raw =
+    #|{"id":"glob alternative group","rules":["replace_match(log.body,\"{abc,xyz}\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob escapes regex dots" {
+  let raw =
+    #|{"id":"glob escapes regex dots","rules":["replace_match(log.body,\"a.c\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle glob escaped star is literal" {
+  let raw =
+    #|{"id":"glob escaped star is literal","rules":["replace_match(log.body,\"a\\\\*c\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle regex replacement uses lowercase callback" {
+  let raw =
+    #|{"id":"regex replacement uses lowercase callback","rules":["replace_pattern(log.body,\"abc\",\"ABC\",ToLowerCase,\"[%s]\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:[abc]","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle regex callback converts key to snake case" {
+  let raw =
+    #|{"id":"regex callback converts key to snake case","rules":["replace_pattern(log.body,\"abc\",\"HttpCode\",ToSnakeCase)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:http_code","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle regex callback converts key to camel case" {
+  let raw =
+    #|{"id":"regex callback converts key to camel case","rules":["replace_pattern(log.body,\"abc\",\"http_code\",ToCamelCase)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:HttpCode","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle regex unterminated group reference stays literal" {
+  let raw =
+    #|{"id":"regex unterminated group reference stays literal","rules":["replace_pattern(log.body,\"b\",\"${no\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:a${noc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle regex replacement on missing input does not create the key" {
+  let raw =
+    #|{"id":"regex replacement on missing input does not create the key","rules":["replace_pattern(log.attributes[\"none\"],\"a\",\"b\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear missing cache slot" {
+  let raw =
+    #|{"id":"clear missing cache slot","rules":["clear(log.cache[\"none\"])"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{"none":"n:"},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear all resources" {
+  let raw =
+    #|{"id":"clear all resources","rules":["clear(resource.attributes)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle list clear retains list type" {
+  let raw =
+    #|{"id":"list clear retains list type","rules":["set(log.body,[1,2])","clear(log.body)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"i:1\",\"i:2\"]","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[]","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle numeric clear retains integer type" {
+  let raw =
+    #|{"id":"numeric clear retains integer type","rules":["set(log.body,7)","clear(log.body)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"i:7","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"i:0","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear retains floating type" {
+  let raw =
+    #|{"id":"clear retains floating type","rules":["set(log.body,2.5)","clear(log.body)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"f:2.5","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"f:0","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear resets a true boolean" {
+  let raw =
+    #|{"id":"clear resets a true boolean","rules":["set(log.body,true)","clear(log.body)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear resets binary value" {
+  let raw =
+    #|{"id":"clear resets binary value","rules":["set(log.body,0x0102)","clear(log.body)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"x:0102","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"x:","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle delete exact range clears list" {
+  let raw =
+    #|{"id":"delete exact range clears list","rules":["set(log.body,[1,2])","delete_index(log.body,0,2)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"i:1\",\"i:2\"]","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[]","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle promote scalar before appending" {
+  let raw =
+    #|{"id":"promote scalar before appending","rules":["append(log.body,1)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"s:abc\",\"i:1\"]","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle append into missing destination" {
+  let raw =
+    #|{"id":"append into missing destination","rules":["append(log.attributes[\"items\"],values=[1,2])"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"items":"l:[\"i:1\",\"i:2\"]"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle limit missing priority key leaves room" {
+  let raw =
+    #|{"id":"limit missing priority key leaves room","rules":["set(log.attributes[\"a\"],1)","limit(log.attributes,1,[\"unknown\"])"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"a":"i:1"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"a":"i:1"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle trim marker respects split Unicode scalar" {
+  let raw =
+    #|{"id":"trim marker respects split Unicode scalar","rules":["set(log.attributes[\"x\"],\"a猫b\")","truncate_all(log.attributes,3,true,\"!\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"x":"s:a猫b"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"x":"s:a!"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle stringify nil field is empty string" {
+  let raw =
+    #|{"id":"stringify nil field is empty string","rules":["set(log.attributes[\"x\"],nil)","stringify_all(log.attributes)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"x":"n:"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"x":"s:"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle flatten primitive list with resolution" {
+  let raw =
+    #|{"id":"flatten primitive list with resolution","rules":["set(log.attributes[\"xs\"],[1,2])","flatten(log.attributes,resolve_conflicts=true)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"xs":"l:[\"i:1\",\"i:2\"]"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"xs":"i:1","xs.0":"i:2"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle replace values preserves integers" {
+  let raw =
+    #|{"id":"replace values preserves integers","rules":["set(log.attributes[\"k\"],7)","replace_all_patterns(log.attributes,\"value\",\"7\",\"x\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"k":"i:7"}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{"k":"i:7"}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear populated scope attributes" {
+  let raw =
+    #|{"id":"clear populated scope attributes","rules":["set(scope.attributes[\"k\"],true)","clear(scope.attributes)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{"k":"b:true"},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear populated resource attributes" {
+  let raw =
+    #|{"id":"clear populated resource attributes","rules":["set(resource.attributes[\"k\"],true)","clear(resource.attributes)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{"k":"b:true"},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear populated cache" {
+  let raw =
+    #|{"id":"clear populated cache","rules":["set(log.cache[\"k\"],true)","clear(log.cache)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{"k":"b:true"},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle non string target preserved by replacement" {
+  let raw =
+    #|{"id":"non string target preserved by replacement","rules":["set(log.body,3)","replace_pattern(log.body,\"3\",\"x\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"i:3","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"i:3","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle contains value skips unrelated types" {
+  let raw =
+    #|{"id":"contains value skips unrelated types","rules":["set(log.body,ContainsValue([\"q\",false,1],1))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle contains value on empty list" {
+  let raw =
+    #|{"id":"contains value on empty list","rules":["set(log.body,ContainsValue([],1))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle numeric sorting across int and real" {
+  let raw =
+    #|{"id":"numeric sorting across int and real","rules":["set(log.body,Sort([2.5,10,1]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"l:[\"i:1\",\"f:2.5\",\"i:10\"]","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle slice to map nested selection" {
+  let raw =
+    #|{"id":"slice to map nested selection","rules":["set(log.body,SliceToMap([{\"obj\":{\"id\":\"k\",\"value\":2}}],[\"obj\",\"id\"],[\"obj\",\"value\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"k\":\"i:2\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle redirect severity upper bound" {
+  let raw =
+    #|{"id":"redirect severity upper bound","rules":["set(log.body,ParseSeverity(399,{\"INFO\":[{\"range\":\"3xx\"}]}))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:INFO","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle CSV repeated header selects last column" {
+  let raw =
+    #|{"id":"CSV repeated header selects last column","rules":["set(log.body,ParseCSV(\"a,b\",\"x,x\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"x\":\"s:b\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle CSV embedded newline inside quoted cell" {
+  let raw =
+    #|{"id":"CSV embedded newline inside quoted cell","rules":["set(log.body,ParseCSV(\"\\\"a\\nb\\\",c\",\"first,second\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"first\":\"s:a\\nb\",\"second\":\"s:c\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle CSV accepts doubled embedded quotes" {
+  let raw =
+    #|{"id":"CSV accepts doubled embedded quotes","rules":["set(log.body,ParseCSV(\"\\\"a\\\"\\\"b\\\",c\",\"id,tail\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"id\":\"s:a\\\"b\",\"tail\":\"s:c\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle key value parser keeps equals inside value" {
+  let raw =
+    #|{"id":"key value parser keeps equals inside value","rules":["set(log.body,ParseKeyValue(\"mode=dev token=a=b\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"mode\":\"s:dev\",\"token\":\"s:a=b\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle JSON null and false in nested list" {
+  let raw =
+    #|{"id":"JSON null and false in nested list","rules":["set(log.body,ParseJSON(\"{\\\"flags\\\":[false,null]}\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"flags\":\"l:[\\\"b:false\\\",\\\"n:\\\"]\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle Grok fractional capture" {
+  let raw =
+    #|{"id":"Grok fractional capture","rules":["set(log.body,ExtractGrokPatterns(\"1.25\",\"%{NUMBER:latency:double}\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"latency\":\"f:1.25\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle Grok boolean from named word" {
+  let raw =
+    #|{"id":"Grok boolean from named word","rules":["set(log.body,ExtractGrokPatterns(\"false\",\"%{WORD:ok:bool}\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"ok\":\"b:false\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle unnamed Grok capture suppressed" {
+  let raw =
+    #|{"id":"unnamed Grok capture suppressed","rules":["set(log.body,ExtractGrokPatterns(\"x 123\",\"%{WORD} %{INT:status:int}\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"status\":\"i:123\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle XML three repeated siblings preserve ordering" {
+  let raw =
+    #|{"id":"XML three repeated siblings preserve ordering","rules":["set(log.body,ParseSimplifiedXML(\"\u003cr\u003e\u003cx\u003e1\u003c/x\u003e\u003cx\u003e2\u003c/x\u003e\u003cx\u003e3\u003c/x\u003e\u003c/r\u003e\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"r\":\"m:{\\\"x\\\":\\\"l:[\\\\\\\"s:1\\\\\\\",\\\\\\\"s:2\\\\\\\",\\\\\\\"s:3\\\\\\\"]\\\"}\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle XML custom text wrapper" {
+  let raw =
+    #|{"id":"XML custom text wrapper","rules":["set(log.body,ConvertTextToElementsXML(\"\u003cr\u003eabc\u003c/r\u003e\",\"/\",\"field\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr\u003eabc\u003c/r\u003e","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle XML selective attribute conversion" {
+  let raw =
+    #|{"id":"XML selective attribute conversion","rules":["set(log.body,ConvertAttributesToElementsXML(\"\u003cr a=\\\"1\\\" b=\\\"2\\\"/\u003e\",\"//@a\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr b=\"2\"\u003e\u003ca\u003e1\u003c/a\u003e\u003c/r\u003e","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle XML missing selector leaves document unchanged" {
+  let raw =
+    #|{"id":"XML missing selector leaves document unchanged","rules":["set(log.body,RemoveXML(\"\u003cr\u003eok\u003c/r\u003e\",\"//missing\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:\u003cr\u003eok\u003c/r\u003e","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv4 leading zero octet rejected" {
+  let raw =
+    #|{"id":"IPv4 leading zero octet rejected","rules":["set(log.body,IsInCIDR(\"192.00.2.1\",[\"0.0.0.0/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv4 octet overflow rejected" {
+  let raw =
+    #|{"id":"IPv4 octet overflow rejected","rules":["set(log.body,IsInCIDR(\"256.1.1.1\",[\"0.0.0.0/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle multiple IPv6 gaps rejected" {
+  let raw =
+    #|{"id":"multiple IPv6 gaps rejected","rules":["set(log.body,IsInCIDR(\"1::2::3\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv6 cannot compress zero words" {
+  let raw =
+    #|{"id":"IPv6 cannot compress zero words","rules":["set(log.body,IsInCIDR(\"1:2:3:4:5:6:7:8::\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv6 short address requires gap" {
+  let raw =
+    #|{"id":"IPv6 short address requires gap","rules":["set(log.body,IsInCIDR(\"1:2:3\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv6 invalid hexadecimal segment" {
+  let raw =
+    #|{"id":"IPv6 invalid hexadecimal segment","rules":["set(log.body,IsInCIDR(\"fe80::g\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv6 embedded dotted decimal" {
+  let raw =
+    #|{"id":"IPv6 embedded dotted decimal","rules":["set(log.body,IsInCIDR(\"2001:db8::192.0.2.1\",[\"2001:db8::/96\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle malformed embedded IPv4 address" {
+  let raw =
+    #|{"id":"malformed embedded IPv4 address","rules":["set(log.body,IsInCIDR(\"::ffff:10.1.2.999\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle mixed family CIDR list scans to matching subnet" {
+  let raw =
+    #|{"id":"mixed family CIDR list scans to matching subnet","rules":["set(log.body,IsInCIDR(\"192.0.2.127\",[\"::/0\",\"192.0.2.0/25\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv4 mapped IPv6 matches IPv4 block" {
+  let raw =
+    #|{"id":"IPv4 mapped IPv6 matches IPv4 block","rules":["set(log.body,IsInCIDR(\"::ffff:192.0.2.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle same host flow uses ports to order endpoints" {
+  let raw =
+    #|{"id":"same host flow uses ports to order endpoints","rules":["set(log.body,CommunityID(\"127.0.0.1\",9000,\"127.0.0.1\",42,\"TCP\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1:FZokKBFVZOX+iLYTm2g0Jx8Kx9s=","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle seeded SCTP flow" {
+  let raw =
+    #|{"id":"seeded SCTP flow","rules":["set(log.body,CommunityID(\"10.0.0.1\",2,\"10.0.0.2\",7,\"SCTP\",65535))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:1:ky6tuBzY3qJ6A9fOxvyNins5xW8=","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle query repeated names preserve order" {
+  let raw =
+    #|{"id":"query repeated names preserve order","rules":["set(log.body,URL(\"?key=first\u0026key=second\u0026empty=\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"query\":\"m:{\\\"empty\\\":\\\"l:[\\\\\\\"s:\\\\\\\"]\\\",\\\"key\\\":\\\"l:[\\\\\\\"s:first\\\\\\\",\\\\\\\"s:second\\\\\\\"]\\\"}\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle empty Luhn identifier" {
+  let raw =
+    #|{"id":"empty Luhn identifier","rules":["set(log.body,IsValidLuhn(\"\"))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle negative Grok decimals retain sign and precision" {
+  let raw =
+    #|{"id":"negative Grok decimals retain sign and precision","rules":["set(log.body,ExtractGrokPatterns(\"v=-12.75ms\",\"v=%{NUMBER:n:float}ms\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"n\":\"f:-12.75\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle Grok integer from unsigned numeric capture" {
+  let raw =
+    #|{"id":"Grok integer from unsigned numeric capture","rules":["set(log.body,ExtractGrokPatterns(\"123\",\"%{NUMBER:n:int}\",true))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"m:{\"n\":\"i:123\"}","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle non matching callback skips argument binding" {
+  let raw =
+    #|{"id":"non matching callback skips argument binding","rules":["replace_pattern(log.body,\"zzz\",\"n\",Trim)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle nested glob alternatives" {
+  let raw =
+    #|{"id":"nested glob alternatives","rules":["replace_match(log.body,\"{x,{ab,zz}c}\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:hit","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle comma outside glob braces is literal" {
+  let raw =
+    #|{"id":"comma outside glob braces is literal","rules":["replace_match(log.body,\"abc,xyz\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle escaped glob braces are literal" {
+  let raw =
+    #|{"id":"escaped glob braces are literal","rules":["replace_match(log.body,\"\\\\{abc\\\\}\",\"hit\")"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv4 matches mapped subnet" {
+  let raw =
+    #|{"id":"IPv4 matches mapped subnet","rules":["set(log.body,IsInCIDR(\"192.0.2.8\",[\"::ffff:192.0.2.0/120\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:true","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle IPv4 mapped address outside IPv6 catch all" {
+  let raw =
+    #|{"id":"IPv4 mapped address outside IPv6 catch all","rules":["set(log.body,IsInCIDR(\"::ffff:c000:0201\",[\"::/0\"]))"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"b:false","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle reset flags removes metadata entry" {
+  let raw =
+    #|{"id":"reset flags removes metadata entry","rules":["set(log.flags,7)","set(log.flags,0)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{"log.flags":"i:7"},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
+  check_success_case(raw)
+}
+
+///|
+test "oracle clear previous timestamp" {
+  let raw =
+    #|{"id":"clear previous timestamp","rules":["set(log.time_unix_nano,123)","set(log.time_unix_nano,0)"],"log":{"body":"s:abc","severity":"","attrs":{}},"resource":{},"steps":[{"resource":{},"scope":{},"meta":{"log.time_unix_nano":"i:123"},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}},{"resource":{},"scope":{},"meta":{},"cache":{},"matched":true,"log":{"body":"s:abc","severity":"","attrs":{}}}]}
   check_success_case(raw)
 }

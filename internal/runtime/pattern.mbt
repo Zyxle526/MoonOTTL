@@ -42,9 +42,19 @@ fn patterns(
   }
   guard input is Some(Text(s)) else { return input }
   let replacement = text_arg(args[2], ctx)
+  if !re.is_match(s) {
+    return input
+  }
   let f = if args[3] is Missing { "" } else { text_arg(args[3], ctx) }
   let fmt = if args[4] is Missing { "%s" } else { text_arg(args[4], ctx) }
-  if f != "" && !fmt.contains("%s") {
+  // The upstream replace callback receives a single argument. Functions
+  // with a second option fail to bind, but only for a matching pattern.
+  if f == "Trim" ||
+    f == "Base64Encode" ||
+    (
+      f != "" &&
+      (!fmt.contains("%s") || fmt.replace_all(old="%s", new="").contains("%"))
+    ) {
     raise Fault
   }
   let result = re.replace_all_with_fn(s, m => {
@@ -62,8 +72,6 @@ fn patterns(
           x.iter().map(c => @ucd.to_simple_uppercase(c)).to_array(),
         )
       "ToCamelCase" | "ToSnakeCase" => case_name(x, f == "ToCamelCase")
-      "Trim" => x.trim(chars=" ").to_owned()
-      "Base64Encode" => @base64.encode(@utf8.encode(x))
       _ => @hex.encode(@utf8.encode(x))
     }
     fmt.replace_all(old="%s", new=y)

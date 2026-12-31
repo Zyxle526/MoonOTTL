@@ -42,6 +42,11 @@ pub fn grok(
       .to_array()
     guard (if extra.contains(parts[0]) {
         extra.get(parts[0])
+        // The regexp backend can accept the integer prefix of a decimal
+        // before entering a greedy optional fractional group. Prefer the
+        // explicit decimal alternative for the built-in BASE10NUM alone.
+      } else if parts[0] == "BASE10NUM" {
+        Some("([+-]?[0-9]+\\.[0-9]+|[+-]?[0-9]+|\\.[0-9]+)")
       } else {
         catalog.get(parts[0])
       })

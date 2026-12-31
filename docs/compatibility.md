@@ -51,11 +51,23 @@ go run -mod=readonly . -check
 
 ## 验证范围
 
-[生成器](../tools/oracle/coverage.go)包装官方 Factory，按实际成功执行的函数记录用例 ID。319 组原始输入、48 组 PCG(526, 167) 生成输入和 62 组新增正例，共 429 组正例，含 136 组多语句。另有 179 组共同拒绝、3 组独立条件、78 组首错定位。8 组早期缺口已移入回放。每个带参数的函数均有缺参反例。两端独立验证当前时间与 UUID 属性。Go 测试检查五个默认开关。路径列是去除字符串后的源码引用。
+[生成器](../tools/oracle/coverage.go)包装官方 Factory，按实际成功执行的函数记录用例 ID。319 组原始输入、48 组 PCG(526, 167) 生成输入和 133 组新增正例，共 500 组正例，含 153 组多语句。另有 179 组共同拒绝、3 组独立条件、107 组首错定位。8 组早期缺口已移入回放。每个带参数的函数均有缺参反例。两端独立验证当前时间与 UUID 属性。Go 测试检查五个默认开关。路径列是去除字符串后的源码引用。
 
 MoonBit 从第一条开始重放每个前缀，比较开关追踪后的各层状态和类型。失败时按 ID 和最短失败前缀定位。变异测试修改命中、缓存、正文类型、首错位置及阶段，验证回放会报错。前缀缩减保留原始顺序，不尝试重排或删除中间依赖。
 
 [新增回归输入](../testdata/ottl/regressions.jsonl)以 `abc` 作为初始正文。每行对应一个独立测试。成功时逐条比对官方快照，失败时由 Go 核验预期阶段和规则号，再由 MoonBit 比较开关追踪时的诊断。用 `moon test --filter '*calendar refuses impossible date*'` 可单独回放。更新输入后在 tools/oracle 下运行 `go run .` 并审查生成的 regressions_test.mbt。CI 使用 `-check` 检查漂移。
+
+### 测试计数和覆盖率
+
+从 548abd8 的 44 项增加到 291 项。新增 52 项直接测试公开 API 的行为，另有 195 项由新规则生成独立测试，其中成功回放 133 项、编译失败 25 项、条件失败 2 项、编辑器失败 35 项。原有批量对拍仍按原测试组织。两种后端、单独执行的文档测试和 Go 任务不叠加计数。
+
+在 Windows x64、MoonBit RC3、默认 Wasm-GC 下，用以下命令复测。覆盖工具的 summary 从 2660/3091（86.06%）提高到 2988/3211（93.06%）。分母随代码变化，包括两个在 CI 中单独运行的示例。这里统计编译器插桩位置，不表示完整的语义覆盖。未覆盖部分包括 XML 大结果保护、部分时区和编码异常、内部防御性检查。
+
+```sh
+moon coverage clean
+moon test --enable-coverage --deny-warn
+moon coverage report -f summary
+```
 
 ## Argument binding
 
@@ -109,10 +121,9 @@ Go fmt 的全部动词、标志及参数索引仍有差距。
 ## 模式匹配
 
 使用 [moonbit-regexp 0.1.1](https://github.com/jiujitong/moonbit-regexp)（MIT）。
-当前覆盖该库支持的 RE2 子集、命名捕获、数字与命名替换、普通通配符。
-Unicode 属性类、Go regexp 的全部选项、glob 花括号分支和任意转换器引用
-尚未完全覆盖。替换函数参数可用 ToLowerCase、ToUpperCase、ToCamelCase、
-ToSnakeCase、Trim、Hex 和 Base64Encode。
+已验证 RE2 子集、命名捕获、数字与命名替换、通配符字符组、否定字符组和嵌套花括号分支。Unicode 属性类、Go regexp 的全部选项和任意转换器引用仍有差异。
+
+替换回调已对拍 ToLowerCase、ToUpperCase、ToCamelCase 和 ToSnakeCase。匹配时将 Trim 或 Base64Encode 用作单参数回调会返回编辑错误。对 `replace_pattern(log.body,"(bc)","$1",Hex)`，Go v1.6.0 在反射绑定时发生 panic。MoonOTTL 选择对捕获结果做十六进制编码，该行为仅由 state_edges_test.mbt 的本地用例验证，不计入官方对拍。
 
 ## CSV 与 Grok
 

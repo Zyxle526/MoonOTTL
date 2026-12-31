@@ -93,3 +93,103 @@
 {"id":"explicit numeric UTC offset","rules":["set(log.body,Month(Time(\"2024-03-01 +0000\",\"%Y-%m-%d %z\",\"UTC\")))"]}
 {"id":"named weekday and escaped percent","rules":["set(log.body,Month(Time(\"Fri 2024-03-01 %\",\"%a %Y-%m-%d %%\",\"UTC\")))"]}
 {"id":"invalid date in a predicate","rules":["set(log.body,\"bad\") where Year(Time(\"2023-02-29\",\"%Y-%m-%d\")) > 2000"],"stage":"condition","rule":1}
+{"id":"glob question mark matches one scalar","rules":["replace_match(log.body,\"a?c\",\"hit\")"]}
+{"id":"glob bracket range","rules":["replace_match(log.body,\"[a-z]bc\",\"hit\")"]}
+{"id":"glob negated class","rules":["replace_match(log.body,\"[!x]bc\",\"hit\")"]}
+{"id":"glob alternative group","rules":["replace_match(log.body,\"{abc,xyz}\",\"hit\")"]}
+{"id":"glob escapes regex dots","rules":["replace_match(log.body,\"a.c\",\"hit\")"]}
+{"id":"glob escaped star is literal","rules":["replace_match(log.body,\"a\\\\*c\",\"hit\")"]}
+{"id":"regex replacement uses lowercase callback","rules":["replace_pattern(log.body,\"abc\",\"ABC\",ToLowerCase,\"[%s]\")"]}
+{"id":"regex replacement trims captured padding","rules":["replace_pattern(log.body,\"abc\",\" a \",Trim)"],"stage":"editor","rule":1}
+{"id":"regex callback converts key to snake case","rules":["replace_pattern(log.body,\"abc\",\"HttpCode\",ToSnakeCase)"]}
+{"id":"regex callback converts key to camel case","rules":["replace_pattern(log.body,\"abc\",\"http_code\",ToCamelCase)"]}
+{"id":"regex callback encodes group bytes","rules":["replace_pattern(log.body,\"(ab)\",\"$1\",Base64Encode)"],"stage":"editor","rule":1}
+{"id":"regex unterminated group reference stays literal","rules":["replace_pattern(log.body,\"b\",\"${no\")"]}
+{"id":"regex replacement on missing input does not create the key","rules":["replace_pattern(log.attributes[\"none\"],\"a\",\"b\")"]}
+{"id":"callback format without string verb","rules":["replace_pattern(log.body,\"a\",\"A\",ToUpperCase,\"word\")"],"stage":"editor","rule":1}
+{"id":"clear missing cache slot","rules":["clear(log.cache[\"none\"])"]}
+{"id":"clear all resources","rules":["clear(resource.attributes)"]}
+{"id":"truncate negative limit","rules":["truncate_all(log.attributes,-1)"],"stage":"compile","rule":1}
+{"id":"truncate marker too long in UTF8","rules":["truncate_all(log.attributes,2,true,\"猫\")"],"stage":"compile","rule":1}
+{"id":"truncate safety flag must be boolean","rules":["truncate_all(log.attributes,2,1)"],"stage":"compile","rule":1}
+{"id":"limit keys are static strings","rules":["limit(log.attributes,1,[1])"],"stage":"compile","rule":1}
+{"id":"flatten prefix must be literal","rules":["flatten(log.attributes,log.body)"],"stage":"compile","rule":1}
+{"id":"flatten conflict flag must be boolean","rules":["flatten(log.attributes,\"key\",1,1)"],"stage":"compile","rule":1}
+{"id":"unknown replacement function","rules":["replace_pattern(log.body,\"abc\",\"x\",NotAFunction)"],"stage":"compile","rule":1}
+{"id":"invalid replace all mode","rules":["replace_all_patterns(log.attributes,\"other\",\"x\",\"y\")"],"stage":"compile","rule":1}
+{"id":"list clear retains list type","rules":["set(log.body,[1,2])","clear(log.body)"]}
+{"id":"numeric clear retains integer type","rules":["set(log.body,7)","clear(log.body)"]}
+{"id":"clear retains floating type","rules":["set(log.body,2.5)","clear(log.body)"]}
+{"id":"clear resets a true boolean","rules":["set(log.body,true)","clear(log.body)"]}
+{"id":"clear resets binary value","rules":["set(log.body,0x0102)","clear(log.body)"]}
+{"id":"delete exact range clears list","rules":["set(log.body,[1,2])","delete_index(log.body,0,2)"]}
+{"id":"append to map fails","rules":["set(log.body,{\"k\":1})","append(log.body,2)"],"stage":"editor","rule":2}
+{"id":"promote scalar before appending","rules":["append(log.body,1)"]}
+{"id":"append into missing destination","rules":["append(log.attributes[\"items\"],values=[1,2])"]}
+{"id":"limit missing priority key leaves room","rules":["set(log.attributes[\"a\"],1)","limit(log.attributes,1,[\"unknown\"])"]}
+{"id":"trim marker respects split Unicode scalar","rules":["set(log.attributes[\"x\"],\"a猫b\")","truncate_all(log.attributes,3,true,\"!\")"]}
+{"id":"stringify nil field is empty string","rules":["set(log.attributes[\"x\"],nil)","stringify_all(log.attributes)"]}
+{"id":"flatten primitive list with resolution","rules":["set(log.attributes[\"xs\"],[1,2])","flatten(log.attributes,resolve_conflicts=true)"]}
+{"id":"replace values preserves integers","rules":["set(log.attributes[\"k\"],7)","replace_all_patterns(log.attributes,\"value\",\"7\",\"x\")"]}
+{"id":"clear populated scope attributes","rules":["set(scope.attributes[\"k\"],true)","clear(scope.attributes)"]}
+{"id":"clear populated resource attributes","rules":["set(resource.attributes[\"k\"],true)","clear(resource.attributes)"]}
+{"id":"clear populated cache","rules":["set(log.cache[\"k\"],true)","clear(log.cache)"]}
+{"id":"non matching map editor input","rules":["flatten(log.body)"],"stage":"editor","rule":1}
+{"id":"non string target preserved by replacement","rules":["set(log.body,3)","replace_pattern(log.body,\"3\",\"x\")"]}
+{"id":"contains value skips unrelated types","rules":["set(log.body,ContainsValue([\"q\",false,1],1))"]}
+{"id":"contains value on empty list","rules":["set(log.body,ContainsValue([],1))"]}
+{"id":"numeric sorting across int and real","rules":["set(log.body,Sort([2.5,10,1]))"]}
+{"id":"slice to map nested selection","rules":["set(log.body,SliceToMap([{\"obj\":{\"id\":\"k\",\"value\":2}}],[\"obj\",\"id\"],[\"obj\",\"value\"]))"]}
+{"id":"redirect severity upper bound","rules":["set(log.body,ParseSeverity(399,{\"INFO\":[{\"range\":\"3xx\"}]}))"]}
+{"id":"severity missing maximum","rules":["set(log.body,ParseSeverity(4,{\"WARN\":[{\"range\":{\"min\":2}}]}))"],"stage":"editor","rule":1}
+{"id":"CSV repeated header selects last column","rules":["set(log.body,ParseCSV(\"a,b\",\"x,x\"))"]}
+{"id":"CSV embedded newline inside quoted cell","rules":["set(log.body,ParseCSV(\"\\\"a\\nb\\\",c\",\"first,second\"))"]}
+{"id":"CSV accepts doubled embedded quotes","rules":["set(log.body,ParseCSV(\"\\\"a\\\"\\\"b\\\",c\",\"id,tail\"))"]}
+{"id":"malformed CSV closing quote","rules":["set(log.body,ParseCSV(\"\\\"broken,c\",\"k,v\"))"],"stage":"editor","rule":1}
+{"id":"CSV missing header source","rules":["set(log.body,ParseCSV(\"r\",\"\"))"],"stage":"editor","rule":1}
+{"id":"CSV unknown parser strategy","rules":["set(log.body,ParseCSV(\"a\",\"key\",mode=\"permissive\"))"],"stage":"compile","rule":1}
+{"id":"JSON parse flag must be boolean","rules":["set(log.body,ParseJSON(\"[]\",\"true\"))"],"stage":"compile","rule":1}
+{"id":"key value delimiter cannot be a path","rules":["set(log.body,ParseKeyValue(\"a=1\",log.body))"],"stage":"compile","rule":1}
+{"id":"key value parser keeps equals inside value","rules":["set(log.body,ParseKeyValue(\"mode=dev token=a=b\"))"]}
+{"id":"JSON null and false in nested list","rules":["set(log.body,ParseJSON(\"{\\\"flags\\\":[false,null]}\",true))"]}
+{"id":"Grok fractional capture","rules":["set(log.body,ExtractGrokPatterns(\"1.25\",\"%{NUMBER:latency:double}\",true))"]}
+{"id":"Grok boolean from named word","rules":["set(log.body,ExtractGrokPatterns(\"false\",\"%{WORD:ok:bool}\",true))"]}
+{"id":"unnamed Grok capture suppressed","rules":["set(log.body,ExtractGrokPatterns(\"x 123\",\"%{WORD} %{INT:status:int}\",true))"]}
+{"id":"invalid Grok definition syntax","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{X:name}\",true,[\"X\"]))"],"stage":"compile","rule":1}
+{"id":"Grok definition forbids colon in key","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{X:name}\",true,[\"X:Y=abc\"]))"],"stage":"compile","rule":1}
+{"id":"Grok requires at least one named capture","rules":["set(log.body,ExtractGrokPatterns(\"x\",\"%{WORD}\",true))"],"stage":"compile","rule":1}
+{"id":"XML three repeated siblings preserve ordering","rules":["set(log.body,ParseSimplifiedXML(\"<r><x>1</x><x>2</x><x>3</x></r>\"))"]}
+{"id":"XML custom text wrapper","rules":["set(log.body,ConvertTextToElementsXML(\"<r>abc</r>\",\"/\",\"field\"))"]}
+{"id":"XML selective attribute conversion","rules":["set(log.body,ConvertAttributesToElementsXML(\"<r a=\\\"1\\\" b=\\\"2\\\"/>\",\"//@a\"))"]}
+{"id":"XML missing selector leaves document unchanged","rules":["set(log.body,RemoveXML(\"<r>ok</r>\",\"//missing\"))"]}
+{"id":"XML XPath cannot come from log body","rules":["set(log.body,GetXML(\"<r/>\",log.body))"],"stage":"compile","rule":1}
+{"id":"invalid remove XPath","rules":["set(log.body,RemoveXML(\"<r/>\",\"//[\"))"],"stage":"compile","rule":1}
+{"id":"IPv4 leading zero octet rejected","rules":["set(log.body,IsInCIDR(\"192.00.2.1\",[\"0.0.0.0/0\"]))"]}
+{"id":"IPv4 octet overflow rejected","rules":["set(log.body,IsInCIDR(\"256.1.1.1\",[\"0.0.0.0/0\"]))"]}
+{"id":"multiple IPv6 gaps rejected","rules":["set(log.body,IsInCIDR(\"1::2::3\",[\"::/0\"]))"]}
+{"id":"IPv6 cannot compress zero words","rules":["set(log.body,IsInCIDR(\"1:2:3:4:5:6:7:8::\",[\"::/0\"]))"]}
+{"id":"IPv6 short address requires gap","rules":["set(log.body,IsInCIDR(\"1:2:3\",[\"::/0\"]))"]}
+{"id":"IPv6 invalid hexadecimal segment","rules":["set(log.body,IsInCIDR(\"fe80::g\",[\"::/0\"]))"]}
+{"id":"IPv6 embedded dotted decimal","rules":["set(log.body,IsInCIDR(\"2001:db8::192.0.2.1\",[\"2001:db8::/96\"]))"]}
+{"id":"malformed embedded IPv4 address","rules":["set(log.body,IsInCIDR(\"::ffff:10.1.2.999\",[\"::/0\"]))"]}
+{"id":"mixed family CIDR list scans to matching subnet","rules":["set(log.body,IsInCIDR(\"192.0.2.127\",[\"::/0\",\"192.0.2.0/25\"]))"]}
+{"id":"IPv4 mapped IPv6 matches IPv4 block","rules":["set(log.body,IsInCIDR(\"::ffff:192.0.2.1\",[\"192.0.2.0/24\"]))"]}
+{"id":"network prefix exceeds address width","rules":["set(log.body,IsInCIDR(\"::1\",[\"::/129\"]))"],"stage":"compile","rule":1}
+{"id":"CIDR list required","rules":["set(log.body,IsInCIDR(\"::1\",\"::/0\"))"],"stage":"compile","rule":1}
+{"id":"same host flow uses ports to order endpoints","rules":["set(log.body,CommunityID(\"127.0.0.1\",9000,\"127.0.0.1\",42,\"TCP\"))"]}
+{"id":"seeded SCTP flow","rules":["set(log.body,CommunityID(\"10.0.0.1\",2,\"10.0.0.2\",7,\"SCTP\",65535))"]}
+{"id":"invalid flow source address","rules":["set(log.body,CommunityID(\"bad\",42,\"192.0.2.2\",80))"],"stage":"editor","rule":1}
+{"id":"query repeated names preserve order","rules":["set(log.body,URL(\"?key=first&key=second&empty=\"))"]}
+{"id":"invalid URL escape","rules":["set(log.body,URL(\"https://example.org/%GG\"))"],"stage":"editor","rule":1}
+{"id":"empty Luhn identifier","rules":["set(log.body,IsValidLuhn(\"\"))"]}
+{"id":"negative Grok decimals retain sign and precision","rules":["set(log.body,ExtractGrokPatterns(\"v=-12.75ms\",\"v=%{NUMBER:n:float}ms\",true))"]}
+{"id":"Grok integer from unsigned numeric capture","rules":["set(log.body,ExtractGrokPatterns(\"123\",\"%{NUMBER:n:int}\",true))"]}
+{"id":"non matching callback skips argument binding","rules":["replace_pattern(log.body,\"zzz\",\"n\",Trim)"]}
+{"id":"nested glob alternatives","rules":["replace_match(log.body,\"{x,{ab,zz}c}\",\"hit\")"]}
+{"id":"comma outside glob braces is literal","rules":["replace_match(log.body,\"abc,xyz\",\"hit\")"]}
+{"id":"escaped glob braces are literal","rules":["replace_match(log.body,\"\\\\{abc\\\\}\",\"hit\")"]}
+{"id":"IPv4 matches mapped subnet","rules":["set(log.body,IsInCIDR(\"192.0.2.8\",[\"::ffff:192.0.2.0/120\"]))"]}
+{"id":"IPv4 mapped address outside IPv6 catch all","rules":["set(log.body,IsInCIDR(\"::ffff:c000:0201\",[\"::/0\"]))"]}
+{"id":"reset flags removes metadata entry","rules":["set(log.flags,7)","set(log.flags,0)"]}
+{"id":"clear previous timestamp","rules":["set(log.time_unix_nano,123)","set(log.time_unix_nano,0)"]}
+{"id":"invalid additional replacement verb","rules":["replace_pattern(log.body,\"a\",\"x\",ToUpperCase,\"%s %d\")"],"stage":"editor","rule":1}

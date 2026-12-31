@@ -38,12 +38,15 @@ fn network(
     return Object(m)
   }
   if name == "IsInCIDR" {
-    guard @syntax.ip(s) is Some(addr) else { return Flag(false) }
+    guard @syntax.ip(s) is Some(raw) else { return Flag(false) }
+    let addr = unmap_ipv4(raw)
     guard args[1] is ListLiteral(networks) else { raise Fault }
     for net in networks {
-      guard @syntax.subnet(text_arg(net, ctx)) is Some((prefix, n)) else {
+      guard @syntax.subnet(text_arg(net, ctx)) is Some((network, bits)) else {
         raise Fault
       }
+      let prefix = if bits >= 96 { unmap_ipv4(network) } else { network }
+      let n = bits - (network.length() - prefix.length()) * 8
       if addr.length() != prefix.length() {
         continue
       }
@@ -102,4 +105,15 @@ fn port(arg : @syntax.Operand, ctx : Working) -> Int32 raise Fault {
     raise Fault
   }
   n.to_int()
+}
+
+///|
+/// net.IPNet.Contains treats IPv4-mapped addresses as four-byte IPv4.
+fn unmap_ipv4(b : Bytes) -> Bytes {
+  if b.length() == 16 &&
+    b[:12] == b"\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\xff\xff"[:] {
+    b[12:].to_owned()
+  } else {
+    b
+  }
 }

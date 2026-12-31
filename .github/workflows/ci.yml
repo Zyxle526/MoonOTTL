@@ -34,7 +34,13 @@ jobs:
 
       - name: Test (deny warnings)
         run: |
-          moon test --target ${{ matrix.target }} --deny-warn
+          set -o pipefail
+          moon test --target ${{ matrix.target }} --deny-warn -j 1 2>&1 | tee "$RUNNER_TEMP/moon-tests.log"
+          passed=$(sed -nE 's/.*Total tests: [0-9]+, passed: ([0-9]+), failed: 0.*/\1/p' "$RUNNER_TEMP/moon-tests.log" | tail -n 1)
+          if [[ -z "$passed" || "$passed" -lt 200 ]]; then
+            echo "::error::Expected at least 200 passing MoonBit tests on ${{ matrix.target }}"
+            exit 1
+          fi
           moon test README.mbt.md --target ${{ matrix.target }} --deny-warn
 
       - name: Format check

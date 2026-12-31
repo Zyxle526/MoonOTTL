@@ -4,6 +4,8 @@ pub fn glob_pattern(s : String) -> String {
   buf.write_string("^")
   let mut in_class = false
   let mut escaped = false
+  let mut first_in_class = false
+  let mut groups = 0
   for c in s {
     if escaped {
       buf.write_char('\\')
@@ -15,8 +17,21 @@ pub fn glob_pattern(s : String) -> String {
       escaped = true
       continue
     }
-    if c == '[' {
+    if !in_class && c == '[' {
       in_class = true
+      first_in_class = true
+      buf.write_char(c)
+      continue
+    }
+    if first_in_class {
+      first_in_class = false
+      if c == '!' {
+        buf.write_char('^')
+        continue
+      }
+      if c == '^' {
+        buf.write_char('\\')
+      }
     }
     if c == ']' {
       in_class = false
@@ -26,9 +41,18 @@ pub fn glob_pattern(s : String) -> String {
       continue
     }
     match c {
+      '{' => {
+        groups += 1
+        buf.write_string("(?:")
+      }
+      '}' if groups > 0 => {
+        groups -= 1
+        buf.write_char(')')
+      }
+      ',' if groups > 0 => buf.write_char('|')
       '*' => buf.write_string(".*")
       '?' => buf.write_char('.')
-      '.' | '+' | '^' | '$' | '(' | ')' | '|' | '{' | '}' => {
+      '.' | '+' | '^' | '$' | '(' | ')' | '|' | '}' => {
         buf.write_char('\\')
         buf.write_char(c)
       }
