@@ -249,3 +249,8 @@
 {"id":"xml-query","rules":["set(log.body,GetXML(\"<r><a>1</a><a>2</a></r>\",\"//a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"xml-attr","rules":["set(log.body,GetXML(\"<r a=\\\"t\\\"/>\",\"//@a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"xml-empty","rules":["set(log.body,GetXML(\"<r/>\",\"//x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-attributes","rules":["set(log.body,ConvertAttributesToElementsXML(\"<r x=\\\"1\\\"><a/></r>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-wrap","rules":["set(log.body,ConvertTextToElementsXML(\"<r>x<a>v</a>y</r>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-insert","rules":["set(log.body,InsertXML(\"<r><a/></r>\",\"//a\",\"<v>1</v>\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-remove","rules":["set(log.body,RemoveXML(\"<r><a/><b/></r>\",\"//a\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"xml-remove-attr","rules":["set(log.body,RemoveXML(\"<r x=\\\"1\\\"/>\",\"//@x\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

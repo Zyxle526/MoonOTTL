@@ -21,6 +21,33 @@ fn xml_call(
   let path = text_arg(args[1], ctx)
   let query = @xp.compile(path, @xp.StaticContext::new())
   let matches = @xp.select(query, @xp.DynamicContext::new(doc, root)).nodes()
+  if name != "GetXML" {
+    let mut extra = "value"
+    if name == "InsertXML" {
+      let sub = @xp.parse_document(text_arg(args[2], ctx), max_depth=64)
+      let inserted = StringBuilder()
+      for node in sub.children(sub.root()) {
+        inserted.write_string(xml_render(sub, node))
+      }
+      extra = inserted.to_string()
+      for node in matches {
+        if !(doc.kind(node) is Root || doc.kind(node) is Element) {
+          raise Fault
+        }
+      }
+      if matches.length().to_int64() * extra.length().to_int64() > 16777216L {
+        raise Fault
+      }
+    } else if name == "ConvertTextToElementsXML" && !(args[2] is Missing) {
+      extra = text_arg(args[2], ctx)
+      ignore(@xp.parse_document("<" + extra + "/>"))
+    }
+    let selected = Map([])
+    for node in matches {
+      selected[doc.document_order(node)] = true
+    }
+    return Text(xml_render(doc, root, edit=Some({ name, selected, extra, })))
+  }
   let buf = StringBuilder()
   let mut size = 0
   for n in matches {
@@ -125,25 +152,75 @@ fn xml_escape(s : String) -> String {
 }
 
 ///|
-fn xml_render(doc : @xp.Document, n : @xp.NodeId) -> String raise {
-  if doc.kind(n) is Text || doc.kind(n) is Attribute {
+priv struct XmlEdit {
+  name : String
+  selected : Map[Int32, Bool]
+  extra : String
+}
+
+///|
+fn xml_render(
+  doc : @xp.Document,
+  n : @xp.NodeId,
+  edit~ : XmlEdit? = None,
+  wrap~ : Bool = false,
+) -> String raise {
+  let selected = if edit is Some(e) &&
+    e.selected.contains(doc.document_order(n)) {
+    e.name
+  } else {
+    ""
+  }
+  if selected == "RemoveXML" {
+    return ""
+  }
+  let kind = doc.kind(n)
+  if kind is Text || kind is Attribute {
     return xml_escape(doc.string_value(n))
   }
-  if !(doc.kind(n) is Element) {
+  if !(kind is Element || kind is Root) {
     return ""
   }
   let tag = xml_local(doc, n)
   let buf = StringBuilder()
-  buf.write_string("<" + tag)
-  for a in doc.attributes(n) {
-    buf.write_string(
-      " " + xml_local(doc, a) + "=\"" + xml_escape(doc.string_value(a)) + "\"",
-    )
+  let tail = StringBuilder()
+  if kind is Element {
+    buf.write_string("<" + tag)
+    for a in doc.attributes(n) {
+      let key = xml_local(doc, a)
+      let value = xml_escape(doc.string_value(a))
+      if edit is Some(e) && e.selected.contains(doc.document_order(a)) {
+        if e.name == "RemoveXML" {
+          continue
+        }
+        if e.name == "ConvertAttributesToElementsXML" {
+          tail.write_string("<" + key + ">" + value + "</" + key + ">")
+          continue
+        }
+      }
+      buf.write_string(" " + key + "=\"" + value + "\"")
+    }
+    buf.write_string(">")
   }
-  buf.write_string(">")
-  for c in doc.children(n) {
-    buf.write_string(xml_render(doc, c))
+  let nested = wrap || selected == "ConvertTextToElementsXML"
+  let children = doc.children(n)
+  for child in children {
+    let s = xml_render(doc, child, edit~, wrap=nested)
+    if nested &&
+      children.length() > 1 &&
+      doc.kind(child) is Text &&
+      edit is Some(e) {
+      buf.write_string("<" + e.extra + ">" + s + "</" + e.extra + ">")
+    } else {
+      buf.write_string(s)
+    }
   }
-  buf.write_string("</" + tag + ">")
+  buf.write_string(tail.to_string())
+  if selected == "InsertXML" && edit is Some(e) {
+    buf.write_string(e.extra)
+  }
+  if kind is Element {
+    buf.write_string("</" + tag + ">")
+  }
   buf.to_string()
 }

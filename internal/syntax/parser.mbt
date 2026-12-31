@@ -358,6 +358,32 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "InsertXML"
+    | "RemoveXML"
+    | "ConvertAttributesToElementsXML"
+    | "ConvertTextToElementsXML" => {
+      self.pos += 1
+      let (names, min) = match tok.raw {
+        "InsertXML" => (["target", "x_path", "sub_document"], 3)
+        "RemoveXML" => (["target", "x_path"], 2)
+        "ConvertTextToElementsXML" => (["target", "x_path", "element_name"], 1)
+        _ => (["target", "x_path"], 1)
+      }
+      let args = self.arguments(names, required=min)
+      self.require_string(args[0])
+      if args[1] is Missing || (min == 1 && args[1] is Literal(Text(""))) {
+        args[1] = Literal(
+          Text(if tok.raw == "ConvertTextToElementsXML" { "/" } else { "//@*" }),
+        )
+      }
+      guard args[1] is Literal(Text(path)) else {
+        raise reject(self.rule, tok.span, "expected XPath")
+      }
+      ignore(@xp.compile(path, @xp.StaticContext::new())) catch {
+        _ => raise reject(self.rule, tok.span, "invalid XPath")
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")
