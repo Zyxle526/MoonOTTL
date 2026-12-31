@@ -412,6 +412,25 @@ fn Parser::primary(self : Parser) -> Operand raise Invalid {
       }
       return Call(tok.raw, args)
     }
+    "UserAgent" | "Log" | "IsValidLuhn" => {
+      self.pos += 1
+      let args = self.arguments([
+        if tok.raw == "UserAgent" {
+          "user_agent"
+        } else {
+          "target"
+        },
+      ])
+      if tok.raw == "UserAgent" {
+        self.require_string(args[0])
+      }
+      if tok.raw == "Log" &&
+        args[0] is Literal(v) &&
+        convert("Double", Some(v)) is Err(_) {
+        raise reject(self.rule, tok.span, "invalid number")
+      }
+      return Call(tok.raw, args)
+    }
     "Now" => {
       self.pos += 1
       self.expect("(")

@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/math",
   "moonbitlang/core/crypto/sha1",
   "moonbitlang/core/net/url",
   "moonbitlang/core/encoding/percent",

@@ -11,6 +11,20 @@ fn invoke(
   ctx : Working,
 ) -> @model.Value? raise Fault {
   match name {
+    "UserAgent" => Some(user_agent(text_arg(args[0], ctx)))
+    "Log" => {
+      guard @syntax.convert("Double", read(args[0], ctx)) is Ok(Some(Real(n))) &&
+        n > 0.0 else {
+        raise Fault
+      }
+      Some(Real(@math.ln(n)))
+    }
+    "IsValidLuhn" => {
+      guard @syntax.convert("String", read(args[0], ctx)) is Ok(Some(Text(s))) else {
+        raise Fault
+      }
+      Some(Flag(luhn(s)))
+    }
     "URL" | "IsInCIDR" | "CommunityID" =>
       Some(network(name, args, ctx) catch { _ => raise Fault })
     "InsertXML"

@@ -127,6 +127,7 @@ func main() {
 	check := flag.Bool("check", false, "verify without updating")
 	flag.Parse()
 	catalog(*check)
+	uaData(*check)
 	parser, err := ottllog.NewParser(ottlfuncs.StandardFuncs[*ottllog.TransformContext](), component.TelemetrySettings{Logger: zap.NewNop()}, ottllog.EnablePathContextNames())
 	must(err)
 	file, err := os.Open("../../testdata/ottl/cases.jsonl")

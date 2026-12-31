@@ -127,3 +127,11 @@ CSV 使用 MoonBit core 的 csv 解码器。Grok 的 245 条模式定义由
 模块显式声明 XML 版本以兼容当前工具链。解析树最大深度为 64。
 已比对命名空间声明、局部名、属性、重复子元素、查询多项与无匹配。
 带前缀的 XPath 与序列化保真度仍需核对。
+
+## User-Agent
+
+使用 [uap-go db9adb27a0b8](https://github.com/ua-parser/uap-go/tree/db9adb27a0b8)
+中保存的 365 条 UA 和 202 条 OS 规则。生成器见 tools/oracle/ua.go，
+版权和授权见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+测试核对 567 条都能编译。curl、Windows Firefox 及未知客户端会逐字段对拍。
+其他规则仍可能受两端正则方言差异影响。

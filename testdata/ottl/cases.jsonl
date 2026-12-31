@@ -264,3 +264,9 @@
 {"id":"flow6","rules":["set(log.body,CommunityID(\"2001:db8::1\",42,\"2001:db8::2\",53,\"UDP\",9))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"cidr-miss","rules":["set(log.body,IsInCIDR(\"192.0.3.1\",[\"192.0.2.0/24\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
 {"id":"cidr-zero","rules":["set(log.body,IsInCIDR(\"::1\",[\"::/0\"]))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"ua-curl","rules":["set(log.body,UserAgent(\"curl/8.1.0\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"ua-unknown","rules":["set(log.body,UserAgent(\"unknown\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"ua-firefox","rules":["set(log.body,UserAgent(\"Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"luhn","rules":["set(log.body,IsValidLuhn(\"7992 7398 713\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"luhn-invalid","rules":["set(log.body,IsValidLuhn(\"123\"))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}
+{"id":"natural-log","rules":["set(log.body,Log(2))"],"log":{"body":"token","severity":"","attrs":{"token":"s:abc"}},"resource":{}}

@@ -40,3 +40,5 @@
 {"id":"bad-port","rules":["set(log.body,CommunityID(\"::1\",70000,\"::2\",80))"],"stage":"editor","rule":1}
 {"id":"url-empty","rules":["set(log.body,URL(\"\"))"],"stage":"editor","rule":1}
 {"id":"flow-protocol","rules":["set(log.body,CommunityID(\"::1\",1,\"::2\",2,\"bad\"))"],"stage":"editor","rule":1}
+{"id":"log-zero","rules":["set(log.body,Log(0))"],"stage":"editor","rule":1}
+{"id":"luhn-letter","rules":["set(log.body,IsValidLuhn(\"abc\"))"],"stage":"editor","rule":1}
